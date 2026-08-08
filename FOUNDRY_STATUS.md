@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Bootstrap reconciliation complete / Structural boundary enforcement established
+Bootstrap reconciliation complete / Structural boundary enforcement established / Agent workflow established
 
 ## Remote repository
 
@@ -20,6 +20,10 @@ Bootstrap reconciliation complete / Structural boundary enforcement established
 - Bootstrap repository governance established.
 - Repository files reconciled to the Git root.
 - Initial automated Core-boundary guard established.
+- Canonical shared agent workflow established in `AGENTS.md`.
+- Reviewer/orchestrator instructions established in `CHATGPT.md`.
+- Builder instructions established in `CLAUDE.md`.
+- Post-builder repository inspection is required before the next builder handoff.
 
 ## Not completed
 
