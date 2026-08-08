@@ -2,13 +2,14 @@
 
 ## Current phase
 
-Bootstrap complete / Governance initialization
+Bootstrap complete / Repository governance complete
 
 ## Completed
 
 - Repository created.
 - Git initialized.
 - Folder structure created.
+- Repository policy created.
 
 ## Not completed
 
@@ -19,6 +20,6 @@ Bootstrap complete / Governance initialization
 - No dossiers created.
 - No AUREA integration exists.
 
-## Next planned phase
+## Next phase
 
-Establish schemas and evaluation methodology.
+Remote repository creation and initial schema design.
