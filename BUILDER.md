@@ -18,8 +18,9 @@ The builder does not decide AUREA architectural standing, convert measurements i
 4. `REPOSITORY_POLICY.md`
 5. `DEPENDENCIES.md`
 6. `FOUNDRY_STATUS.md`
-7. task-specific files
-8. applicable current ruled AUREA record when the task touches AUREA
+7. `FOUNDRY_BUILD_PATH.md`
+8. task-specific files
+9. applicable current ruled AUREA record when the task touches AUREA
 
 Do not rely on chat history as the durable source of project rules.
 
