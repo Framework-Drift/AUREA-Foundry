@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 4 first real capability acquisition implemented / Awaiting independent review before Phase 5
+Phase 4 first real capability acquisition accepted after independent review / Phase 5 pilot experiment is next
 
 ## Remote repository
 
@@ -47,10 +47,11 @@ Phase 4 first real capability acquisition implemented / Awaiting independent rev
 - Phase 3 provides explicit output, abstention, and failure paths, deterministic assessment, governed manifest/experiment/derivation records, two-attempt repeatability, and runtime schema validation.
 - `jsonschema==4.26.0` remains the current PyPI release as independently rechecked during Phase 3 review; no additional runtime package was introduced.
 - Capability `CAP-QWEN3-4B-GGUF-Q4-K-M-001` selects and acquires the official `Qwen3-4B-Q4_K_M.gguf` artifact from immutable `Qwen/Qwen3-4B-GGUF` revision `bc640142c66e1fdd12af0bd68f40445458f3869b` for the first later generative pilot.
-- The selected model artifact is Apache-2.0, 2,497,280,256 bytes, and stored outside Git under ignored `vault/models/`; its local SHA-256 matches the upstream LFS SHA-256 recorded in the capability manifest.
-- Supporting runtime `llama.cpp` `b10330` from commit `687e7789271ec1276e3470f158428e11a4f80b6f` is acquired as the portable Windows x64 Vulkan release under ignored `vault/runtime_packages/` with matching upstream/local SHA-256 and separate runtime provenance.
-- Non-inference runtime checks confirm the exact executable version and Vulkan enumeration of the local RX 7600. No model was loaded and no corpus case was executed.
+- The selected model artifact is Apache-2.0, 2,497,280,256 bytes, and stored outside Git under ignored `vault/models/`; its recorded local SHA-256 matches the independently verified upstream LFS SHA-256 `7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5`.
+- Supporting runtime `llama.cpp` `b10330` from commit `687e7789271ec1276e3470f158428e11a4f80b6f` is acquired as the portable Windows x64 Vulkan release under ignored `vault/runtime_packages/`; GitHub independently confirms exact asset size 34,146,638 bytes and SHA-256 `b4fcc9a055b8d4e3f2c0c14345c3eff0f5233a163e237979316835a4cc6d02f6`.
+- Non-inference runtime checks record the exact executable version and Vulkan enumeration of the local RX 7600. No model was loaded and no corpus case was executed during acquisition.
 - Selection research, serious alternatives, hardware/license/runtime reasoning, immutable source identities, acquisition methods, unresolved risks, and no-standing boundary are preserved with the capability records.
+- Phase 4 acquisition has passed independent review and is accepted as the first real Foundry capability acquisition. Acquisition remains an identity/provenance fact, not a capability-quality result.
 
 ## Independent schema re-review result
 
@@ -73,7 +74,7 @@ Commit `df07611337d326b5a6474d2aa417cbbbc3cb7bb4` was then independently re-revi
 
 - the case revision increments from 1 to 2;
 - expected output retains value `28`, ordered derivation references, and upstream `SOURCE_DERIVED` epistemic status;
-- the semantic guard verifies the deterministic arithmetic and exact upstream/downstream status equality;
+- the semantic guard verifies both the deterministic arithmetic and exact upstream/downstream status equality;
 - a deliberate mutation to `VERIFIED` fires the guard;
 - no schema, dependency, category-balance, information-state-balance, model, runtime, harness, experiment, or Core change was introduced by the correction.
 
@@ -101,19 +102,37 @@ Corrective commit `c62ad5b6a94ef1ec19501f3d0a52489f23d67ff6` was then independen
 
 `observed_output_ref` remains an opaque schema reference rather than a globally ruled filesystem-path convention. The promoted proof defines and tests its own durable resolution convention. A broader packaging convention for real experiment promotion may be made in Phase 5 if actual experiment handling requires it; it does not block capability acquisition.
 
+## Independent Phase 4 acquisition review result
+
+Commit `fa20e981c7a397ff782560d92dc0aa6bfd027af4` was inspected directly rather than accepted from the builder report.
+
+The acquisition is accepted:
+
+- the tracked diff is one coherent commit over seven expected acquisition/status/test files with no model/runtime payload committed;
+- the Qwen artifact comes from the publisher-controlled `Qwen/Qwen3-4B-GGUF` repository at immutable revision `bc640142c66e1fdd12af0bd68f40445458f3869b`;
+- the exact raw LFS pointer independently confirms SHA-256 `7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5` and size `2497280256` bytes;
+- the exact revision carries Apache-2.0 and documents Q4_K_M, 4.0B parameters, 36 layers, native 32,768-token context, and `llama.cpp` support;
+- GitHub independently confirms `llama.cpp` release `b10330`, target commit `687e7789271ec1276e3470f158428e11a4f80b6f`, the Windows x64 Vulkan asset, exact byte size `34146638`, and matching release digest;
+- the runtime source revision is MIT-licensed;
+- the manifest validates under the existing capability-manifest schema, and runtime provenance remains explicitly separate because the current manifest cannot honestly distinguish model artifacts from supporting runtime artifacts;
+- `vault/models/` and `vault/runtime_packages/` payload surfaces remain ignored and the acquisition tests refuse tracked model/runtime binary payloads;
+- the acquisition records explicitly separate SOURCE-DERIVED, OBSERVED, and INFERENCE claims and do not convert selection or acquisition into standing.
+
+This reviewer cannot independently re-hash ignored local-only payload bytes through the GitHub connector. The builder's recorded local hash/size checks remain experiment-history observations. Phase 5 must therefore perform an integrity preflight on the local model and runtime before inference and refuse execution if their recorded identities do not match.
+
+The selected Qwen card recommends explicit thinking/non-thinking control and publisher-specific sampling settings. The provisional acquisition note's temperature-zero starting value is not itself a ruled pilot configuration. Phase 5 must freeze its prompt/mode/sampling contract before corpus execution, record any deviation from publisher guidance, and avoid post-result tuning.
+
 ## Not completed
 
-- The acquired real candidate has not been loaded or evaluated.
-- The acquired runtime has not been tested with a model and is not an evaluated capability result.
-- No real candidate capability experiment has been run.
+- The acquired real candidate has not yet been loaded or behaviorally evaluated.
+- The acquired runtime has not yet been measured with the model under the pilot workload.
+- No real candidate capability experiment has been completed.
 - No capability dossier has been created.
 - No AUREA integration exists.
 - No external AUREA evaluation case has been authored.
 
 ## Next phase
 
-Independent review of the Phase 4 acquisition records and payload-separation controls. If accepted, the next builder lane is `EXPERIMENT`: define the exact real-model adapter/prompt/capture contract and run the bounded Phase 5 pilot against the accepted corpus using the acquired identities.
-
-The Phase 5 pass must not reinterpret acquisition as capability quality or standing. It must preserve raw observations, generative `PREDICTED` derivation standing, failures, resource measurements, and repeatability evidence.
+`EXPERIMENT`: build the exact real-model adapter and immutable pilot configuration around the accepted Qwen3-4B Q4_K_M / `llama.cpp` b10330 acquisition, perform local artifact-integrity preflight, then run the bounded Phase 5 pilot against the applicable accepted corpus cases. Preserve raw observations, generative `PREDICTED` derivation standing, failures/abstentions, resource measurements, and repeatability evidence without tuning after results.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.
