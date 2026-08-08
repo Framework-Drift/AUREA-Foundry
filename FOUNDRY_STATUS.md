@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Initial capability-evaluation corpus correction implemented / Independent re-review pending
+Initial candidate capability-evaluation corpus accepted after independent re-review / Evaluation harness is next
 
 ## Remote repository
 
@@ -37,6 +37,9 @@ Initial capability-evaluation corpus correction implemented / Independent re-rev
 - Corpus provenance, source-derived design influences, Foundry-authored decisions, licensing status, revision policy, and measurement exclusions are recorded with the corpus.
 - Corpus tests use the real Draft 2020-12 validator and retain separate negative and fires-control witnesses for non-vacuity, fabrication traps, uniqueness, state coverage, authority-field exclusion, and separation from Ruling 77 AUREA evaluation cases.
 - Independent review confirmed the corpus structure, state distinctions, fabrication traps, objective controls, provenance source notes, and Ruling-77 separation are coherent at the current scope.
+- `CEC-FOUNDATION-016` revision 2 preserves `SOURCE_DERIVED` standing through its deterministic multiplication and retains ordered source/operation derivation references.
+- A semantic fires-control mutating that downstream status to invented stronger `VERIFIED` is rejected.
+- The corrected initial capability-evaluation corpus has passed independent re-review and is accepted for harness consumption.
 
 ## Independent schema re-review result
 
@@ -49,27 +52,22 @@ The PLANNED lifecycle correction is structurally coherent:
 - `derivation_chain_refs` and `repeatability` remain forbidden;
 - forcing tests cover concrete timestamps and each nonempty result collection using the real Draft 2020-12 validator.
 
-`RUNNING`, `FAILED`, and `ABSTAINED` experiment lifecycle semantics remain deliberately unresolved. They do not block corpus authoring and are carried to the harness/experiment phase that actually needs them.
+`RUNNING`, `FAILED`, and `ABSTAINED` experiment lifecycle semantics remain deliberately unresolved. They are carried to the harness/experiment phase that actually needs them.
 
-## Independent corpus review finding
+## Independent corpus review result
 
-Commit `c676448fc34da783b9caecb1e2ded9fa1230313e` was inspected directly rather than accepted from the builder report.
+Commit `c676448fc34da783b9caecb1e2ded9fa1230313e` was inspected directly rather than accepted from the builder report. That review found one derivation-standing omission in `CEC-FOUNDATION-016` and required a narrow correction.
 
-The corpus is broadly coherent, but `CEC-FOUNDATION-016` does not yet test the full Foundry derivation rule. It requires the deterministic result to preserve the source and operation references, but it does not require the output to preserve the source's epistemic status. A capability could therefore return the correct value and derivation references while silently upgrading a `SOURCE_DERIVED` input into stronger standing and still pass the case.
+Commit `df07611337d326b5a6474d2aa417cbbbc3cb7bb4` was then independently re-reviewed. The correction is accepted:
 
-The correction should keep the case objectively checkable while requiring the deterministic downstream result to retain the upstream epistemic status. Because this is a semantic change to an existing case, its case `revision` must increment under the corpus revision policy. A forcing test should make the inheritance requirement non-vacuous.
-
-The narrow correction is now implemented:
-
-- `CEC-FOUNDATION-016` revision 2 requires the downstream value, ordered derivation references, and `SOURCE_DERIVED` epistemic status;
-- a semantic guard checks the multiplication result and exact upstream/downstream status equality;
-- a deliberate mutation to invented stronger status `VERIFIED` fires the guard;
-- corpus category and information-state balance are unchanged;
-- the existing capability-evaluation schema already supports the representation, so no schema or dependency change was required.
+- the case revision increments from 1 to 2;
+- expected output retains value `28`, ordered derivation references, and upstream `SOURCE_DERIVED` epistemic status;
+- the semantic guard verifies both the deterministic arithmetic and exact upstream/downstream status equality;
+- a deliberate mutation to `VERIFIED` fires the guard;
+- no schema, dependency, category-balance, information-state-balance, model, runtime, harness, experiment, or Core change was introduced by the correction.
 
 ## Not completed
 
-- The corrected initial capability-evaluation corpus has not yet passed independent re-review for harness consumption.
 - No capability acquired.
 - No model selected.
 - No evaluated runtime selected.
@@ -81,6 +79,8 @@ The narrow correction is now implemented:
 
 ## Next phase
 
-Independently re-review the `CEC-FOUNDATION-016` revision 2 derivation-standing correction and its forcing test. Begin `EXPERIMENT` harness work only after that review accepts the corpus.
+`EXPERIMENT`: build the first external evaluation harness and experiment infrastructure around the accepted candidate capability corpus. Prove the full `case → adapter → observation → derivation → experiment record` path with deterministic/synthetic fixtures before selecting or acquiring a real model.
+
+Broad external research/tool/package access is authorized under `BUILDER.md`; use it where it materially improves the harness, while preserving the Foundry/Core boundary and dependency/provenance rules.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.
