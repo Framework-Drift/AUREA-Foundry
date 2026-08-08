@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Synthetic evaluation harness proof implemented / Independent Phase 3 review pending
+Phase 3 synthetic harness independently reviewed / Three corrections required before real capability acquisition
 
 ## Remote repository
 
@@ -21,8 +21,8 @@ Synthetic evaluation harness proof implemented / Independent Phase 3 review pend
 - Role-based builder instructions established in `BUILDER.md`.
 - Post-builder repository inspection is required before the next builder handoff.
 - Dependency contract established in `DEPENDENCIES.md`.
-- `requirements.txt` records the current absence of third-party runtime dependencies.
-- `requirements-dev.txt` pins `jsonschema==4.26.0` for Draft 2020-12 validation.
+- `requirements.txt` pins `jsonschema==4.26.0` as a runtime dependency because the harness validates governed records directly.
+- `requirements-dev.txt` includes runtime requirements and currently adds no development-only package.
 - Durable operational roadmap established in `FOUNDRY_BUILD_PATH.md`.
 - Versioned JSON Schema foundations established for capability manifests, experiment records, derivation chains, capability dossiers, capability-evaluation cases, and AUREA evaluation cases.
 - The AUREA evaluation-case schema remains anchored to the live Ruling 77 runner field surface without copying its governed path or fact vocabularies.
@@ -31,25 +31,15 @@ Synthetic evaluation harness proof implemented / Independent Phase 3 review pend
 - Completed experiments require nonempty derivation and repeatability provenance.
 - Planned experiments require unresolved start/completion timestamps, empty result collections, and absence of derivation/repeatability claims.
 - The schema foundation's corrective passes were independently reviewed and accepted for corpus authoring.
-- Candidate capability-evaluation corpus `aurea-foundry-candidate-capability-evaluation` version `1.0.0` authored as 18 original, individually inspectable JSON cases.
+- Candidate capability-evaluation corpus `aurea-foundry-candidate-capability-evaluation` version `1.0.0` contains 18 original, individually inspectable JSON cases.
 - The corpus covers grounded extraction, missing information, explicit unknowns, ambiguity, underdetermination, appropriate abstention, instruction/schema adherence, provenance/derivation fidelity, and objectively checkable reasoning or transformation.
 - Ten cases require an explicit non-present or abstention state, including enforceable fabrication traps; eight require a present, objectively checkable answer.
 - Corpus provenance, source-derived design influences, Foundry-authored decisions, licensing status, revision policy, and measurement exclusions are recorded with the corpus.
 - Corpus tests use the real Draft 2020-12 validator and retain separate negative and fires-control witnesses for non-vacuity, fabrication traps, uniqueness, state coverage, authority-field exclusion, and separation from Ruling 77 AUREA evaluation cases.
-- Independent review confirmed the corpus structure, state distinctions, fabrication traps, objective controls, provenance source notes, and Ruling-77 separation are coherent at the current scope.
 - `CEC-FOUNDATION-016` revision 2 preserves `SOURCE_DERIVED` standing through its deterministic multiplication and retains ordered source/operation derivation references.
-- A semantic fires-control mutating that downstream status to invented stronger `VERIFIED` is rejected.
 - The corrected initial capability-evaluation corpus has passed independent re-review and is accepted for harness consumption.
-- External harness `0.1.0` implements the governed `case → candidate request → adapter → raw observation → deterministic assessment → derivation chain → experiment record` path.
-- Candidate-visible requests structurally exclude expectations, fabrication traps, evaluator notes, expected values/states, and standing information.
-- Raw adapter output is persisted exactly before parsing or assessment; generated raw observations remain on the ignored experiment-output surface.
-- The deterministic synthetic proof ran `CEC-FOUNDATION-016@2`, `CEC-FOUNDATION-011@1`, and a deliberate adapter-failure path twice at concurrency 1.
-- Normal output, explicit abstention, and adapter failure remain distinct observations and experiment results.
-- Six attempt-specific derivation chains preserve upstream references and epistemic status; `CEC-FOUNDATION-016@2` remains `SOURCE_DERIVED` through adapter and assessment stages.
-- Completed synthetic experiment `EXP-SYNTHETIC-HARNESS-PROOF-001` records real timestamps, CPython/Windows environment facts, measured adapter durations, failure/abstention history, and two-attempt repeatability.
-- Synthetic capability manifest `CAP-SYNTHETIC-FOUNDRY-HARNESS-001` identifies the local test-only adapter with a verified SHA-256 and honest absent-license state.
-- `jsonschema==4.26.0` is now a runtime dependency because the harness validates governed cases and emitted records; no new package was added.
-- Inspect, LM Evaluation Harness, JSON Schema, W3C PROV, Python instrumentation, psutil, and Windows process-memory documentation informed the minimal design; no external framework or instrumentation package was adopted.
+- Phase 3 builder implementation provides harness `0.1.0`, a deterministic synthetic adapter, CLI proof, governed synthetic manifest, promoted experiment/derivation records, two-attempt repeatability, explicit abstention/failure paths, raw-observation capture, and runtime schema validation.
+- `jsonschema==4.26.0` remains the current PyPI release as independently rechecked during Phase 3 review; no additional runtime package was introduced.
 
 ## Independent schema re-review result
 
@@ -68,20 +58,36 @@ The PLANNED lifecycle correction is structurally coherent:
 
 Commit `c676448fc34da783b9caecb1e2ded9fa1230313e` was inspected directly rather than accepted from the builder report. That review found one derivation-standing omission in `CEC-FOUNDATION-016` and required a narrow correction.
 
-Commit `df07611337d326b5a6474d2aa417cbbbc3cb7bb4` was then independently re-reviewed. The correction is accepted:
+Commit `df07611337d326b5a6474d2aa417cbbbc3cb7bb4` was then independently re-reviewed and accepted:
 
 - the case revision increments from 1 to 2;
 - expected output retains value `28`, ordered derivation references, and upstream `SOURCE_DERIVED` epistemic status;
-- the semantic guard verifies both the deterministic arithmetic and exact upstream/downstream status equality;
+- the semantic guard verifies the deterministic arithmetic and exact upstream/downstream status equality;
 - a deliberate mutation to `VERIFIED` fires the guard;
 - no schema, dependency, category-balance, information-state-balance, model, runtime, harness, experiment, or Core change was introduced by the correction.
 
+## Independent Phase 3 harness review result
+
+Commit `a3f832434df79142a9640b3284ae00139b171956` was inspected directly rather than accepted from the builder report.
+
+The synthetic proof itself is coherent at its narrow scope: evaluator expectations are excluded from the ordinary top-level case projection, exact raw-output strings are persisted before assessment, output/abstention/failure remain distinct, the local synthetic manifest uses a real local artifact/hash path, the proof records two measured attempts, and the dependency move for `jsonschema==4.26.0` is justified.
+
+Three corrections are required before the harness is safe for a real generative capability:
+
+1. **Adapter epistemic/operation classification is hard-coded to deterministic.** `build_derivation_chain` records every adapter invocation as `operation_kind = DETERMINISTIC`, and a normal output inherits the source status. That is valid for the synthetic fixture but would misrepresent a generative model. The reusable adapter/harness contract needs a structurally controlled way to classify the capability operation without allowing the candidate model to assign its own standing. The derivation semantic guard must also reject a deterministic downstream status upgrade even if every later step is mutated consistently with that upgrade.
+
+2. **Candidate-visible execution metadata is an unrestricted side channel.** `build_candidate_request` excludes evaluator-only case fields at the top level, but accepts an arbitrary `execution_metadata` mapping and forwards it to the candidate. Evaluator answers could therefore be reintroduced through that mapping. Candidate-visible execution metadata needs a closed/typed allowlist or equivalent structural mechanism. Synthetic fixture control such as `fixture_mode` should not create a general evaluator-data escape hatch. Add forcing witnesses for nested evaluator-only leakage.
+
+3. **The promoted completed experiment does not retain its raw evidence durably.** `experiment-record.v1.json` contains `observed_output_ref` values such as `raw-observations/OBS-...json`, but those raw observations exist only under the ignored `outputs/` surface and were not promoted with the committed experiment. The durable proof record therefore cannot resolve the raw evidence it cites. Normal generated outputs should remain ignored, but deliberate promotion of a completed proof must include the exact referenced raw observations (or another schema-consistent durable evidence mechanism) and tests must prove every promoted `observed_output_ref` resolves to the promoted evidence set.
+
+These findings block Phase 4. They do not invalidate the synthetic measurements already recorded; they show that the reusable harness boundary is not yet ready to represent a real model honestly.
+
 ## Not completed
 
-- The Phase 3 harness and synthetic proof have not yet passed independent review.
+- Phase 3 has not yet been accepted for real capability acquisition.
 - No real candidate capability acquired.
 - No model selected.
-- No evaluated runtime selected.
+- No evaluated real runtime selected.
 - No real candidate capability experiment run.
 - No dossiers created.
 - No AUREA integration exists.
@@ -89,6 +95,6 @@ Commit `df07611337d326b5a6474d2aa417cbbbc3cb7bb4` was then independently re-revi
 
 ## Next phase
 
-Independently review the Phase 3 harness, candidate-visible boundary, raw-output capture, synthetic manifest, generated and promoted records, derivation semantics, failure/abstention paths, dependency classification, and repeatability proof. Begin real `CAPABILITY_ACQUISITION` only if the Phase 3 gate is accepted.
+One narrow `EXPERIMENT` corrective pass: make adapter operation/epistemic classification safe for future generative capabilities, close the unrestricted candidate-metadata side channel, and make promoted experiment records retain/resolve the exact raw observations they cite. Re-run the synthetic proof and all forcing tests. Begin `CAPABILITY_ACQUISITION` only after independent re-review accepts the corrected Phase 3 gate.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.
