@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Initial capability-evaluation corpus authored / Independent corpus review pending
+Initial capability-evaluation corpus independently reviewed / One derivation-standing correction required before harness work
 
 ## Remote repository
 
@@ -36,6 +36,7 @@ Initial capability-evaluation corpus authored / Independent corpus review pendin
 - Ten cases require an explicit non-present or abstention state, including enforceable fabrication traps; eight require a present, objectively checkable answer.
 - Corpus provenance, source-derived design influences, Foundry-authored decisions, licensing status, revision policy, and measurement exclusions are recorded with the corpus.
 - Corpus tests use the real Draft 2020-12 validator and retain separate negative and fires-control witnesses for non-vacuity, fabrication traps, uniqueness, state coverage, authority-field exclusion, and separation from Ruling 77 AUREA evaluation cases.
+- Independent review confirmed the corpus structure, state distinctions, fabrication traps, objective controls, provenance source notes, and Ruling-77 separation are coherent at the current scope.
 
 ## Independent schema re-review result
 
@@ -50,9 +51,17 @@ The PLANNED lifecycle correction is structurally coherent:
 
 `RUNNING`, `FAILED`, and `ABSTAINED` experiment lifecycle semantics remain deliberately unresolved. They do not block corpus authoring and are carried to the harness/experiment phase that actually needs them.
 
+## Independent corpus review finding
+
+Commit `c676448fc34da783b9caecb1e2ded9fa1230313e` was inspected directly rather than accepted from the builder report.
+
+The corpus is broadly coherent, but `CEC-FOUNDATION-016` does not yet test the full Foundry derivation rule. It requires the deterministic result to preserve the source and operation references, but it does not require the output to preserve the source's epistemic status. A capability could therefore return the correct value and derivation references while silently upgrading a `SOURCE_DERIVED` input into stronger standing and still pass the case.
+
+The correction should keep the case objectively checkable while requiring the deterministic downstream result to retain the upstream epistemic status. Because this is a semantic change to an existing case, its case `revision` must increment under the corpus revision policy. A forcing test should make the inheritance requirement non-vacuous.
+
 ## Not completed
 
-- Independent review of the initial capability-evaluation corpus has not occurred.
+- The initial capability-evaluation corpus is not yet accepted for harness consumption because the derivation-standing correction remains open.
 - No capability acquired.
 - No model selected.
 - No evaluated runtime selected.
@@ -64,6 +73,6 @@ The PLANNED lifecycle correction is structurally coherent:
 
 ## Next phase
 
-Independently review the initial candidate capability-evaluation corpus and its forcing tests. Runtime-harness work remains gated on acceptance; do not select or acquire a model as part of corpus review.
+One narrow `CORPUS_AUTHORING` corrective pass: make `CEC-FOUNDATION-016` preserve upstream epistemic status through the deterministic operation, increment its case revision, add a forcing test, and re-run corpus/full/boundary/schema verification. Begin `EXPERIMENT` harness work only after independent re-review accepts the correction.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.
