@@ -1,0 +1,5 @@
+# AUREA Foundry runtime dependencies
+#
+# Current repository runtime code requires no third-party Python packages.
+# Capability-specific runtimes and model packages are not global project
+# dependencies; record them in the relevant capability manifest/experiment.
