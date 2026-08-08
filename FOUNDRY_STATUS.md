@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 5 real-model pilot protocol frozen / Awaiting independent pre-run review before any inference
+Phase 5 frozen pilot independently reviewed / Pre-run corrections required before any inference
 
 ## Remote repository
 
@@ -132,6 +132,30 @@ This reviewer cannot independently re-hash ignored local-only payload bytes thro
 
 The selected Qwen card recommends explicit thinking/non-thinking control and publisher-specific sampling settings. The provisional acquisition note's temperature-zero starting value is not itself a ruled pilot configuration. Phase 5 must freeze its prompt/mode/sampling contract before corpus execution, record any deviation from publisher guidance, and avoid post-result tuning.
 
+## Independent Phase 5 pre-run review result
+
+Commit `14527f29cd9b42d3e04f081cc12827f4b34baa9b` was inspected directly rather than accepted from the builder report. The diff is one coherent protocol-freeze commit over the expected eight files, with no inference result, model/runtime payload, dependency change, Core access, dossier, or AUREA integration.
+
+The following frozen choices are accepted and are **not** reopened by this review: the accepted Qwen/runtime identities; all 18 SLM-applicable cases and deterministic order; the evaluator-neutral candidate-visible interface; the primary non-thinking sampling (`seed=424242`, `temperature=0.7`, `top_p=0.8`, `top_k=20`, `min_p=0`, `presence_penalty=1.5`); the separate temperature-zero condition; 4,096 context; 256 output-token cap; zero retries; deterministic assessment; no post-result tuning; loopback-only temporary-server architecture; and generative `PREDICTED` standing on valid model output.
+
+The exact llama.cpp `b10330` documentation independently supports the frozen server flags and request fields, including reasoning-off controls, prompt-cache disabling, sequential/single-slot operation, and per-response timings. The model-facing isolation and deterministic assessor coverage are mechanically tested before results.
+
+The protocol is **not yet approved for inference** because four experiment-history semantics remain underdefined or inconsistent:
+
+1. **Repeatability and experiment-record topology are not frozen.** Two conditions × two attempts are specified, but the protocol does not define how the schema's single repeatability block maps to the two analytical conditions or exactly what constitutes an identical observation. This must be decided before results, not afterward.
+2. **Condition identity is absent from observation/derivation IDs.** Current real-model derivation IDs and the generic harness observation IDs use case + attempt only, so primary and temperature-zero attempts can collide or become ambiguous.
+3. **Failure/timeout derivation is not honest under the promised five-stage path.** A timeout or transport failure writes raw evidence and raises before `last_outcome` exists; generic harness handling then emits a different three-stage chain. The corrected protocol must represent only stages actually completed and must not fabricate a `PREDICTED` model output when no valid completion exists.
+4. **Completion truncation is not frozen.** `extract_candidate_text` currently ignores `finish_reason`, so a response ending because of the 256-token limit could be scored as though it were a completed answer. The protocol must distinguish accepted completion from truncation before results.
+
+Two additional fail-closed execution guards are required in the same correction:
+
+5. Refuse startup if fixed loopback port `18080` is already occupied, and ensure later health traffic belongs to the process started by the experiment rather than a pre-existing listener. Do not silently choose another port.
+6. Re-run the accepted runtime's non-inference device enumeration immediately before server start and require `Vulkan0` to resolve to the AMD Radeon RX 7600. Record the exact enumeration output; dynamic free-memory values are observations, not identity constants.
+
+Also correct evidence terminology so it claims exact HTTP **request-body/response-body** bytes rather than full HTTP framing/headers, because the current standard-library transport preserves bodies and status metadata, not the complete wire representation.
+
+The corrective pass must create a new reviewed protocol identity/version/hash before inference. No Qwen model load or corpus execution is authorized by this review.
+
 ## Not completed
 
 - The acquired real candidate has not yet been loaded or behaviorally evaluated.
@@ -143,8 +167,8 @@ The selected Qwen card recommends explicit thinking/non-thinking control and pub
 
 ## Next phase
 
-Independent pre-run review of the frozen Phase 5 protocol, adapter boundaries, deterministic assessors, preflight, case selection, evidence contract, resource plan, and fires-controls. Do not load Qwen or execute a corpus case until that review accepts the frozen protocol.
+One narrow `EXPERIMENT` pre-run correction pass: freeze condition-specific experiment record/repeatability semantics, make all IDs condition-aware, define honest failure/truncation derivation behavior, add port/process and Vulkan-device fail-closed guards, correct evidence-byte terminology, regenerate the protocol identity, and run only non-inference forcing tests/preflight.
 
-If accepted, the next `EXPERIMENT` pass may execute the exact committed protocol without parameter, prompt, case, assessor, timeout, retry, or extraction changes. Any required correction must produce a new reviewed protocol identity before inference.
+Do not load Qwen or execute a corpus case until the corrected protocol has itself passed independent re-review. The accepted model, runtime, case set, primary/temperature-zero sampling, context, output cap, retry policy, and candidate-visible interface are not open to post-review tuning in this correction.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.
