@@ -487,6 +487,54 @@ class SchemaFoundationTests(unittest.TestCase):
         claimed_repeatability = planned.pop("repeatability")
         _validate(schema, planned)
 
+        concrete_started_at = copy.deepcopy(planned)
+        concrete_started_at["started_at"] = "2026-08-07T00:00:00Z"
+        with self.assertRaises(ValidationError):
+            _validate(schema, concrete_started_at)
+
+        concrete_completed_at = copy.deepcopy(planned)
+        concrete_completed_at["completed_at"] = "2026-08-07T00:00:01Z"
+        with self.assertRaises(ValidationError):
+            _validate(schema, concrete_completed_at)
+
+        result_claims = {
+            "measurements": [
+                copy.deepcopy(
+                    self.records["experiment_record"]["results"]["measurements"][0]
+                )
+            ],
+            "case_results": [
+                copy.deepcopy(
+                    self.records["experiment_record"]["results"]["case_results"][0]
+                )
+            ],
+            "failures": [
+                {
+                    "failure_id": "FAIL-SYNTHETIC-001",
+                    "classification": "synthetic failure",
+                    "description": "synthetic structurally valid failure claim",
+                    "derivation_chain_refs": ["DERIV-SYNTHETIC-001"],
+                }
+            ],
+            "abstentions": [
+                {
+                    "abstention_id": "ABSTAIN-SYNTHETIC-001",
+                    "reason": "synthetic structurally valid abstention claim",
+                    "derivation_chain_refs": ["DERIV-SYNTHETIC-001"],
+                }
+            ],
+        }
+        for result_name, claim in result_claims.items():
+            with self.subTest(prohibited_planned_result=result_name):
+                completed_control = copy.deepcopy(self.records["experiment_record"])
+                completed_control["results"][result_name] = copy.deepcopy(claim)
+                _validate(schema, completed_control)
+
+                with_result_claim = copy.deepcopy(planned)
+                with_result_claim["results"][result_name] = claim
+                with self.assertRaises(ValidationError):
+                    _validate(schema, with_result_claim)
+
         with_derivation_claim = copy.deepcopy(planned)
         with_derivation_claim["derivation_chain_refs"] = claimed_derivation
         with self.assertRaises(ValidationError):

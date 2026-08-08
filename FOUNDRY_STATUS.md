@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Schema foundation corrective implementation re-reviewed / One remaining PLANNED-lifecycle correction before corpus authoring
+PLANNED-lifecycle correction implemented / Awaiting independent re-review
 
 ## Remote repository
 
@@ -29,14 +29,20 @@ Schema foundation corrective implementation re-reviewed / One remaining PLANNED-
 - Pre-acquisition manifests can record an explicit unresolved hash without fabrication; acquired artifacts still require a concrete hash.
 - Completed experiments require nonempty derivation and repeatability provenance.
 - The two original independent-review defects are closed by the corrective implementation.
+- Planned experiments require unresolved start/completion timestamps, empty result collections, and absence of derivation/repeatability claims.
+- PLANNED lifecycle forcing tests exercise each prohibited execution/result claim through the real Draft 2020-12 validator.
 
-## Independent re-review finding
+## PLANNED lifecycle corrective result
 
-The corrective pass is not yet accepted for corpus authoring because one narrower lifecycle inconsistency remains in `experiment-record.v1.schema.json`:
+The builder correction addresses the remaining independent re-review finding in `experiment-record.v1.schema.json`:
 
-- `status = PLANNED` correctly forbids `derivation_chain_refs` and `repeatability`, but the schema still permits nonempty measured `results` and permits concrete `started_at` / `completed_at` timestamps. A record may therefore claim observations or execution history while simultaneously declaring that the experiment is only planned.
+- `status = PLANNED` now requires `started_at` and `completed_at` to use the existing explicit missing-information record.
+- `status = PLANNED` now requires `results.measurements`, `case_results`, `failures`, and `abstentions` to be empty.
+- The existing prohibition on `derivation_chain_refs` and `repeatability` remains in force.
 
-The correction should make the PLANNED state internally honest without over-governing `RUNNING`, `FAILED`, or `ABSTAINED`, whose lifecycle semantics remain separately undecided.
+No new lifecycle condition was added for `RUNNING`, `FAILED`, or `ABSTAINED`. Their lifecycle semantics remain separately undecided.
+
+This builder pass does not mark the schema foundation accepted; independent re-review remains required before corpus authoring.
 
 ## Not completed
 
@@ -48,8 +54,9 @@ The correction should make the PLANNED state internally honest without over-gove
 - No AUREA integration exists.
 - No real manifest, experiment, derivation, dossier, or corpus records created.
 - No capability-evaluation corpus or external AUREA evaluation case authored.
+- Independent re-review of the PLANNED lifecycle correction has not occurred.
 - Schema foundation has not yet been accepted for corpus authoring.
 
 ## Next phase
 
-One narrow `SCHEMA_FOUNDATION` correction: make `PLANNED` experiments unable to claim execution timestamps or nonempty results while preserving the current deliberate non-decision for other experiment statuses. Re-review after that pass; begin corpus authoring only if accepted.
+Independent review of the PLANNED lifecycle correction. Corpus authoring begins only if that review accepts the corrected schema foundation.

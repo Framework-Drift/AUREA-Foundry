@@ -101,6 +101,42 @@
         ]
       },
       "then": {
+        "properties": {
+          "started_at": {
+            "$ref": "#/$defs/missing_state"
+          },
+          "completed_at": {
+            "$ref": "#/$defs/missing_state"
+          },
+          "results": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "measurements",
+              "case_results",
+              "failures",
+              "abstentions"
+            ],
+            "properties": {
+              "measurements": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "case_results": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "failures": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "abstentions": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
+          }
+        },
         "not": {
           "anyOf": [
             {
