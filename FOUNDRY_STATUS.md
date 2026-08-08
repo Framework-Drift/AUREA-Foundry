@@ -2,7 +2,7 @@
 
 ## Current phase
 
-PLANNED-lifecycle correction implemented / Awaiting independent re-review
+Schema foundation accepted after independent review / Capability-evaluation corpus foundation is next
 
 ## Remote repository
 
@@ -22,41 +22,42 @@ PLANNED-lifecycle correction implemented / Awaiting independent re-review
 - Post-builder repository inspection is required before the next builder handoff.
 - Dependency contract established in `DEPENDENCIES.md`.
 - `requirements.txt` records the current absence of third-party runtime dependencies.
-- `requirements-dev.txt` pins `jsonschema==4.26.0`, verified against PyPI during independent re-review.
+- `requirements-dev.txt` pins `jsonschema==4.26.0` for Draft 2020-12 validation.
+- Durable operational roadmap established in `FOUNDRY_BUILD_PATH.md`.
 - Versioned JSON Schema foundations established for capability manifests, experiment records, derivation chains, capability dossiers, capability-evaluation cases, and AUREA evaluation cases.
 - The AUREA evaluation-case schema remains anchored to the live Ruling 77 runner field surface without copying its governed path or fact vocabularies.
-- Schema validation now uses the real Draft 2020-12 `jsonschema` validator while retaining separate semantic fires-controls for cross-step derivation properties.
-- Pre-acquisition manifests can record an explicit unresolved hash without fabrication; acquired artifacts still require a concrete hash.
+- Schema validation uses the real Draft 2020-12 `jsonschema` validator while retaining separate semantic fires-controls for cross-step derivation properties.
+- Pre-acquisition manifests can record an explicit unresolved hash without fabrication; acquired artifacts require a concrete hash.
 - Completed experiments require nonempty derivation and repeatability provenance.
-- The two original independent-review defects are closed by the corrective implementation.
 - Planned experiments require unresolved start/completion timestamps, empty result collections, and absence of derivation/repeatability claims.
-- PLANNED lifecycle forcing tests exercise each prohibited execution/result claim through the real Draft 2020-12 validator.
+- The schema foundation's corrective passes were independently reviewed and accepted for corpus authoring.
 
-## PLANNED lifecycle corrective result
+## Independent schema re-review result
 
-The builder correction addresses the remaining independent re-review finding in `experiment-record.v1.schema.json`:
+Commit `dc3b35bb127e655ecb917d8f567fff621dae7911` was inspected directly rather than accepted from the builder report.
 
-- `status = PLANNED` now requires `started_at` and `completed_at` to use the existing explicit missing-information record.
-- `status = PLANNED` now requires `results.measurements`, `case_results`, `failures`, and `abstentions` to be empty.
-- The existing prohibition on `derivation_chain_refs` and `repeatability` remains in force.
+The PLANNED lifecycle correction is structurally coherent:
 
-No new lifecycle condition was added for `RUNNING`, `FAILED`, or `ABSTAINED`. Their lifecycle semantics remain separately undecided.
+- `started_at` and `completed_at` must use the explicit missing-state structure;
+- `measurements`, `case_results`, `failures`, and `abstentions` must be empty;
+- `derivation_chain_refs` and `repeatability` remain forbidden;
+- forcing tests cover concrete timestamps and each nonempty result collection using the real Draft 2020-12 validator.
 
-This builder pass does not mark the schema foundation accepted; independent re-review remains required before corpus authoring.
+`RUNNING`, `FAILED`, and `ABSTAINED` experiment lifecycle semantics remain deliberately unresolved. They do not block corpus authoring and are carried to the harness/experiment phase that actually needs them.
 
 ## Not completed
 
+- No capability-evaluation corpus authored yet.
 - No capability acquired.
 - No model selected.
 - No evaluated runtime selected.
 - No experiments run.
 - No dossiers created.
 - No AUREA integration exists.
-- No real manifest, experiment, derivation, dossier, or corpus records created.
-- No capability-evaluation corpus or external AUREA evaluation case authored.
-- Independent re-review of the PLANNED lifecycle correction has not occurred.
-- Schema foundation has not yet been accepted for corpus authoring.
+- No real manifest, experiment, derivation, dossier, or external AUREA evaluation case authored.
 
 ## Next phase
 
-Independent review of the PLANNED lifecycle correction. Corpus authoring begins only if that review accepts the corrected schema foundation.
+`CORPUS_AUTHORING`: design and implement the first small, versioned candidate capability-evaluation corpus, including explicit missing-information, fabrication-trap, and appropriate abstention cases. Do not select a model or build the runtime harness in the same pass.
+
+See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.
