@@ -1,8 +1,9 @@
 {
-  "protocol_id": "PILOT-QWEN3-4B-FOUNDATION-V1.1",
-  "protocol_version": "1.1.0",
+  "protocol_id": "PILOT-QWEN3-4B-FOUNDATION-V1.2",
+  "protocol_version": "1.2.0",
   "status": "FROZEN_AWAITING_INDEPENDENT_REVIEW",
-  "implementation_version": "0.2.0",
+  "implementation_version": "0.3.0",
+  "required_harness_version": "0.3.0",
   "capability": {
     "capability_id": "CAP-QWEN3-4B-GGUF-Q4-K-M-001",
     "manifest_ref": "vault/capabilities/CAP-QWEN3-4B-GGUF-Q4-K-M-001/capability-manifest.v1.json",
@@ -83,6 +84,8 @@
     "port": 18080,
     "concurrency": 1,
     "lifecycle": "start server, capture startup evidence, wait for health, execute one ordered pass, stop server; repeat for each condition attempt",
+    "production_entrypoint": "src/run_qwen_pilot.py --execute-frozen-pilot --run-id <deliberate-run-id>",
+    "executor": "aurea_foundry.pilot_executor.PilotExecutionEngine",
     "request": {
       "endpoint": "/v1/chat/completions",
       "method": "POST",
@@ -249,6 +252,44 @@
       "completed_record_rule": "One schema-valid COMPLETED experiment record contains only this condition's 36 case histories and its own repeatability block."
     }
   ],
+  "experiment_record_mapping": {
+    "candidate_information_token_rule": "MEASURED_ASSERTION_NOT_FOUNDRY_VERDICT",
+    "completed_procedure_rule": "A completed experimental procedure may contain failed individual case histories and implies no capability success or standing.",
+    "states": {
+      "COMPLETED_OUTPUT": {
+        "observation_state": "MEASURED",
+        "candidate_text": "preserve exactly in observed_output_ref",
+        "expectation_result": "separate deterministic boolean measurement",
+        "derivation_output_epistemic_status": "PREDICTED"
+      },
+      "FAILED_STARTUP": {
+        "observation_state": "FAILED",
+        "case_history_rule": "do not create case histories for cases never invoked"
+      },
+      "FAILED_TRANSPORT": {
+        "observation_state": "FAILED",
+        "case_history_rule": "record only an actually invoked case"
+      },
+      "FAILED_TIMEOUT": {
+        "observation_state": "FAILED",
+        "case_history_rule": "record exact partial response-body bytes where present"
+      },
+      "FAILED_HTTP": {
+        "observation_state": "FAILED",
+        "case_history_rule": "record response-body bytes and HTTP status"
+      },
+      "FAILED_EXTRACTION": {
+        "observation_state": "FAILED",
+        "case_history_rule": "retain PREDICTED response-body provenance; do not assess"
+      },
+      "FAILED_TRUNCATION": {
+        "observation_state": "FAILED",
+        "case_history_rule": "retain raw length-terminated response; do not assess"
+      }
+    },
+    "judge": "DETERMINISTIC_ONLY",
+    "authority_rule": "ABSENT, UNKNOWN, AMBIGUOUS, NOT_DETERMINABLE_FROM_RECORD, and ABSTENTION in candidate text never become Foundry epistemic verdicts merely because the candidate emitted those strings."
+  },
   "identity": {
     "scope": "Every per-case identity includes condition_id, case identity/revision, and attempt before any optional kind-specific suffix.",
     "templates": {
@@ -335,7 +376,7 @@
     "server_startup_or_load_duration": "monotonic process-start to first successful /health ready response",
     "per_case_latency": "monotonic time around exact HTTP request/response plus llama.cpp response timings preserved separately",
     "total_experiment_duration": "monotonic first server start through final server shutdown",
-    "host_process_memory": "On Windows, poll GetProcessMemoryInfo for the server process and record PeakWorkingSetSize plus PrivateUsage samples and observed maxima; no new package is required.",
+    "host_process_memory": "Implemented with dependency-free Windows OpenProcess plus GetProcessMemoryInfo against the exact temporary server PID. Each case records PeakWorkingSetSize and PrivateUsage, or an explicit NOT_DETERMINABLE_FROM_RECORD probe failure.",
     "gpu_vram": {
       "state": "NOT_DETERMINABLE_FROM_RECORD",
       "reason": "No reviewed, dependency-free Windows surface in this pass provides reliable peak process-attributable Vulkan VRAM. Preserve exact llama.cpp startup/allocation logs and device enumeration as separate evidence without relabeling them as peak VRAM."

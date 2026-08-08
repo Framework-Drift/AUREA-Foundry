@@ -192,7 +192,7 @@ One candidate capability is acquired reproducibly and has a complete, honest man
 
 # Phase 5 — Pilot experiment
 
-**Status: PROTOCOL FROZEN / PRE-RUN REVIEW NEXT**
+**Status: PRODUCTION ENGINE COMPLETE / INDEPENDENT PRE-INFERENCE REVIEW NEXT**
 
 Run the first real capability against the applicable accepted corpus cases.
 
@@ -217,7 +217,7 @@ The experiment records what happened. It does not decide what AUREA should trust
 
 If real experiment promotion requires a canonical artifact-reference packaging convention beyond the accepted synthetic proof's local convention, define it here rather than retroactively inventing it in Phase 3.
 
-Corrected and frozen before inference in protocol `PILOT-QWEN3-4B-FOUNDATION-V1.1` version `1.1.0` (v1.0.0 remains historical Git evidence):
+Implemented and frozen before inference in protocol `PILOT-QWEN3-4B-FOUNDATION-V1.2` version `1.2.0` (earlier versions remain historical Git evidence):
 
 - all 18 cases selected solely by structural SLM applicability, in deterministic case/revision order;
 - one evaluator-neutral uncertainty taxonomy and closed candidate projection containing only fixed instructions, case reference, input, and context;
@@ -233,6 +233,10 @@ Corrected and frozen before inference in protocol `PILOT-QWEN3-4B-FOUNDATION-V1.
 - fail-closed fixed-port/process ownership and non-inference `Vulkan0` / RX 7600 device mapping;
 - startup, latency, total-duration, Windows process-memory, and honest unavailable-VRAM measurement plan;
 - byte-exact raw-evidence capture and a record-relative, no-normalization promotion convention.
+
+Production implementation `0.3.0` is bound to harness `0.3.0` and provides the deliberate `src/run_qwen_pilot.py` entry point. A complete fake-process/fake-HTTP rehearsal exercises the same orchestration path without loading the model: two linked non-aggregated condition records, 36 histories per record, all 72 condition/revision/attempt-aware observations, deterministic mappings, failures, repeatability, process-memory evidence, promotion, and fresh-root reference validation.
+
+Valid candidate output is recorded as a `MEASURED` candidate assertion with deterministic expectation match/mismatch separate. Candidate strings such as `ABSENT` and `UNKNOWN` do not become Foundry truth or epistemic verdicts. A procedure may be `COMPLETED` while retaining failed individual case histories; cases never invoked during an abort are never fabricated.
 
 The local integrity preflight passed while freezing the protocol. This is not permission to reuse that approval later: the execution pass must run it again immediately before starting the temporary server.
 
@@ -418,7 +422,7 @@ Phase 1  Schema foundation              COMPLETE
 Phase 2  Capability corpus              COMPLETE
 Phase 3  Evaluation harness             COMPLETE
 Phase 4  First capability acquisition   COMPLETE
-Phase 5  Pilot experiment               CORRECTED PROTOCOL FROZEN / RE-REVIEW NEXT  ← WE ARE HERE
+Phase 5  Pilot experiment               PRODUCTION ENGINE COMPLETE / REVIEW NEXT  ← WE ARE HERE
 Phase 6  First dossier                  PLANNED
 Phase 7  Comparative program            PLANNED / ONGOING
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
@@ -429,15 +433,15 @@ Phase 11 Re-evaluation                  ONGOING LATER
 
 The practical transition is now complete: **Foundry has an accepted measuring instrument and one accepted acquired real candidate/runtime pair.** The model has still not been behaviorally evaluated and has no standing.
 
-The next work is independent pre-run re-review of corrected protocol v1.1.0 and its mechanical guards. Only after acceptance may a later execution pass re-run preflight, load the accepted Qwen/llama.cpp pair, and execute the exact frozen conditions without tuning.
+The next work is independent pre-inference review of protocol v1.2.0, implementation/harness v0.3.0, and the complete no-model dress rehearsal. Only after acceptance may the already-built entry point re-run preflight, load the accepted Qwen/llama.cpp pair, and execute the exact frozen conditions without tuning.
 
 ## Open decisions carried forward
 
 These are deliberately unresolved until the phase that owns them:
 
-- exact real-model adapter, prompt/interface, non-thinking mode, sampling, case order, condition-local repeatability, timeout, assessor, failure/truncation semantics, startup guard, and evidence contract — frozen in corrected Phase 5 protocol v1.1.0 pending independent re-review;
+- exact real-model adapter, prompt/interface, non-thinking mode, sampling, case order, condition-local repeatability, timeout, assessor, record mapping, failure/truncation semantics, startup guard, process-memory probe, production executor, and evidence contract — frozen in Phase 5 protocol v1.2.0 pending independent review;
 - specialized `RUNNING` / `FAILED` / `ABSTAINED` top-level experiment lifecycle semantics — Phase 5 if real execution requires them;
-- canonical packaging/base semantics for this real pilot's promoted evidence — frozen as record-relative byte-exact references in Phase 5 protocol v1.1.0; broader cross-experiment semantics remain unruled;
+- canonical packaging/base semantics for this real pilot's promoted evidence — frozen as record-relative byte-exact references in Phase 5 protocol v1.2.0; broader cross-experiment semantics remain unruled;
 - future corpus expansion/category additions — after pilot evidence or new evaluation questions justify them;
 - comparison presentation and whether any aggregate convenience metric is useful without implying standing — Phase 7;
 - any AUREA-directed model/tool egress — requires a future ruling, not this roadmap;

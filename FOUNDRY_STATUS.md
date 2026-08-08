@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 5 corrected frozen pilot / Independent pre-run re-review required before any inference
+Phase 5 production execution engine complete / Independent pre-inference review required
 
 ## Remote repository
 
@@ -38,7 +38,7 @@ Phase 5 corrected frozen pilot / Independent pre-run re-review required before a
 - Corpus tests use the real Draft 2020-12 validator and retain separate negative and fires-control witnesses for non-vacuity, fabrication traps, uniqueness, state coverage, authority-field exclusion, and separation from Ruling 77 AUREA evaluation cases.
 - `CEC-FOUNDATION-016` revision 2 preserves `SOURCE_DERIVED` standing through its deterministic multiplication and retains ordered source/operation derivation references.
 - The corrected initial capability-evaluation corpus has passed independent re-review and is accepted for harness consumption.
-- Phase 3 harness `0.2.0` provides a structurally controlled adapter derivation policy for deterministic/inherited and generative/predicted operations; candidate output cannot assign this classification.
+- Phase 3 harness behavior remains accepted; current harness implementation `0.3.0` adds frozen real-pilot identity delegation and an adapter-owned derivation-builder hook required by the production executor. Historical synthetic proof records correctly remain at harness `0.2.0`.
 - Candidate requests contain only the case reference, input, and context. Synthetic fixture mode is closed test orchestration on adapter construction rather than candidate-visible metadata.
 - The semantic derivation guard rejects deterministic invention of a new evidence-bearing status even when all later output/status declarations are mutated consistently.
 - Synthetic artifact version `0.2.0` has a refreshed SHA-256 identity, and completed experiment `EXP-SYNTHETIC-HARNESS-PROOF-001` is promoted as revision 2 after two measured attempts.
@@ -53,7 +53,7 @@ Phase 5 corrected frozen pilot / Independent pre-run re-review required before a
 - Selection research, serious alternatives, hardware/license/runtime reasoning, immutable source identities, acquisition methods, unresolved risks, and no-standing boundary are preserved with the capability records.
 - Phase 4 acquisition has passed independent review and is accepted as the first real Foundry capability acquisition. Acquisition remains an identity/provenance fact, not a capability-quality result.
 - Phase 5 protocol v1.0.0 and SHA-256 `521fe951f33e90a1112ea793727630666fd2b6558bde7fe666b66a9e9d977462` remain historical Git evidence; independent review found pre-run semantics that required correction before inference.
-- Corrected pre-run candidate `PILOT-QWEN3-4B-FOUNDATION-V1.1` version `1.1.0`, implementation `0.2.0`, is frozen under SHA-256 `ae30b88fc463a5de79206845d7944c893ffbc34131d0a4264999152c2491af69` pending independent re-review.
+- Protocol v1.1.0 remains historical Git evidence. Production-engine candidate `PILOT-QWEN3-4B-FOUNDATION-V1.2` version `1.2.0` binds pilot implementation `0.3.0` to required harness `0.3.0` and is frozen under SHA-256 `d6999a43d96c4b540f27c095e446649fe9453d7edbfe4bc9ac9e0f1d20a04405` pending independent review.
 - The future history topology is two linked but analytically separate completed experiment records: primary and temperature-zero, each containing 18 cases x two attempts and its own within-condition repeatability block. No cross-condition repeatability or aggregate is defined.
 - Repeatability is the ordered per-case semantic execution state plus exact extracted text for valid output, or stable failure classification/timeout/HTTP status for failure. Volatile timestamps, durations, paths, and process IDs are excluded; all 18 items must match for `identical_observations: true`.
 - Observation, derivation, measurement, failure, abstention, and evidence identities are condition-aware; forcing enumeration produces 72 unique planned identities of every kind.
@@ -65,6 +65,12 @@ Phase 5 corrected frozen pilot / Independent pre-run re-review required before a
 - Exact candidate-message, HTTP request-body, and HTTP response-body bytes plus HTTP/transport metadata are preserved before parsing. Normal outputs remain ignored; any completed promoted experiment must copy every cited artifact byte-for-byte into its durable record-relative evidence tree.
 - The corrected non-inference preflight passed locally: model, runtime archive, and `llama-server.exe` identities matched; build `10330 (687e77892)` was exact; `--list-devices` mapped `Vulkan0` to `AMD Radeon RX 7600`; exact enumeration output was recorded by the check while dynamic free-memory remained an observation. No server process or model load occurred.
 - Fixed port `127.0.0.1:18080` has no fallback. Startup must refuse an occupied listener, and health is accepted only while the newly started live process owns that exact port.
+- Production entry point `src/run_qwen_pilot.py` now implements the complete frozen lifecycle: preflight, fixed-port refusal, temporary process/evidence lifecycle, owned health, ordered cases, raw evidence, deterministic extraction/assessment/derivation, periodic Windows `GetProcessMemoryInfo`, separate condition records, repeatability, byte-exact promotion, and final schema/reference validation.
+- Actual real-pilot observations delegate to the frozen identity builder; `CEC-FOUNDATION-016@2` produces the exact condition/revision/attempt-aware observation and artifact identity.
+- Experiment mapping records every valid candidate response as a `MEASURED` candidate assertion, even when the exact candidate text is `ABSENT`, `UNKNOWN`, `AMBIGUOUS`, `NOT_DETERMINABLE_FROM_RECORD`, or `ABSTENTION`. Candidate strings do not become Foundry epistemic verdicts.
+- Deterministic mappings exist for `COMPLETED_OUTPUT`, `FAILED_STARTUP`, `FAILED_TRANSPORT`, `FAILED_TIMEOUT`, `FAILED_HTTP`, `FAILED_EXTRACTION`, and `FAILED_TRUNCATION`; a completed procedure may contain failed cases without implying capability success.
+- The full production path passed a no-model 72-history dress rehearsal: two schema-valid linked records, 36 histories per condition, 72 unique condition/revision/attempt-aware observations, derivations, measurements, injected failure states, repeatability blocks, exact promoted evidence, and fresh-root reference resolution.
+- Startup/preflight witnesses prove changed identity, occupied port, and wrong/dead ownership abort without fabricated case observations. Process-memory probe failures remain explicit missing measurements; peak process-attributable VRAM remains `NOT_DETERMINABLE_FROM_RECORD`.
 - Resource measurement is frozen before results: startup/load, per-case and total durations; Windows process PeakWorkingSetSize and PrivateUsage sampling; exact llama.cpp timing/allocation evidence; and explicit `NOT_DETERMINABLE_FROM_RECORD` for peak process-attributable VRAM unless a later reviewed reliable surface exists.
 - No dependency was added for the protocol. Standard-library subprocess/HTTP/hash/timing/filesystem support and the existing `jsonschema` dependency are sufficient.
 
@@ -137,7 +143,13 @@ This reviewer cannot independently re-hash ignored local-only payload bytes thro
 
 The selected Qwen card recommends explicit thinking/non-thinking control and publisher-specific sampling settings. The provisional acquisition note's temperature-zero starting value is not itself a ruled pilot configuration. Phase 5 must freeze its prompt/mode/sampling contract before corpus execution, record any deviation from publisher guidance, and avoid post-result tuning.
 
-## Independent Phase 5 pre-run review result
+## Historical independent Phase 5 pre-run review result (superseded)
+
+The following review result applies to historical protocol v1.0.0 at commit
+`14527f29cd9b42d3e04f081cc12827f4b34baa9b`. Its six corrective findings are
+resolved by the frozen v1.2.0 protocol and production implementation described
+in the current `Completed` and `Next phase` sections; the historical text is
+retained as review provenance rather than current repository state.
 
 Commit `14527f29cd9b42d3e04f081cc12827f4b34baa9b` was inspected directly rather than accepted from the builder report. The diff is one coherent protocol-freeze commit over the expected eight files, with no inference result, model/runtime payload, dependency change, Core access, dossier, or AUREA integration.
 
@@ -172,8 +184,8 @@ The corrective pass must create a new reviewed protocol identity/version/hash be
 
 ## Next phase
 
-Independent pre-run re-review of corrected protocol `PILOT-QWEN3-4B-FOUNDATION-V1.1` and its non-inference forcing guards.
+Independent pre-inference review of production protocol `PILOT-QWEN3-4B-FOUNDATION-V1.2`, harness/executor implementation `0.3.0`, and the full fake dress-rehearsal evidence.
 
-Do not load Qwen or execute a corpus case until the corrected protocol has itself passed independent re-review. The accepted model, runtime, case set, primary/temperature-zero sampling, context, output cap, retry policy, and candidate-visible interface remain frozen.
+Do not load Qwen or execute a real corpus case until protocol v1.2.0 and the production entry point pass independent review. The accepted model, runtime, case set, primary/temperature-zero sampling, context, output cap, retry policy, and candidate-visible interface remain frozen.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.

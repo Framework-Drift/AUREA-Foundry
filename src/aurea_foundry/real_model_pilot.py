@@ -27,6 +27,7 @@ from .harness import (
     AdapterResponse,
     Assessment,
     CandidateRequest,
+    HARNESS_VERSION,
     RawObservation,
     SchemaCatalog,
     assert_derivation_status_inheritance,
@@ -37,12 +38,12 @@ from .harness import (
 )
 
 
-PILOT_IMPLEMENTATION_VERSION = "0.2.0"
+PILOT_IMPLEMENTATION_VERSION = "0.3.0"
 PROTOCOL_RELATIVE_PATH = Path(
-    "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.1.json"
+    "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.2.json"
 )
 PROTOCOL_DIGEST_RELATIVE_PATH = Path(
-    "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.1.sha256"
+    "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.2.sha256"
 )
 INFORMATION_STATE_TOKENS = {
     "ABSENT",
@@ -83,6 +84,14 @@ class PilotInvocationError(RuntimeError):
 
 class PilotTimeoutError(PilotInvocationError):
     """The frozen per-case timeout elapsed."""
+
+
+class PilotTransportError(PilotInvocationError):
+    """The loopback request failed before an HTTP response existed."""
+
+
+class PilotHttpError(PilotInvocationError):
+    """The loopback server returned a non-success HTTP status."""
 
 
 class PilotExtractionError(PilotInvocationError):
@@ -176,6 +185,7 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
             "protocol_version",
             "status",
             "implementation_version",
+            "required_harness_version",
             "capability",
             "corpus",
             "candidate_interface",
@@ -183,6 +193,7 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
             "runtime",
             "conditions",
             "experiment_records",
+            "experiment_record_mapping",
             "identity",
             "timeouts",
             "retry_policy",
@@ -199,12 +210,14 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
         },
         "pilot protocol",
     )
-    if protocol["protocol_version"] != "1.1.0":
+    if protocol["protocol_version"] != "1.2.0":
         raise PilotProtocolError("unsupported pilot protocol version")
     if protocol["status"] != "FROZEN_AWAITING_INDEPENDENT_REVIEW":
         raise PilotProtocolError("protocol is not frozen for pre-run review")
     if protocol["implementation_version"] != PILOT_IMPLEMENTATION_VERSION:
         raise PilotProtocolError("protocol implementation version mismatch")
+    if protocol["required_harness_version"] != HARNESS_VERSION:
+        raise PilotProtocolError("protocol harness version mismatch")
     if protocol["corpus"]["selection_rule"] != (
         '"SLM" in applicable_capability_types'
     ):
@@ -262,6 +275,17 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
             "FAILED_TIMEOUT", "FAILED_HTTP", "FAILED_EXTRACTION", "FAILED_TRUNCATION",
         }:
             raise PilotProtocolError("repeatability execution-state vocabulary changed")
+
+    mapping = protocol["experiment_record_mapping"]
+    if set(mapping["states"]) != {
+        "COMPLETED_OUTPUT", "FAILED_STARTUP", "FAILED_TRANSPORT",
+        "FAILED_TIMEOUT", "FAILED_HTTP", "FAILED_EXTRACTION", "FAILED_TRUNCATION",
+    }:
+        raise PilotProtocolError("experiment record mapping vocabulary changed")
+    if mapping["states"]["COMPLETED_OUTPUT"]["observation_state"] != "MEASURED":
+        raise PilotProtocolError("completed candidate output must be recorded as MEASURED")
+    if mapping["candidate_information_token_rule"] != "MEASURED_ASSERTION_NOT_FOUNDRY_VERDICT":
+        raise PilotProtocolError("candidate information-state authority boundary changed")
 
     identity = protocol["identity"]
     required_identity_kinds = {
@@ -798,7 +822,7 @@ def extract_candidate_completion(
 class RealModelPilotAdapter:
     """Generative adapter whose trusted policy candidate text cannot override."""
 
-    adapter_id = "ADAPTER-QWEN3-4B-LLAMA-SERVER-V1.1"
+    adapter_id = "ADAPTER-QWEN3-4B-LLAMA-SERVER-V1.2"
     derivation_policy = AdapterDerivationPolicy.generative()
 
     def __init__(
@@ -824,6 +848,13 @@ class RealModelPilotAdapter:
         self.attempt = attempt
         self.last_outcome: PilotAdapterOutcome | None = None
         self.last_failure: PilotInvocationError | None = None
+
+    def observation_identity(self, case_reference: str, attempt: int) -> str:
+        """Delegate actual observation identity to the frozen pilot mechanism."""
+
+        return pilot_execution_id(
+            "observation", self.condition_id, case_reference, attempt
+        )
 
     def invoke(self, request: CandidateRequest) -> AdapterResponse:
         evidence_id = pilot_execution_id(
@@ -881,8 +912,15 @@ class RealModelPilotAdapter:
             )
             self.last_failure = error
             raise error
+        if result.http_status is None:
+            error = PilotTransportError(
+                "model transport failed before an HTTP response",
+                evidence=evidence,
+            )
+            self.last_failure = error
+            raise error
         if result.http_status != 200:
-            error = PilotInvocationError(
+            error = PilotHttpError(
                 f"model transport failed with HTTP status {result.http_status}",
                 evidence=evidence,
             )

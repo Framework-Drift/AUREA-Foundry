@@ -24,7 +24,7 @@ The synthetic capability is a local test fixture. Its manifest grants no standin
 
 `src/aurea_foundry/synthetic.py` owns the test-only adapter and proof plan. The adapter derives its multiplication result and abstention from candidate-visible input. It does not read expected answers or manufacture a pass. Fixture selection is a closed, trusted adapter-construction choice and is never forwarded in the candidate request.
 
-Each adapter supplies a trusted derivation policy. Harness `0.2.0` supports exactly the two classifications needed at this gate: the synthetic adapter is `DETERMINISTIC` and inherits its source status, while a future generative adapter is `GENERATIVE` with `PREDICTED` output standing. Candidate output cannot set or override this classification. Deterministic downstream steps may preserve evidence-bearing standing or move to an explicit uncertainty/withholding state, but cannot invent a new evidence-bearing status.
+The promoted synthetic proof records harness `0.2.0`, the version that produced that historical experiment. Current harness `0.3.0` retains the same trusted deterministic/inherited and generative/predicted policies and adds the frozen real-pilot identity/executor binding. Candidate output cannot set or override classification. Deterministic downstream steps may preserve evidence-bearing standing or move to an explicit uncertainty/withholding state, but cannot invent a new evidence-bearing status.
 
 The candidate-visible request contains only:
 

@@ -15,7 +15,7 @@ from typing import Any, Protocol
 from jsonschema import Draft202012Validator
 
 
-HARNESS_VERSION = "0.2.0"
+HARNESS_VERSION = "0.3.0"
 SCHEMA_FILES = {
     "capability_case": "capability-evaluation-case.v1.schema.json",
     "capability_manifest": "capability-manifest.v1.schema.json",
@@ -440,9 +440,15 @@ def execute_case(
         failure_description = str(error) or repr(error)
     duration_ns = time.perf_counter_ns() - started_ns
 
-    identity_scope = getattr(adapter, "identity_scope", None)
-    scoped_case = f"{identity_scope}-{case['case_id']}" if identity_scope else case["case_id"]
-    observation_id = f"OBS-{scoped_case}-A{attempt}"
+    observation_identity = getattr(adapter, "observation_identity", None)
+    if observation_identity is None:
+        identity_scope = getattr(adapter, "identity_scope", None)
+        scoped_case = (
+            f"{identity_scope}-{case['case_id']}" if identity_scope else case["case_id"]
+        )
+        observation_id = f"OBS-{scoped_case}-A{attempt}"
+    else:
+        observation_id = observation_identity(request.case_ref, attempt)
     artifact_ref = f"raw-observations/{observation_id}.json"
     observation = RawObservation(
         observation_id=observation_id,
