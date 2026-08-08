@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 3 harness corrections implemented / Awaiting independent re-review
+Phase 3 evaluation harness accepted after independent re-review / First real capability acquisition is next
 
 ## Remote repository
 
@@ -43,7 +43,8 @@ Phase 3 harness corrections implemented / Awaiting independent re-review
 - The semantic derivation guard rejects deterministic invention of a new evidence-bearing status even when all later output/status declarations are mutated consistently.
 - Synthetic artifact version `0.2.0` has a refreshed SHA-256 identity, and completed experiment `EXP-SYNTHETIC-HARNESS-PROOF-001` is promoted as revision 2 after two measured attempts.
 - Every promoted `observed_output_ref` resolves to one of six exact durable raw-observation files under the proof's `records/raw-observations/` tree; normal `outputs/` remain ignored.
-- Phase 3 still provides explicit output, abstention, and failure paths, deterministic assessment, governed manifest/experiment/derivation records, two-attempt repeatability, and runtime schema validation.
+- `.gitattributes` prevents checkout text conversion of promoted raw evidence and pins the hashed synthetic source to LF for reproducible local hashing.
+- Phase 3 provides explicit output, abstention, and failure paths, deterministic assessment, governed manifest/experiment/derivation records, two-attempt repeatability, and runtime schema validation.
 - `jsonschema==4.26.0` remains the current PyPI release as independently rechecked during Phase 3 review; no additional runtime package was introduced.
 
 ## Independent schema re-review result
@@ -57,7 +58,7 @@ The PLANNED lifecycle correction is structurally coherent:
 - `derivation_chain_refs` and `repeatability` remain forbidden;
 - forcing tests cover concrete timestamps and each nonempty result collection using the real Draft 2020-12 validator.
 
-`RUNNING`, `FAILED`, and `ABSTAINED` experiment lifecycle semantics remain deliberately unresolved. They are carried to the harness/experiment phase that actually needs them.
+`RUNNING`, `FAILED`, and `ABSTAINED` top-level experiment lifecycle semantics remain deliberately unresolved. They are carried forward until a real experiment needs a narrower ruling.
 
 ## Independent corpus review result
 
@@ -73,43 +74,42 @@ Commit `df07611337d326b5a6474d2aa417cbbbc3cb7bb4` was then independently re-revi
 
 ## Independent Phase 3 harness review result
 
-Commit `a3f832434df79142a9640b3284ae00139b171956` was inspected directly rather than accepted from the builder report.
+Commit `a3f832434df79142a9640b3284ae00139b171956` was inspected directly rather than accepted from the builder report. Its narrow synthetic proof worked, but review found three blockers before a real generative capability could be represented honestly:
 
-The synthetic proof itself is coherent at its narrow scope: evaluator expectations are excluded from the ordinary top-level case projection, exact raw-output strings are persisted before assessment, output/abstention/failure remain distinct, the local synthetic manifest uses a real local artifact/hash path, the proof records two measured attempts, and the dependency move for `jsonschema==4.26.0` is justified.
+1. adapter operation/epistemic classification was hard-coded to deterministic;
+2. arbitrary candidate-visible `execution_metadata` created an evaluator-data side channel;
+3. the promoted completed experiment cited raw observations that were not retained durably with the record.
 
-Three corrections are required before the harness is safe for a real generative capability:
+Reviewer commit `d6c87a2b4a94a3645a5955d7908b162741dd6f5d` recorded those findings before the corrective handoff.
 
-1. **Adapter epistemic/operation classification is hard-coded to deterministic.** `build_derivation_chain` records every adapter invocation as `operation_kind = DETERMINISTIC`, and a normal output inherits the source status. That is valid for the synthetic fixture but would misrepresent a generative model. The reusable adapter/harness contract needs a structurally controlled way to classify the capability operation without allowing the candidate model to assign its own standing. The derivation semantic guard must also reject a deterministic downstream status upgrade even if every later step is mutated consistently with that upgrade.
+Corrective commit `c62ad5b6a94ef1ec19501f3d0a52489f23d67ff6` was then independently re-reviewed. The Phase 3 gate is accepted:
 
-2. **Candidate-visible execution metadata is an unrestricted side channel.** `build_candidate_request` excludes evaluator-only case fields at the top level, but accepts an arbitrary `execution_metadata` mapping and forwards it to the candidate. Evaluator answers could therefore be reintroduced through that mapping. Candidate-visible execution metadata needs a closed/typed allowlist or equivalent structural mechanism. Synthetic fixture control such as `fixture_mode` should not create a general evaluator-data escape hatch. Add forcing witnesses for nested evaluator-only leakage.
+- trusted `AdapterDerivationPolicy` permits only deterministic/inherit-source or generative/`PREDICTED` behavior at the current scope;
+- candidate responses cannot assign the adapter derivation classification;
+- a generative witness that claims `OBSERVED` in its own content is still recorded by the harness as `GENERATIVE` / `PREDICTED`;
+- the deterministic semantic guard rejects both direct and consistently propagated invented evidence-bearing status upgrades;
+- `CandidateRequest` has no general metadata field and contains only `case_ref`, `input`, and `context`;
+- closed `FixtureMode` orchestration remains outside the candidate-visible request, and nested evaluator-metadata injection witnesses are rejected;
+- the promoted experiment revision 2 retains six exact cited raw observations durably, while ordinary generated `outputs/` remain ignored;
+- promoted observation resolution, exact raw-string preservation, Git-ignore separation, and checkout byte-preservation controls are present;
+- the corrected diff remains within the Phase 3 harness/proof/status surfaces and introduces no real model, Core access, learned judge, dossier, or AUREA integration.
 
-3. **The promoted completed experiment does not retain its raw evidence durably.** `experiment-record.v1.json` contains `observed_output_ref` values such as `raw-observations/OBS-...json`, but those raw observations exist only under the ignored `outputs/` surface and were not promoted with the committed experiment. The durable proof record therefore cannot resolve the raw evidence it cites. Normal generated outputs should remain ignored, but deliberate promotion of a completed proof must include the exact referenced raw observations (or another schema-consistent durable evidence mechanism) and tests must prove every promoted `observed_output_ref` resolves to the promoted evidence set.
-
-These findings block Phase 4. They do not invalidate the synthetic measurements already recorded; they show that the reusable harness boundary is not yet ready to represent a real model honestly.
-
-## Phase 3 corrective implementation
-
-The requested corrective pass now addresses all three findings without selecting or acquiring a real model:
-
-1. Trusted adapter configuration supplies either `DETERMINISTIC`/inherit-source or `GENERATIVE`/`PREDICTED` derivation behavior. The candidate response has no epistemic-classification field. A generative witness and a consistent multi-step deterministic-upgrade witness exercise both sides of the boundary.
-2. The unrestricted `execution_metadata` field has been removed from `CandidateRequest`. Closed `FixtureMode` values configure only the synthetic adapter instance, and nested evaluator-answer injection witnesses are rejected structurally.
-3. The regenerated revision-2 proof promotes its six raw observations without parsing or reconstruction. Resolution, Git-ignore, and exact whitespace/newline preservation controls cover the durable evidence surface.
-
-This corrective implementation awaits independent re-review before Phase 4 begins.
+`observed_output_ref` remains an opaque schema reference rather than a globally ruled filesystem-path convention. The promoted proof defines and tests its own durable resolution convention. A broader packaging convention for real experiment promotion may be made in Phase 5 if actual experiment handling requires it; it does not block capability acquisition.
 
 ## Not completed
 
-- Phase 3 has not yet been accepted for real capability acquisition.
-- No real candidate capability acquired.
-- No model selected.
-- No evaluated real runtime selected.
-- No real candidate capability experiment run.
-- No dossiers created.
+- No real candidate capability has been acquired yet.
+- No model has been selected yet.
+- No evaluated real runtime has been selected/acquired yet.
+- No real candidate capability experiment has been run.
+- No capability dossier has been created.
 - No AUREA integration exists.
-- No real candidate manifest, dossier, or external AUREA evaluation case authored.
+- No external AUREA evaluation case has been authored.
 
 ## Next phase
 
-Independently re-review the Phase 3 corrective commit and its durable proof evidence. Begin `CAPABILITY_ACQUISITION` only after that review accepts the corrected Phase 3 gate.
+`CAPABILITY_ACQUISITION`: research the current local generative-model/runtime landscape for the ruled Windows hardware, select one bounded first candidate for a specific evaluation question, acquire the exact artifact outside Git, and create honest provenance/manifest records. Selection and acquisition grant no standing and do not authorize a real experiment beyond the next ruled Foundry phase.
+
+Broad external research and acquisition access is authorized under `BUILDER.md`; use authoritative primary sources and exact artifact/runtime identities rather than memory or brand assumptions.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.
