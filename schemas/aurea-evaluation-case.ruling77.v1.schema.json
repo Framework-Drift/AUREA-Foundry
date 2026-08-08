@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aurea-foundry:schema:aurea-evaluation-case:ruling77:1.0.0",
+  "title": "AUREA Ruling 77 Evaluation Case Surface v1",
+  "description": "An externally authored AUREA behavioral evaluation case accepted by the governed Ruling 77 runner. It is distinct from a Foundry capability-evaluation case.",
+  "$comment": "The governed AUREA runner remains authoritative for OutputPath names and FACT_KEYS. This schema intentionally does not copy either enum/vocabulary and does not define a parallel disposition vocabulary.",
+  "x-aurea-authority": {
+    "repository": "Framework-Drift/Aurea",
+    "ref": "main",
+    "runner_path": "scripts/evaluate.py",
+    "runner_blob_sha": "865801d74afb44e50f854581ff1a8992b992fd58",
+    "case_fields_symbol": "CASE_FIELDS",
+    "required_fields_symbol": "REQUIRED_FIELDS",
+    "observed_on": "2026-08-07"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "revision",
+    "category",
+    "input"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input": {
+      "type": "string"
+    },
+    "context": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "expected_paths": {
+      "description": "Names validated against AUREA's live OutputPath enum by the governed runner.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "forbidden_paths": {
+      "description": "Names validated against AUREA's live OutputPath enum by the governed runner.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "expected_facts": {
+      "description": "Keys and exact value types are validated against AUREA's live FACT_KEYS by the governed runner.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "boolean",
+          "integer"
+        ]
+      }
+    },
+    "forbidden_facts": {
+      "description": "Keys and exact value types are validated against AUREA's live FACT_KEYS by the governed runner.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "boolean",
+          "integer"
+        ]
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "expected_paths"
+      ],
+      "properties": {
+        "expected_paths": {
+          "minItems": 1
+        }
+      }
+    },
+    {
+      "required": [
+        "forbidden_paths"
+      ],
+      "properties": {
+        "forbidden_paths": {
+          "minItems": 1
+        }
+      }
+    },
+    {
+      "required": [
+        "expected_facts"
+      ],
+      "properties": {
+        "expected_facts": {
+          "minProperties": 1
+        }
+      }
+    },
+    {
+      "required": [
+        "forbidden_facts"
+      ],
+      "properties": {
+        "forbidden_facts": {
+          "minProperties": 1
+        }
+      }
+    }
+  ]
+}

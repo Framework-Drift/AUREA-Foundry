@@ -1,0 +1,585 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aurea-foundry:schema:experiment-record:1.0.0",
+  "title": "AUREA Foundry Experiment Record v1",
+  "description": "A reproducible history record. Measurements remain experiment facts and carry no trust, arbitration, corroboration, or architectural authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "experiment_id",
+    "revision",
+    "evaluation_question",
+    "status",
+    "capability_refs",
+    "artifact_refs",
+    "case_refs",
+    "runtime",
+    "hardware",
+    "environment",
+    "parameters",
+    "started_at",
+    "completed_at",
+    "results",
+    "derivation_chain_refs",
+    "repeatability"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "experiment_id": {
+      "$ref": "#/$defs/nonempty_string"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "evaluation_question": {
+      "$ref": "#/$defs/nonempty_string"
+    },
+    "status": {
+      "enum": [
+        "PLANNED",
+        "RUNNING",
+        "COMPLETED",
+        "FAILED",
+        "ABSTAINED"
+      ]
+    },
+    "capability_refs": {
+      "$ref": "#/$defs/nonempty_refs"
+    },
+    "artifact_refs": {
+      "$ref": "#/$defs/nonempty_refs"
+    },
+    "case_refs": {
+      "$ref": "#/$defs/nonempty_refs"
+    },
+    "runtime": {
+      "$ref": "#/$defs/runtime"
+    },
+    "hardware": {
+      "$ref": "#/$defs/hardware"
+    },
+    "environment": {
+      "$ref": "#/$defs/environment"
+    },
+    "parameters": {
+      "$ref": "#/$defs/parameter_object"
+    },
+    "started_at": {
+      "$ref": "#/$defs/timestamp_or_missing"
+    },
+    "completed_at": {
+      "$ref": "#/$defs/timestamp_or_missing"
+    },
+    "results": {
+      "$ref": "#/$defs/results"
+    },
+    "derivation_chain_refs": {
+      "$ref": "#/$defs/nonempty_refs"
+    },
+    "repeatability": {
+      "$ref": "#/$defs/repeatability"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/nonempty_string"
+      }
+    }
+  },
+  "$defs": {
+    "nonempty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "nonempty_refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/nonempty_string"
+      }
+    },
+    "non_authority_property_name": {
+      "not": {
+        "enum": [
+          "trust_weight",
+          "arbitration_weight",
+          "corroboration_weight",
+          "admitted_to_aurea",
+          "score_exportable_to_arbitration",
+          "trust_weight_exportable",
+          "corroboration_weight_exportable"
+        ]
+      }
+    },
+    "parameter_value": {
+      "oneOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/parameter_value"
+          }
+        },
+        {
+          "$ref": "#/$defs/parameter_object"
+        }
+      ]
+    },
+    "parameter_object": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/non_authority_property_name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/parameter_value"
+      }
+    },
+    "missing_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "reason"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "ABSENT",
+            "UNKNOWN",
+            "AMBIGUOUS",
+            "NOT_DETERMINABLE_FROM_RECORD"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/nonempty_string"
+        }
+      }
+    },
+    "timestamp_or_missing": {
+      "oneOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "$ref": "#/$defs/missing_state"
+        }
+      ]
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runtime_id",
+        "name",
+        "version",
+        "arguments"
+      ],
+      "properties": {
+        "runtime_id": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "name": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "version": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/nonempty_string"
+            },
+            {
+              "$ref": "#/$defs/missing_state"
+            }
+          ]
+        },
+        "arguments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "executable_hash_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/nonempty_string"
+            },
+            {
+              "$ref": "#/$defs/missing_state"
+            }
+          ]
+        }
+      }
+    },
+    "hardware": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cpu",
+        "gpu",
+        "vram_gb",
+        "ram_gb"
+      ],
+      "properties": {
+        "cpu": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "gpu": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/nonempty_string"
+            },
+            {
+              "$ref": "#/$defs/missing_state"
+            }
+          ]
+        },
+        "vram_gb": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "$ref": "#/$defs/missing_state"
+            }
+          ]
+        },
+        "ram_gb": {
+          "oneOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "$ref": "#/$defs/missing_state"
+            }
+          ]
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operating_system",
+        "architecture",
+        "software_versions"
+      ],
+      "properties": {
+        "operating_system": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "architecture": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "software_versions": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/non_authority_property_name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/nonempty_string"
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "observation_state": {
+      "enum": [
+        "MEASURED",
+        "FAILED",
+        "ABSTAINED",
+        "ABSENT",
+        "UNKNOWN",
+        "AMBIGUOUS",
+        "NOT_DETERMINABLE_FROM_RECORD"
+      ]
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measurement_id",
+        "name",
+        "observation_state",
+        "unit",
+        "method"
+      ],
+      "properties": {
+        "measurement_id": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "name": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "observation_state": {
+          "$ref": "#/$defs/observation_state"
+        },
+        "value": {
+          "type": [
+            "number",
+            "string",
+            "boolean",
+            "null"
+          ]
+        },
+        "unit": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/nonempty_string"
+            },
+            {
+              "$ref": "#/$defs/missing_state"
+            }
+          ]
+        },
+        "method": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "case_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/nonempty_string"
+            },
+            {
+              "$ref": "#/$defs/missing_state"
+            }
+          ]
+        },
+        "derivation_chain_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "observation_state": {
+                "const": "MEASURED"
+              }
+            },
+            "required": [
+              "observation_state"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "value"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "case_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_ref",
+        "observation_state",
+        "measurement_refs",
+        "derivation_chain_refs"
+      ],
+      "properties": {
+        "case_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "observation_state": {
+          "$ref": "#/$defs/observation_state"
+        },
+        "observed_output_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/nonempty_string"
+            },
+            {
+              "$ref": "#/$defs/missing_state"
+            }
+          ]
+        },
+        "measurement_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonempty_string"
+          }
+        },
+        "derivation_chain_refs": {
+          "$ref": "#/$defs/nonempty_refs"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "failure_id",
+        "classification",
+        "description",
+        "derivation_chain_refs"
+      ],
+      "properties": {
+        "failure_id": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "classification": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "description": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "case_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/nonempty_string"
+            },
+            {
+              "$ref": "#/$defs/missing_state"
+            }
+          ]
+        },
+        "derivation_chain_refs": {
+          "$ref": "#/$defs/nonempty_refs"
+        }
+      }
+    },
+    "abstention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "abstention_id",
+        "reason",
+        "derivation_chain_refs"
+      ],
+      "properties": {
+        "abstention_id": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "reason": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "case_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/nonempty_string"
+            },
+            {
+              "$ref": "#/$defs/missing_state"
+            }
+          ]
+        },
+        "derivation_chain_refs": {
+          "$ref": "#/$defs/nonempty_refs"
+        }
+      }
+    },
+    "results": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measurements",
+        "case_results",
+        "failures",
+        "abstentions"
+      ],
+      "properties": {
+        "measurements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/measurement"
+          }
+        },
+        "case_results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/case_result"
+          }
+        },
+        "failures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/failure"
+          }
+        },
+        "abstentions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/abstention"
+          }
+        }
+      }
+    },
+    "repeatability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attempt_count",
+        "random_seeds",
+        "reproduction_instructions",
+        "identical_observations"
+      ],
+      "properties": {
+        "attempt_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "random_seeds": {
+          "type": "array",
+          "items": {
+            "type": [
+              "integer",
+              "string"
+            ]
+          }
+        },
+        "reproduction_instructions": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "identical_observations": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/missing_state"
+            }
+          ]
+        },
+        "variation_notes": {
+          "type": "string"
+        },
+        "related_experiment_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonempty_string"
+          }
+        }
+      }
+    }
+  }
+}

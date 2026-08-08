@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aurea-foundry:schema:derivation-chain:1.0.0",
+  "title": "AUREA Foundry Derivation Step and Chain v1",
+  "description": "Records multi-stage provenance without treating deterministic processing as an upgrade of inherited epistemic status.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "derivation_chain_id",
+    "steps"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "derivation_chain_id": {
+      "$ref": "#/$defs/nonempty_string"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/derivation_step"
+      }
+    }
+  },
+  "$defs": {
+    "nonempty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "epistemic_status": {
+      "enum": [
+        "OBSERVED",
+        "SOURCE_DERIVED",
+        "PREDICTED",
+        "INTERPRETIVE",
+        "ABSENT",
+        "UNKNOWN",
+        "AMBIGUOUS",
+        "NOT_DETERMINABLE_FROM_RECORD",
+        "WITHHELD"
+      ]
+    },
+    "preserved_upstream_status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step_ref",
+        "epistemic_status",
+        "preservation"
+      ],
+      "properties": {
+        "step_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "epistemic_status": {
+          "$ref": "#/$defs/epistemic_status"
+        },
+        "preservation": {
+          "enum": [
+            "PRESERVED",
+            "NOT_DETERMINABLE_FROM_RECORD"
+          ]
+        }
+      }
+    },
+    "derivation_step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step_id",
+        "sequence",
+        "operation_kind",
+        "method",
+        "input_refs",
+        "output_ref",
+        "output_epistemic_status",
+        "upstream_step_refs",
+        "preserved_upstream_statuses"
+      ],
+      "properties": {
+        "step_id": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "operation_kind": {
+          "enum": [
+            "SOURCE",
+            "OBSERVATIONAL",
+            "GENERATIVE",
+            "INTERPRETIVE",
+            "DETERMINISTIC"
+          ]
+        },
+        "method": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "input_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonempty_string"
+          },
+          "uniqueItems": true
+        },
+        "output_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "output_epistemic_status": {
+          "$ref": "#/$defs/epistemic_status"
+        },
+        "upstream_step_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonempty_string"
+          },
+          "uniqueItems": true
+        },
+        "preserved_upstream_statuses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/preserved_upstream_status"
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation_kind": {
+                "const": "SOURCE"
+              }
+            },
+            "required": [
+              "operation_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "upstream_step_refs": {
+                "maxItems": 0
+              },
+              "preserved_upstream_statuses": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "upstream_step_refs": {
+                "minItems": 1
+              },
+              "preserved_upstream_statuses": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation_kind": {
+                "const": "DETERMINISTIC"
+              }
+            },
+            "required": [
+              "operation_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "upstream_step_refs": {
+                "minItems": 1
+              },
+              "preserved_upstream_statuses": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

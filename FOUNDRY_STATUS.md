@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Bootstrap reconciliation complete / Structural boundary enforcement established / Agent workflow established
+Schema foundation implemented / Awaiting independent review
 
 ## Remote repository
 
@@ -24,6 +24,9 @@ Bootstrap reconciliation complete / Structural boundary enforcement established 
 - Reviewer/orchestrator instructions established in `CHATGPT.md`.
 - Builder instructions established in `CLAUDE.md`.
 - Post-builder repository inspection is required before the next builder handoff.
+- Versioned JSON Schema foundations established for capability manifests, experiment records, derivation chains, capability dossiers, capability-evaluation cases, and AUREA evaluation cases.
+- The AUREA evaluation-case schema is anchored to the live Ruling 77 runner field surface without copying its governed path or fact vocabularies.
+- Dependency-free schema tests and fires-controls established.
 
 ## Not completed
 
@@ -33,7 +36,10 @@ Bootstrap reconciliation complete / Structural boundary enforcement established 
 - No experiments run.
 - No dossiers created.
 - No AUREA integration exists.
+- No real manifest, experiment, derivation, dossier, or corpus records created.
+- No capability-evaluation corpus or external AUREA evaluation case authored.
+- Independent schema-foundation review not yet completed.
 
 ## Next phase
 
-Foundry schema foundation: capability manifest + experiment record + derivation chain + capability dossier + corpus case schemas.
+Independent schema-foundation review; if accepted, initial capability-evaluation corpus design.

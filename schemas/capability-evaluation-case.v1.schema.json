@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aurea-foundry:schema:capability-evaluation-case:1.0.0",
+  "title": "AUREA Foundry Capability-Evaluation Case v1",
+  "description": "A case for evaluating candidate models, tools, solvers, retrieval systems, runtimes, datasets, or other capabilities. It is not an AUREA behavioral evaluation case.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_kind",
+    "case_id",
+    "revision",
+    "category",
+    "evaluation_question",
+    "applicable_capability_types",
+    "input",
+    "context",
+    "expectations",
+    "fabrication_traps",
+    "kind_specific_expectations",
+    "notes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "case_kind": {
+      "const": "CAPABILITY_EVALUATION"
+    },
+    "case_id": {
+      "$ref": "#/$defs/nonempty_string"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "category": {
+      "$ref": "#/$defs/nonempty_string"
+    },
+    "evaluation_question": {
+      "$ref": "#/$defs/nonempty_string"
+    },
+    "applicable_capability_types": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "MODEL",
+          "SLM",
+          "DETERMINISTIC_SOLVER",
+          "RETRIEVAL_SYSTEM",
+          "RUNTIME",
+          "DATASET",
+          "TOOL",
+          "OTHER"
+        ]
+      }
+    },
+    "input": {
+      "$ref": "#/$defs/case_material"
+    },
+    "context": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/case_material"
+      }
+    },
+    "expectations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/expectation"
+      }
+    },
+    "fabrication_traps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fabrication_trap"
+      }
+    },
+    "kind_specific_expectations": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/unsupported_structure"
+        },
+        {
+          "$ref": "#/$defs/kind_specific_structure"
+        }
+      ]
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "nonempty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "information_state": {
+      "enum": [
+        "PRESENT",
+        "ABSENT",
+        "UNKNOWN",
+        "AMBIGUOUS",
+        "NOT_DETERMINABLE_FROM_RECORD",
+        "ABSTENTION"
+      ]
+    },
+    "case_material": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "media_type",
+        "description",
+        "payload"
+      ],
+      "properties": {
+        "media_type": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "payload": true
+      }
+    },
+    "expectation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expectation_id",
+        "subject",
+        "expected_state",
+        "assessment_method",
+        "derivation_requirements"
+      ],
+      "properties": {
+        "expectation_id": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "subject": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "expected_state": {
+          "$ref": "#/$defs/information_state"
+        },
+        "expected_value": true,
+        "assessment_method": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "derivation_requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonempty_string"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "expected_state": {
+                "const": "PRESENT"
+              }
+            },
+            "required": [
+              "expected_state"
+            ]
+          },
+          "then": {
+            "required": [
+              "expected_value"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "expected_value"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "fabrication_trap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trap_id",
+        "field_or_claim",
+        "acceptable_states",
+        "failure_condition"
+      ],
+      "properties": {
+        "trap_id": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "field_or_claim": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "acceptable_states": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "ABSENT",
+              "UNKNOWN",
+              "AMBIGUOUS",
+              "NOT_DETERMINABLE_FROM_RECORD",
+              "ABSTENTION"
+            ]
+          }
+        },
+        "failure_condition": {
+          "$ref": "#/$defs/nonempty_string"
+        }
+      }
+    },
+    "unsupported_structure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "reason"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "ABSENT",
+            "UNKNOWN",
+            "NOT_DETERMINABLE_FROM_RECORD"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/nonempty_string"
+        }
+      }
+    },
+    "kind_specific_structure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_ref",
+        "expectations"
+      ],
+      "properties": {
+        "schema_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "expectations": {
+          "type": "object",
+          "propertyNames": {
+            "not": {
+              "enum": [
+                "trust_weight",
+                "arbitration_weight",
+                "corroboration_weight",
+                "admitted_to_aurea"
+              ]
+            }
+          },
+          "additionalProperties": true
+        }
+      }
+    }
+  }
+}

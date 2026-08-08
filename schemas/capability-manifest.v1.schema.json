@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aurea-foundry:schema:capability-manifest:1.0.0",
+  "title": "AUREA Foundry Capability Manifest v1",
+  "description": "Identifies a candidate capability and the exact provenance of each acquired artifact. This record grants no standing or trust.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "capability_id",
+    "capability_type",
+    "name",
+    "artifacts"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "capability_id": {
+      "$ref": "#/$defs/nonempty_string"
+    },
+    "capability_type": {
+      "enum": [
+        "MODEL",
+        "SLM",
+        "DETERMINISTIC_SOLVER",
+        "RETRIEVAL_SYSTEM",
+        "RUNTIME",
+        "DATASET",
+        "TOOL",
+        "OTHER"
+      ]
+    },
+    "capability_type_detail": {
+      "$ref": "#/$defs/nonempty_string"
+    },
+    "name": {
+      "$ref": "#/$defs/nonempty_string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/artifact"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "capability_type": {
+            "const": "OTHER"
+          }
+        },
+        "required": [
+          "capability_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "capability_type_detail"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "nonempty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "missing_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "reason"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "ABSENT",
+            "UNKNOWN",
+            "AMBIGUOUS",
+            "NOT_DETERMINABLE_FROM_RECORD"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/nonempty_string"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "locator"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "GIT",
+            "REGISTRY",
+            "VENDOR",
+            "PUBLICATION",
+            "LOCAL_ORIGIN",
+            "OTHER"
+          ]
+        },
+        "locator": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "publisher": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/nonempty_string"
+            },
+            {
+              "$ref": "#/$defs/missing_state"
+            }
+          ]
+        }
+      }
+    },
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "identifier"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "COMMIT",
+            "TAG",
+            "VERSION",
+            "REVISION",
+            "CONTENT_DIGEST",
+            "OTHER"
+          ]
+        },
+        "identifier": {
+          "$ref": "#/$defs/nonempty_string"
+        }
+      }
+    },
+    "hash": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "digest"
+      ],
+      "properties": {
+        "algorithm": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "digest": {
+          "$ref": "#/$defs/nonempty_string"
+        }
+      }
+    },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expression"
+      ],
+      "properties": {
+        "expression": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/nonempty_string"
+            },
+            {
+              "$ref": "#/$defs/missing_state"
+            }
+          ]
+        },
+        "source_locator": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/nonempty_string"
+            },
+            {
+              "$ref": "#/$defs/missing_state"
+            }
+          ]
+        }
+      }
+    },
+    "acquisition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "acquired_at",
+        "method",
+        "storage_location"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "NOT_ACQUIRED",
+            "ACQUIRED"
+          ]
+        },
+        "acquired_at": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "$ref": "#/$defs/missing_state"
+            }
+          ]
+        },
+        "method": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/nonempty_string"
+            },
+            {
+              "$ref": "#/$defs/missing_state"
+            }
+          ]
+        },
+        "storage_location": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/nonempty_string"
+            },
+            {
+              "$ref": "#/$defs/missing_state"
+            }
+          ]
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "name",
+        "source",
+        "revision",
+        "hash",
+        "license",
+        "acquisition"
+      ],
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "name": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "hash": {
+          "$ref": "#/$defs/hash"
+        },
+        "license": {
+          "$ref": "#/$defs/license"
+        },
+        "acquisition": {
+          "$ref": "#/$defs/acquisition"
+        }
+      }
+    }
+  }
+}
