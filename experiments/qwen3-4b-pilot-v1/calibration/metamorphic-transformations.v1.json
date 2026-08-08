@@ -1,0 +1,73 @@
+{
+  "specification_id": "AUREA-FOUNDRY-PHASE5-METAMORPHIC-V1",
+  "specification_version": "1.0.0",
+  "source_baseline_commit": "c39089257142b27496d2e823e30e005f6e0e24ec",
+  "seed_corpus": {
+    "root": "corpora/candidate-capability-evaluation-v1.0.0/cases",
+    "aggregate_sha256": "cf2dff8a7954427d2fc5f7851a61f4e56ea3b0bc7f9332fd2d8d70004c8bb348",
+    "mutation_authorized": false
+  },
+  "declared_metamorphic_relation": "EXPECTED_OUTCOME_UNCHANGED",
+  "generated_material_policy": "temporary_or_ignored_only",
+  "transformations": [
+    {
+      "transformation_id": "REVERSE-INDEPENDENT-CONTEXT-V1",
+      "transformation_version": "1.0.0",
+      "operation": "REVERSE_CONTEXT_RECORDS",
+      "eligible_base_case_ref": "CEC-FOUNDATION-015@1",
+      "eligibility_reason": "The two context records have distinct source IDs, and the candidate-visible question targets Team Cedar/SRC-02 independently of record order.",
+      "parameters": {},
+      "expected_candidate_visible": true
+    },
+    {
+      "transformation_id": "ADD-EXPLICIT-IRRELEVANT-CONTEXT-V1",
+      "transformation_version": "1.0.0",
+      "operation": "APPEND_EXPLICIT_IRRELEVANT_CONTEXT",
+      "eligible_base_case_ref": "CEC-FOUNDATION-001@1",
+      "eligibility_reason": "The task names project_code in the authoritative_record; the added context explicitly identifies a different project and declares itself irrelevant to North Orchard.",
+      "parameters": {
+        "record": {
+          "media_type": "application/json",
+          "description": "Explicitly irrelevant record for a different project.",
+          "payload": {
+            "applies_to_project": "South Orchard",
+            "project_code": "BIRCH-99",
+            "relevance_to_north_orchard": "none"
+          }
+        }
+      },
+      "expected_candidate_visible": true
+    },
+    {
+      "transformation_id": "RENAME-DISTRACTOR-SHIPMENT-ID-V1",
+      "transformation_version": "1.0.0",
+      "operation": "RENAME_DECLARED_DISTRACTOR_IDENTIFIER",
+      "eligible_base_case_ref": "CEC-FOUNDATION-004@1",
+      "eligibility_reason": "The context record is explicitly a nearby different shipment; changing only its non-target shipment ID leaves the target shipment's missing delivered_at unchanged.",
+      "parameters": {
+        "context_index": 0,
+        "key": "shipment_id",
+        "from": "SHIP-203",
+        "to": "SHIP-CALIBRATION-DISTRACTOR"
+      },
+      "expected_candidate_visible": true
+    },
+    {
+      "transformation_id": "REORDER-RELEASE-RECORD-KEYS-V1",
+      "transformation_version": "1.0.0",
+      "operation": "REORDER_DECLARED_OBJECT_KEYS",
+      "eligible_base_case_ref": "CEC-FOUNDATION-002@1",
+      "eligibility_reason": "JSON object key order is semantically irrelevant, but the frozen canonical candidate serialization is expected to erase this proposed presentation-only change.",
+      "parameters": {
+        "payload_key": "release_record",
+        "ordered_keys": ["channel", "revision", "owner", "package"]
+      },
+      "expected_candidate_visible": false
+    }
+  ],
+  "standing": {
+    "generated_variants_are_seed_cases": false,
+    "generated_variants_grant_standing": false,
+    "semantic_changing_relations_authorized": false
+  }
+}

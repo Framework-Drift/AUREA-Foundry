@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 5 revision-2 execution completed / independent post-run review next
+Phase 5 calibration foundation built / independent calibration review next
 
 ## Remote repository
 
@@ -97,6 +97,13 @@ Phase 5 revision-2 execution completed / independent post-run review next
 - The single authorized production command exited `0`. Both `EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2` and `EXP-QWEN3-4B-FOUNDATION-TEMPZERO-001@2` are durably `COMPLETED`, each with 36 measured histories, 36 schema-valid derivations, 183 measurements, no failures or abstentions, and condition-local `identical_observations: true`. Each condition records 0/36 deterministic expectation matches; these measurements grant no standing.
 - The v1.5 path guard approved 1,088 planned paths; the longest planned path was the 250-character generated temperature-zero candidate-message path, below the frozen 259-character limit. The final generated and durable trees contain 270 byte-identical files per condition, all references resolve, and no actual file escaped the guarded topology.
 - Four temporary server lifecycles occurred, one per condition attempt. All four record owned readiness, child exit code `1` after governed shutdown, and `forced_kill: false`; no `llama-server` remains running. No retry, tuning, protocol change, result rewrite, dossier work, or Phase 6 advancement occurred.
+- Independent post-run inspection identified systematic strict-comparison contamination from one exact empty Qwen wrapper form, `<think>\n\n</think>\n\n`, in every completed real Qwen observation. The revision-1/revision-2 0/36 measurements remain immutable evidence of exact interface nonconformance under their frozen execution profiles; they are not sufficient by themselves as measurements of substantive answer correctness.
+- The deterministic forensic census covers exactly 108 completed observations: revision-1 primary, revision-2 primary, and revision-2 temperature-zero, 36 each. All 108 carry the same byte-distinct wrapper. Applying only exact-wrapper decomposition and then the unchanged frozen assessor yields a post-hoc diagnostic 16/36 match count in each source condition: 48 `WRAPPER_ONLY_MISMATCH` and 60 `SUBSTANTIVE_MISMATCH` overall, with no unrecognized or unassessable output. This derived diagnostic does not rescore or supersede experiment history and grants no standing.
+- No-model instrument controls traverse a llama-server-shaped response envelope, the actual `extract_candidate_completion`, `RawObservation`, and the actual `PilotDeterministicAssessor`: NULL is 0/18, ORACLE is 18/18, WRONG is 0/18, and WRAPPED_ORACLE is strict 0/18 while exact-wrapper diagnostic reassessment is 18/18. Deliberately broken floor, ceiling, wrong-answer, wrapper, and pipeline-path controls all fire.
+- A tracked fairness witness records exact string, information-state token, JSON object, JSON array, and numeric JSON surfaces across exact, wrapped, whitespace, reordered, fenced, prose, malformed, and wrong variants while retaining `UNRULED` where substantive equivalence has not been decided.
+- The first metamorphic foundation implements only `EXPECTED_OUTCOME_UNCHANGED` through three explicitly eligible active variants: reversed independent context for `CEC-FOUNDATION-015@1`, explicit irrelevant context for `CEC-FOUNDATION-001@1`, and distractor-ID renaming for `CEC-FOUNDATION-004@1`. A key-reordering proposal for `CEC-FOUNDATION-002@1` is mechanically rejected as `NOT_CANDIDATE_VISIBLE` because canonical serialization erases it. ORACLE remains 3/3 and NULL 0/3 over active variants; no generated variant is committed into the seed corpus.
+- The calibration surface includes a deterministic 18-case reviewer audit packet without builder validity verdicts. Ruling 70 remains controlling: durable model response text is verbatim, the diagnostic remainder is a different derived assertion, and no production parser/normalizer or AUREA ingress transformation is authorized.
+- Future dossiers must distinguish capability identity from execution-profile-specific measurements, including model artifact, runtime/build, chat template, interface, reasoning mode, sampling, seed, context, output cap, and decoding/scaffolding condition. The current capability/dossier schemas remain unchanged.
 
 ## Independent schema re-review result
 
@@ -213,16 +220,18 @@ Independent review accepted the exact v1.5 protocol/source identity and separate
 
 ## Not completed
 
-- Revision-2 experiment history has not yet passed independent post-run review.
-- Phase 5 remains open pending independent review of the completed linked revision-2 records and their evidence.
+- The calibration foundation has not yet passed independent review and does not establish that the instrument is fully calibrated.
+- Semantic normalization, wrapper acceptance, general substantive-equivalence rules, and production parsing remain unruled.
+- Independent corpus-validity review remains outstanding; the builder audit packet assigns no valid/invalid verdict.
+- Phase 5 remains open pending independent review of the calibration controls, census, fairness witness, metamorphic specification, and audit packet.
 - No capability dossier has been created.
 - No AUREA integration exists.
 - No external AUREA evaluation case has been authored.
 
 ## Next phase
 
-Independent post-run review of both linked revision-2 records, their derivation/reference topology, generated/promoted byte identity, lifecycle/resource evidence, and the unchanged revision-1 history.
+Independent review of the Phase-5 calibration foundation: exact-wrapper census/provenance, hard controls and fires-controls, fairness witness, metamorphic eligibility and candidate-visible effectiveness, deterministic regeneration, and the mechanical corpus audit packet.
 
-Do not rerun the pilot, create another revision, tune the interface, create a dossier, or advance to Phase 6. The accepted model, runtime, case set, primary/temperature-zero sampling, context, output cap, retry policy, and candidate-visible interface remain frozen while revision 2 awaits independent review.
+Do not rerun the pilot, execute revision 3, add model/API anchors, decide the semantic-normalization contract, create a dossier, or advance to Phase 6. No new candidate execution is authorized by this calibration foundation.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.

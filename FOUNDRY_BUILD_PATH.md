@@ -192,7 +192,7 @@ One candidate capability is acquired reproducibly and has a complete, honest man
 
 # Phase 5 — Pilot experiment
 
-**Status: REVISION-2 EXECUTION COMPLETED / INDEPENDENT POST-RUN REVIEW NEXT**
+**Status: CALIBRATION FOUNDATION BUILT / INDEPENDENT CALIBRATION REVIEW NEXT**
 
 Run the first real capability against the applicable accepted corpus cases.
 
@@ -260,6 +260,14 @@ Protocol `PILOT-QWEN3-4B-FOUNDATION-V1.5` version `1.5.0`, SHA-256 `5971ec9a3eca
 The v1.5 correction leaves the model/runtime/corpus, prompt and candidate interface, reasoning controls, sampling, seed, context/output limits, retry policy, assessors, derivation semantics, promotion semantics, and `FAILED` lifecycle unchanged. Independent review accepted baseline `514eed407cd43569aa587d2ad9948f71c31f5ba9` and the exact v1.5 protocol/source identity, then separately authorized one revision-2 execution with run ID `QWEN-P5-R2`.
 
 That single production execution exited `0`. Both linked revision-2 conditions are durably `COMPLETED` with 36 measured histories, 36 derivations, 183 measurements, no failures or abstentions, and `identical_observations: true` within each condition. Each records 0/36 deterministic expectation matches; the comparisons grant no standing. The path guard approved all 1,088 planned paths, with a 250-character longest path against the 259-character limit. Each generated tree and durable tree contains the same 270 files byte-for-byte, all references resolve, and revision 1 remains unchanged. No retry, post-result tuning, dossier work, or Phase 6 advancement occurred.
+
+Independent post-run inspection then identified one exact empty Qwen wrapper form, `<think>\n\n</think>\n\n`, at the start of all 108 completed observations across revision-1 primary and both completed revision-2 conditions. The original strict 0/36 figures remain immutable experiment history and evidence of output-contract nonconformance. They are not silently replaced with a corrected score and are not sufficient alone to measure substantive-answer correctness.
+
+The Phase-5 calibration foundation provides a provenance-bound deterministic census, real-pipeline NULL/ORACLE/WRONG/WRAPPED_ORACLE controls, deliberate fires-controls, a strict-versus-diagnostic fairness surface, the first explicit `EXPECTED_OUTCOME_UNCHANGED` metamorphic specification, deterministic variant generation, candidate-visible effectiveness rejection, and an 18-case reviewer audit packet. The census diagnostic is 16/36 after exact-wrapper decomposition for each of the three completed source conditions, totaling 48 wrapper-only and 60 substantive mismatches; it remains a post-hoc derived diagnostic with no standing.
+
+Three declared metamorphic transformations are active and one proposed JSON key-order change is rejected because canonical candidate serialization erases it. Active-variant controls are ORACLE 3/3 and NULL 0/3. Generated variants remain temporary/ignored and do not create a second seed corpus. Ruling 70's verbatim model-ingress rule remains unchanged: no production wrapper stripping, parser, normalization, candidate rerun, or AUREA transformation is built.
+
+Future dossiers must distinguish capability identity from execution-profile-specific measurements. The later design must preserve, where applicable, model artifact, runtime/build, chat template, fixed interface, reasoning mode, sampling, seed, context, output cap, and decoding/scaffolding condition. This is a carried design requirement only; capability/dossier schemas and Phase 6 remain unchanged and gated.
 
 ### Exit condition
 
@@ -435,7 +443,7 @@ Preserve older experiment history rather than overwriting it.
 
 # Current position
 
-As of the authorized Phase 5 revision-2 execution on 2026-08-08:
+As of the Phase 5 calibration-foundation pass on 2026-08-08:
 
 ```text
 Phase 0  Governance / boundary          COMPLETE
@@ -443,7 +451,7 @@ Phase 1  Schema foundation              COMPLETE
 Phase 2  Capability corpus              COMPLETE
 Phase 3  Evaluation harness             COMPLETE
 Phase 4  First capability acquisition   COMPLETE
-Phase 5  Pilot experiment               REVISION 2 COMPLETE / POST-RUN REVIEW NEXT  ← WE ARE HERE
+Phase 5  Pilot experiment               CALIBRATION FOUNDATION / REVIEW NEXT  ← WE ARE HERE
 Phase 6  First dossier                  PLANNED
 Phase 7  Comparative program            PLANNED / ONGOING
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
@@ -452,9 +460,9 @@ Phase 10 Governed admission             GATED / NOT FOUNDRY AUTHORITY
 Phase 11 Re-evaluation                  ONGOING LATER
 ```
 
-The first revision-1 history remains accepted and immutable: one primary condition completed, while the linked temperature-zero procedure failed because of a confirmed Foundry path-budget defect. The separately authorized revision-2 history now contains two completed linked conditions with 36 actual histories each. Those measurements grant the model no standing.
+Revision-1 and revision-2 histories remain immutable. The calibration census preserves their strict measurements, identifies the exact observed wrapper contamination separately, and records only derived diagnostic reassessment. Neither experiment history nor diagnostic measurement grants the model standing.
 
-The next work is independent post-run review of revision 2, including its evidence/reference topology, resource/lifecycle observations, generated/promoted byte identity, and preservation of revision 1. No rerun, tuning, dossier, or Phase 6 work is authorized.
+The next work is independent review of the calibration foundation and reviewer-facing corpus audit packet. No revision-3 run, weak/frontier anchor, remote critic, semantic parser, tuning, dossier, or Phase 6 work is authorized.
 
 ## Open decisions carried forward
 
@@ -463,6 +471,8 @@ These are deliberately unresolved until the phase that owns them:
 - exact real-model adapter, prompt/interface, non-thinking mode, sampling, case order/content identity, condition-local repeatability, timeout, assessor, record mapping, failure/truncation semantics, startup guard, process-memory probe, external reviewed-protocol anchor, and evidence contract — unchanged from executed Phase 5 protocol v1.4.0; v1.5 changes only the production source identity and pre-execution path-budget guard and is now represented by completed revision-2 history pending independent post-run review;
 - general `RUNNING` / `ABSTAINED` top-level experiment lifecycle semantics — unresolved until a future experiment requires them; the Phase 5 pilot's `FAILED` lifecycle is now narrowly frozen;
 - canonical packaging/base semantics for this real pilot's promoted evidence — frozen as revisioned record-relative byte-exact references in Phase 5 protocol v1.4.0; broader cross-experiment semantics remain unruled;
+- semantic normalization and the boundary between strict interface conformance and substantive equivalence — unresolved; the exact-wrapper census is diagnostic only and does not authorize production transformation;
+- execution-profile representation in future dossiers — direction accepted, but schema design remains deferred; capability identity must not be conflated with measurements tied to runtime/template/interface/decoding configuration;
 - future corpus expansion/category additions — after pilot evidence or new evaluation questions justify them;
 - comparison presentation and whether any aggregate convenience metric is useful without implying standing — Phase 7;
 - any AUREA-directed model/tool egress — requires a future ruling, not this roadmap;

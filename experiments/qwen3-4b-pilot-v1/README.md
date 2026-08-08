@@ -42,4 +42,25 @@ Independent review accepted baseline `514eed407cd43569aa587d2ad9948f71c31f5ba9`,
 
 The v1.5 guard approved 1,088 paths; the longest was a 250-character generated temperature-zero candidate-message path. Each generated and promoted tree contains 270 byte-identical files, every recorded reference resolves, and no actual file escaped the planned topology. Four governed temporary-server lifecycles completed with no forced kill, and no server remains running. CPU identity, RAM capacity, VRAM capacity, and peak process-attributable Vulkan VRAM remain explicitly `NOT_DETERMINABLE_FROM_RECORD`.
 
-Revision 1 remains unchanged. Revision 2 awaits independent post-run review. No further run, tuning, dossier work, AUREA integration, or Phase 6 advancement is authorized.
+Revision 1 and revision 2 remain unchanged. No further run, tuning, dossier work, AUREA integration, or Phase 6 advancement is authorized.
+
+## Phase 5 calibration foundation
+
+Independent post-run inspection found the same exact empty Qwen wrapper, `<think>\n\n</think>\n\n`, at the start of every completed observation: 36 revision-1 primary, 36 revision-2 primary, and 36 revision-2 temperature-zero observations. The durable 0/36 strict measurements remain exactly as recorded. They remain evidence of exact interface nonconformance under the frozen execution profile, but are not sufficient by themselves as substantive-answer correctness measurements.
+
+`diagnostics/qwen-wrapper-census.v1.json` is a canonical provenance-bound census of all 108 source observations and assessments. Exact-wrapper decomposition followed by the unchanged frozen assessor yields a post-hoc diagnostic 16/36 in each source condition: 48 `WRAPPER_ONLY_MISMATCH` and 60 `SUBSTANTIVE_MISMATCH` overall. No output is unrecognized or unassessable. This diagnostic does not rewrite, normalize, rescore, or supersede experiment history and grants no standing.
+
+The no-model calibration controls in `calibration/instrument-controls.v1.json` traverse a llama-server-shaped response envelope, the actual `extract_candidate_completion`, `RawObservation`, and `PilotDeterministicAssessor`:
+
+- NULL: strict 0/18;
+- ORACLE: strict 18/18;
+- WRONG: strict 0/18;
+- WRAPPED_ORACLE: strict 0/18 and exact-wrapper diagnostic 18/18.
+
+`calibration/fairness-witness.v1.json` records current strict behavior for representative string, state-token, object, array, and numeric outputs across exact, wrapped, whitespace, reordered, fenced, prose, malformed, and wrong surfaces. `UNRULED` is retained where substantive equivalence has not been decided.
+
+`calibration/metamorphic-transformations.v1.json` declares only `EXPECTED_OUTCOME_UNCHANGED` and exact eligible cases. Three candidate-visible variants are active: reversed independent context for `CEC-FOUNDATION-015@1`, explicit irrelevant context for `CEC-FOUNDATION-001@1`, and distractor-ID renaming for `CEC-FOUNDATION-004@1`. Key reordering for `CEC-FOUNDATION-002@1` is rejected as `NOT_CANDIDATE_VISIBLE`. Generated cases remain temporary/ignored; ORACLE is 3/3 and NULL is 0/3 over active variants.
+
+`calibration/corpus-audit-packet.v1.json` exposes all 18 cases for independent validity review without assigning builder verdicts. The calibration generator is deterministic, and separate regenerations are byte-identical.
+
+Ruling 70 remains controlling: the durable response is the verbatim model assertion, while the diagnostic remainder is a separate derived assertion. No production extractor, assessor, protocol, prompt, corpus case, historical result, or AUREA ingress path is changed. Future dossiers must distinguish capability identity from execution-profile-specific measurements, but no dossier/schema work is authorized here. Phase 5 remains open for independent calibration review.

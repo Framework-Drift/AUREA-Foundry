@@ -1,0 +1,3 @@
+/calibration/*.json text eol=lf
+/diagnostics/*.json text eol=lf
+/diagnostics/*.sha256 text eol=lf
