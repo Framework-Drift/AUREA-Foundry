@@ -1,24 +1,22 @@
 # Local Agent Instructions
 
-This file is the local execution contract for Foundry work and governs local execution behavior.
+`AGENTS.md` is the canonical shared operating workflow for AUREA Foundry.
 
-- Local sessions cannot rely on chat history.
-- Durable instructions must exist in repository files.
-- This file does not override `FOUNDRY_BUILD_CONTRACT.md` or ruled AUREA records.
-- Governed AUREA records outrank conversational assumptions.
+This file remains as a compatibility/local-entry pointer so an older session that expects `LOCAL_AGENT_INSTRUCTIONS.md` still lands on the current instructions rather than a stale parallel contract.
 
 ## Required reading
 
-Before any Foundry task, read:
+Before substantive Foundry work, read:
 
-1. `LOCAL_AGENT_INSTRUCTIONS.md`
-2. `FOUNDRY_BUILD_CONTRACT.md`
-3. `REPOSITORY_POLICY.md`
-4. `FOUNDRY_STATUS.md`
+1. `AGENTS.md`
+2. the role-specific file for the current agent:
+   - `CHATGPT.md` for reviewer/orchestrator work
+   - `CLAUDE.md` for builder work
+3. `FOUNDRY_BUILD_CONTRACT.md`
+4. `REPOSITORY_POLICY.md`
+5. `FOUNDRY_STATUS.md`
+6. task-specific material and applicable ruled AUREA records
 
-## Execution rules
+Local sessions cannot rely on chat history. Durable instructions must exist in repository files.
 
-- Inspect before changing.
-- Before substantive Foundry design, implementation, evaluation, or integration work, consult the applicable current AUREA ruling or record.
-- Distinguish observed or measured fact, source-derived fact, inference, proposal, and architectural decision.
-- Unresolved structure must remain unresolved rather than fabricated.
+This compatibility file does not override `AGENTS.md`, `FOUNDRY_BUILD_CONTRACT.md`, repository policy, or ruled AUREA records.
