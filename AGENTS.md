@@ -16,8 +16,9 @@ Before substantive work, read in this order:
 4. `REPOSITORY_POLICY.md`
 5. `DEPENDENCIES.md`
 6. `FOUNDRY_STATUS.md`
-7. any task-specific schema, corpus, experiment, dossier, or reference material
-8. the applicable current ruled AUREA record when the task touches an AUREA boundary, interface, consumer, or evaluation case
+7. `FOUNDRY_BUILD_PATH.md`
+8. any task-specific schema, corpus, experiment, dossier, or reference material
+9. the applicable current ruled AUREA record when the task touches an AUREA boundary, interface, consumer, or evaluation case
 
 If conversation assumptions conflict with the governed repository or ruled AUREA record, the governed record wins.
 
@@ -134,9 +135,10 @@ Keep these surfaces synchronized with reality:
 - `REPOSITORY_POLICY.md` — repository/artifact/provenance policy;
 - `DEPENDENCIES.md` — environment and dependency contract;
 - `requirements.txt` / `requirements-dev.txt` — installable project dependency declarations;
-- `FOUNDRY_STATUS.md` — concise live state and next justified phase.
+- `FOUNDRY_STATUS.md` — concise live state and next justified phase;
+- `FOUNDRY_BUILD_PATH.md` — longer gated operational roadmap and current position within it.
 
-Do not turn status documents into speculative roadmaps. Record what exists, what was measured, what remains unresolved, and what is next justified.
+`FOUNDRY_STATUS.md` is not a speculative roadmap. It records what exists, what was measured, what remains unresolved, and what is next justified. `FOUNDRY_BUILD_PATH.md` carries the longer sequence and gates; it must not be mistaken for authority to bypass a future ruling.
 
 ## 9. Prompt discipline
 
