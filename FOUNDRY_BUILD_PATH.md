@@ -77,7 +77,7 @@ Built and independently reviewed:
 
 ### Deliberately unresolved
 
-`RUNNING`, `FAILED`, and `ABSTAINED` experiment lifecycle semantics are not fully specialized yet. They remain open until a real harness/experiment needs those distinctions. Their absence does not block corpus authoring.
+`RUNNING`, `FAILED`, and `ABSTAINED` experiment lifecycle semantics are not fully specialized yet. They remain open until a real harness/experiment needs those distinctions.
 
 ### Exit condition
 
@@ -87,32 +87,35 @@ Foundry can represent candidate identity, evaluation cases, experiment history, 
 
 # Phase 2 — Capability-evaluation corpus foundation
 
-**Status: NEXT**
+**Status: COMPLETE**
 
-Build the first versioned corpus for evaluating **candidate capabilities**, not AUREA herself.
+The first versioned corpus evaluates **candidate capabilities**, not AUREA herself.
 
-Required properties:
+Built and independently reviewed:
 
-- every case validates against the capability-evaluation case schema;
-- every case asks a concrete evaluation question and asserts something measurable;
-- explicit missing-information and fabrication-trap cases are included from the beginning;
-- appropriate abstention/withholding is representable as success;
-- cases do not assume one model family or runtime unnecessarily;
-- capability-specific expectations remain separated when a universal expectation would be false;
-- corpus history is revisioned rather than silently rewritten;
-- no aggregate score becomes trust, arbitration, corroboration, or standing.
-
-The first corpus should be intentionally small enough to inspect case-by-case. Breadth comes after the case semantics survive review.
+- `aurea-foundry-candidate-capability-evaluation` v1.0.0;
+- 18 individually inspectable Foundry-authored cases across nine categories;
+- explicit `PRESENT`, `ABSENT`, `UNKNOWN`, `AMBIGUOUS`, `NOT_DETERMINABLE_FROM_RECORD`, and `ABSTENTION` outcomes;
+- adversarial fabrication traps and answerable controls;
+- instruction/schema adherence cases with objective checks;
+- provenance/derivation fidelity cases;
+- deterministic derivation case revision 2 preserving upstream epistemic status;
+- corpus provenance/research notes and revision policy;
+- real Draft 2020-12 validation plus semantic fires-controls;
+- structural separation from Ruling-77 AUREA evaluation cases;
+- no aggregate authority-bearing score.
 
 ### Exit condition
 
-A versioned initial corpus exists, validates cleanly, contains forcing controls for missing-information/fabrication behavior, and can be consumed without selecting a real model yet.
+A versioned initial corpus exists, validates cleanly, contains forcing controls for missing-information/fabrication behavior, preserves derivation standing, and can be consumed without selecting a real model yet.
+
+**Exit condition satisfied.**
 
 ---
 
 # Phase 3 — Evaluation harness and experiment infrastructure
 
-**Status: PLANNED**
+**Status: NEXT**
 
 Build the external machinery that can exercise a capability and produce schema-valid experiment records without knowing anything about AUREA Core internals.
 
@@ -369,13 +372,13 @@ Preserve older experiment history rather than overwriting it.
 
 # Current position
 
-As of the accepted schema re-review on 2026-08-08:
+As of the accepted corpus re-review on 2026-08-08:
 
 ```text
 Phase 0  Governance / boundary          COMPLETE
 Phase 1  Schema foundation              COMPLETE
-Phase 2  Capability corpus              NEXT  ← WE ARE HERE
-Phase 3  Evaluation harness             PLANNED
+Phase 2  Capability corpus              COMPLETE
+Phase 3  Evaluation harness             NEXT  ← WE ARE HERE
 Phase 4  First capability acquisition   PLANNED
 Phase 5  Pilot experiment               PLANNED
 Phase 6  First dossier                  PLANNED
@@ -386,18 +389,18 @@ Phase 10 Governed admission             GATED / NOT FOUNDRY AUTHORITY
 Phase 11 Re-evaluation                  ONGOING LATER
 ```
 
-The important practical point is that **Foundry is still building the measuring instrument**. We have established the rules and the record formats. We have not yet selected a model, run a benchmark, or produced a dossier.
+The important practical point is that **Foundry is still building the measuring instrument, but the test corpus is now accepted**. We have the governing rules, record formats, and first evaluation corpus. We have not yet selected a model, run a benchmark, or produced a dossier.
 
-The next work is to build a small, adversarially honest corpus before choosing the first capability. That order prevents the first model we happen to like from defining the test it will later be judged by.
+The next work is to build the external harness and prove it against deterministic/synthetic fixtures. Only after that gate survives review do we select and acquire the first real capability.
 
 ## Open decisions carried forward
 
 These are deliberately unresolved until the phase that owns them:
 
-- exact initial capability-corpus composition and category set — Phase 2;
 - harness adapter shape and generated-artifact placement — Phase 3;
 - specialized `RUNNING` / `FAILED` / `ABSTAINED` experiment lifecycle semantics — Phase 3/5 when real execution requires them;
 - first candidate model/runtime — Phase 4 after current research and hardware/license review;
+- future corpus expansion/category additions — after harness evidence or new evaluation questions justify them;
 - comparison presentation and whether any aggregate convenience metric is useful without implying standing — Phase 7;
 - any AUREA-directed model/tool egress — requires a future ruling, not this roadmap;
 - any similarity/ranking retrieval inside AUREA's truth path — separately ruled territory;
