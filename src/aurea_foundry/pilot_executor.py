@@ -404,6 +404,29 @@ class PilotRunResult:
     conditions: tuple[ConditionRunResult, ...]
 
 
+@dataclass(frozen=True)
+class PlannedExperimentPath:
+    """One absolute generated or durable path required by the frozen run."""
+
+    destination: str
+    surface: str
+    path: Path
+
+
+@dataclass(frozen=True)
+class PathBudgetReport:
+    """Mechanical result of the pre-execution Windows path-budget guard."""
+
+    maximum_absolute_path_characters: int
+    maximum_component_characters: int
+    planned_path_count: int
+    longest_path: str
+    longest_path_characters: int
+    longest_surface: str
+    longest_destination: str
+    maximum_safe_run_id_characters: int
+
+
 _RUN_ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 
 
@@ -423,6 +446,187 @@ def validate_approved_protocol_sha256(value: str) -> str:
             "approved protocol SHA-256 must be exactly 64 lowercase hexadecimal characters"
         )
     return value
+
+
+def _planned_condition_relative_paths(
+    protocol: FrozenPilotProtocol,
+    condition_id: str,
+) -> tuple[tuple[str, Path], ...]:
+    planned: list[tuple[str, Path]] = [
+        ("preflight", Path("preflight") / "preflight.json"),
+        ("preflight", Path("preflight") / "execution-source-identity.json"),
+        ("preflight", Path("preflight") / "frozen-corpus.json"),
+        ("experiment_record", Path("experiment-record.v1.json")),
+    ]
+    for attempt in (1, 2):
+        server = Path("server") / condition_id / f"attempt-{attempt}"
+        planned.extend(
+            (
+                ("server_command", server / "command.json"),
+                ("server_stdout", server / "stdout.bin"),
+                ("server_stderr", server / "stderr.bin"),
+                ("server_lifecycle", server / "lifecycle.json"),
+                ("server_ready", server / "ready.json"),
+                ("server_health", server / "health-response-body.bin"),
+                ("process_memory", server / "process-memory.json"),
+                (
+                    "abort",
+                    Path("run-aborts") / condition_id / f"attempt-{attempt}.json",
+                ),
+            )
+        )
+        for case_reference in protocol.data["corpus"]["case_refs"]:
+            evidence_id = pilot_execution_id(
+                "evidence", condition_id, case_reference, attempt
+            )
+            observation_id = pilot_execution_id(
+                "observation", condition_id, case_reference, attempt
+            )
+            derivation_id = pilot_execution_id(
+                "derivation", condition_id, case_reference, attempt
+            )
+            evidence = Path("raw-evidence") / condition_id / f"attempt-{attempt}"
+            planned.extend(
+                (
+                    (
+                        "candidate_message",
+                        evidence / "candidate-messages" / f"{evidence_id}.json",
+                    ),
+                    (
+                        "request_body",
+                        evidence / "request-bodies" / f"{evidence_id}.json",
+                    ),
+                    (
+                        "response_body",
+                        evidence / "response-bodies" / f"{evidence_id}.bin",
+                    ),
+                    (
+                        "transport_metadata",
+                        evidence / "metadata" / f"{evidence_id}.json",
+                    ),
+                    (
+                        "raw_observation",
+                        Path("raw-observations") / f"{observation_id}.json",
+                    ),
+                    (
+                        "derivation",
+                        Path("derivations") / f"{derivation_id}.json",
+                    ),
+                    (
+                        "assessment",
+                        Path("assessments") / f"{observation_id}.json",
+                    ),
+                )
+            )
+    return tuple(planned)
+
+
+def planned_execution_paths(
+    *,
+    protocol: FrozenPilotProtocol,
+    generated_runs_root: Path,
+    durable_records_root: Path,
+    run_id: str,
+    experiment_revision: int,
+) -> tuple[PlannedExperimentPath, ...]:
+    """Enumerate every governed generated path and durable counterpart."""
+
+    validated_run_id = validate_run_id(run_id)
+    if experiment_revision < 1:
+        raise PilotIntegrityError("experiment revision must be positive")
+    generated_base = generated_runs_root.resolve() / validated_run_id
+    durable_base = durable_records_root.resolve()
+    paths: list[PlannedExperimentPath] = []
+    for record_plan in protocol.data["experiment_records"]:
+        experiment_id = record_plan["experiment_id"]
+        generated_root = (generated_base / experiment_id).resolve()
+        durable_root = (
+            durable_base / experiment_id / f"revision-{experiment_revision}"
+        ).resolve()
+        for surface, relative in _planned_condition_relative_paths(
+            protocol, record_plan["condition_id"]
+        ):
+            paths.append(
+                PlannedExperimentPath(
+                    "generated", surface, (generated_root / relative).resolve()
+                )
+            )
+            paths.append(
+                PlannedExperimentPath(
+                    "durable", surface, (durable_root / relative).resolve()
+                )
+            )
+    if len({str(item.path) for item in paths}) != len(paths):
+        raise PilotIntegrityError("planned experiment paths are not unique")
+    return tuple(paths)
+
+
+def enforce_pre_execution_path_budget(
+    *,
+    protocol: FrozenPilotProtocol,
+    generated_runs_root: Path,
+    durable_records_root: Path,
+    run_id: str,
+    experiment_revision: int,
+) -> PathBudgetReport:
+    """Fail before experiment action if any governed Windows path is unsafe."""
+
+    budget = protocol.data["path_budget"]
+    maximum_path = budget["maximum_absolute_path_characters"]
+    maximum_component = budget["maximum_component_characters"]
+    paths = planned_execution_paths(
+        protocol=protocol,
+        generated_runs_root=generated_runs_root,
+        durable_records_root=durable_records_root,
+        run_id=run_id,
+        experiment_revision=experiment_revision,
+    )
+    observed_surfaces = {item.surface for item in paths}
+    required_surfaces = set(budget["required_surfaces"])
+    if observed_surfaces != required_surfaces:
+        raise PilotIntegrityError(
+            "planned path surfaces differ from the frozen path-budget contract"
+        )
+    component_violations = [
+        item
+        for item in paths
+        if any(len(component) > maximum_component for component in item.path.parts)
+    ]
+    if component_violations:
+        unsafe = max(
+            component_violations,
+            key=lambda item: max(len(component) for component in item.path.parts),
+        )
+        raise PilotIntegrityError(
+            "planned Windows path component exceeds the frozen component budget: "
+            f"surface={unsafe.surface}, destination={unsafe.destination}, "
+            f"path={unsafe.path}"
+        )
+    longest = max(paths, key=lambda item: len(str(item.path)))
+    generated = [item for item in paths if item.destination == "generated"]
+    maximum_safe_run_id = min(
+        maximum_path - (len(str(item.path)) - len(run_id)) for item in generated
+    )
+    violations = [item for item in paths if len(str(item.path)) > maximum_path]
+    if violations:
+        unsafe = max(violations, key=lambda item: len(str(item.path)))
+        raise PilotIntegrityError(
+            "planned Windows path exceeds the frozen absolute-path budget: "
+            f"{len(str(unsafe.path))} > {maximum_path}; "
+            f"surface={unsafe.surface}, destination={unsafe.destination}, "
+            f"maximum_safe_run_id_characters={maximum_safe_run_id}, "
+            f"path={unsafe.path}"
+        )
+    return PathBudgetReport(
+        maximum_absolute_path_characters=maximum_path,
+        maximum_component_characters=maximum_component,
+        planned_path_count=len(paths),
+        longest_path=str(longest.path),
+        longest_path_characters=len(str(longest.path)),
+        longest_surface=longest.surface,
+        longest_destination=longest.destination,
+        maximum_safe_run_id_characters=maximum_safe_run_id,
+    )
 
 
 class _ProcedureAbort(Exception):
@@ -872,6 +1076,7 @@ class PilotExecutionEngine:
         self.timestamp = timestamp
         self.finalization_guard = finalization_guard or (lambda condition_id: None)
         self.promoter = promoter
+        self.path_budget_report: PathBudgetReport | None = None
 
     @property
     def generated_run_root(self) -> Path:
@@ -923,6 +1128,13 @@ class PilotExecutionEngine:
             item["initial_revision"] for item in protocol.data["experiment_records"]
         ):
             raise PilotIntegrityError("experiment revision predates frozen initial revision")
+        self.path_budget_report = enforce_pre_execution_path_budget(
+            protocol=protocol,
+            generated_runs_root=self.generated_runs_root,
+            durable_records_root=self.durable_records_root,
+            run_id=self.run_id,
+            experiment_revision=self.experiment_revision,
+        )
         self._assert_roots_available(protocol, create_generated=False)
         catalog = SchemaCatalog(self.repository_root)
         cases, corpus_approval = self.corpus_verifier(

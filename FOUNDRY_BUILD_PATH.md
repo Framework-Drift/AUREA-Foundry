@@ -192,7 +192,7 @@ One candidate capability is acquired reproducibly and has a complete, honest man
 
 # Phase 5 — Pilot experiment
 
-**Status: FIRST AUTHORIZED REAL-MODEL EXECUTION RECORDED / INDEPENDENT POST-RUN REVIEW NEXT**
+**Status: REVISION-1 HISTORY ACCEPTED / V1.5 INSTRUMENT CORRECTION REVIEW NEXT**
 
 Run the first real capability against the applicable accepted corpus cases.
 
@@ -251,7 +251,13 @@ The first authorized execution ran exactly once from reviewed Git baseline `a8df
 
 The primary record `EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@1` completed with all 36 actual histories and condition-local repeatability. The linked temperature-zero record `EXP-QWEN3-4B-FOUNDATION-TEMPZERO-001@1` failed during its first case because the failed observation referenced a candidate-message evidence path that did not exist; it preserves `FAILED_EXECUTOR`, the underlying `PilotProtocolError`, zero completed case histories, its actual abort/server evidence, and no repeatability. The completed primary record remains independently durable. Both records and all primary derivations validate, cited durable references resolve, and promoted bytes match the generated trees exactly.
 
-These records are experiment history, not a trust or admission decision. Independent post-run review must inspect both records and the temperature-zero failure before any rerun, correction, dossier work, or phase advancement.
+These records are experiment history, not a trust or admission decision. Independent post-run review accepts the primary revision-1 record as completed evidence and the temperature-zero revision-1 record as genuine `FAILED` Foundry procedure history rather than candidate-performance evidence. Both revision-1 trees are immutable. The governed primary result remains 0/36 deterministic expectation matches under the unchanged v1.4 interface.
+
+The leading instrument defect is confirmed by a deterministic no-inference Windows witness. With the exact old output-root/run-ID/path geometry, the primary candidate-message path is 245 characters and succeeds; the temperature-zero equivalent is 266 characters and fails with `FileNotFoundError`. A direct boundary probe succeeds through 259 characters and fails at 260.
+
+Protocol `PILOT-QWEN3-4B-FOUNDATION-V1.5` version `1.5.0`, SHA-256 `5971ec9a3eca436316d11cccf18e699763748e0dbbc8b08cd146ba7b6bdb73fc`, freezes implementation `0.6.0` and execution-source aggregate `d4be9428807271533bb9f3e3702007248d129c5067c4f9475643fd62832e191f`. The only experiment-semantic correction is a pre-execution path-budget guard. After external protocol approval and before root creation or any preflight/execution machinery, it enumerates 1,088 actual generated/durable paths covering preflight, all raw/case/server/abort evidence, derivations, assessments, and experiment records. It rejects any absolute path above 259 characters or component above 255 characters without creating experiment history. The old run geometry computes a maximum safe run-ID length of 19 characters, so the old 26-character run ID now fails closed.
+
+The v1.5 correction leaves the model/runtime/corpus, prompt and candidate interface, reasoning controls, sampling, seed, context/output limits, retry policy, assessors, derivation semantics, promotion semantics, and `FAILED` lifecycle unchanged. No inference, server start, transport, revision 2, or dossier work occurred. Independent review of the corrected instrument is required before the reviewer decides whether to authorize one new immutable revision-2 execution.
 
 ### Exit condition
 
@@ -427,7 +433,7 @@ Preserve older experiment history rather than overwriting it.
 
 # Current position
 
-As of the first authorized Phase 5 real-model execution on 2026-08-08:
+As of the frozen Phase 5 v1.5 post-run instrument correction on 2026-08-08:
 
 ```text
 Phase 0  Governance / boundary          COMPLETE
@@ -435,7 +441,7 @@ Phase 1  Schema foundation              COMPLETE
 Phase 2  Capability corpus              COMPLETE
 Phase 3  Evaluation harness             COMPLETE
 Phase 4  First capability acquisition   COMPLETE
-Phase 5  Pilot experiment               FIRST EXECUTION RECORDED / POST-RUN REVIEW NEXT  ← WE ARE HERE
+Phase 5  Pilot experiment               V1.5 INSTRUMENT CORRECTION / REVIEW NEXT  ← WE ARE HERE
 Phase 6  First dossier                  PLANNED
 Phase 7  Comparative program            PLANNED / ONGOING
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
@@ -444,15 +450,15 @@ Phase 10 Governed admission             GATED / NOT FOUNDRY AUTHORITY
 Phase 11 Re-evaluation                  ONGOING LATER
 ```
 
-The practical transition has occurred: **Foundry's accepted measuring instrument produced its first real-model experiment history.** One primary condition completed and its linked temperature-zero condition failed honestly. Those measurements still grant the model no standing.
+The first revision-1 history is accepted and immutable: one primary condition completed, while the linked temperature-zero procedure failed because of a confirmed Foundry path-budget defect. Those measurements grant the model no standing.
 
-The next work is independent post-run review of both revision-1 durable records, their exact evidence/derivations, the completed primary condition, and the temperature-zero executor failure. No retry, tuning, corrective implementation, dossier, or Phase 6 work is authorized by the execution itself.
+The next work is independent review of the v1.5 protocol, implementation/source identity, causal witness, path-budget forcing controls, and full fake rehearsal. No revision-2 execution, tuning, dossier, or Phase 6 work is authorized by the correction itself.
 
 ## Open decisions carried forward
 
 These are deliberately unresolved until the phase that owns them:
 
-- exact real-model adapter, prompt/interface, non-thinking mode, sampling, case order/content identity, condition-local repeatability, timeout, assessor, record mapping, failure/truncation semantics, startup guard, process-memory probe, production executor/source identity, external reviewed-protocol anchor, and evidence contract — frozen in the executed Phase 5 protocol v1.4.0; independent post-run review is pending;
+- exact real-model adapter, prompt/interface, non-thinking mode, sampling, case order/content identity, condition-local repeatability, timeout, assessor, record mapping, failure/truncation semantics, startup guard, process-memory probe, external reviewed-protocol anchor, and evidence contract — unchanged from executed Phase 5 protocol v1.4.0; v1.5 changes only the production source identity and pre-execution path-budget guard, pending independent review;
 - general `RUNNING` / `ABSTAINED` top-level experiment lifecycle semantics — unresolved until a future experiment requires them; the Phase 5 pilot's `FAILED` lifecycle is now narrowly frozen;
 - canonical packaging/base semantics for this real pilot's promoted evidence — frozen as revisioned record-relative byte-exact references in Phase 5 protocol v1.4.0; broader cross-experiment semantics remain unruled;
 - future corpus expansion/category additions — after pilot evidence or new evaluation questions justify them;

@@ -21,7 +21,9 @@ from src.aurea_foundry.pilot_executor import (
     PilotRunFailed,
     ProcessMemorySample,
     WindowsProcessMemoryProbe,
+    enforce_pre_execution_path_budget,
     frozen_failure_state,
+    planned_execution_paths,
     validate_approved_protocol_sha256,
     validate_run_id,
 )
@@ -47,6 +49,33 @@ from src.aurea_foundry.real_model_pilot import (
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 CASE_ROOT = REPOSITORY_ROOT / "corpora" / "candidate-capability-evaluation-v1.0.0" / "cases"
+REVISION_ONE_RECORD_ROOT = (
+    REPOSITORY_ROOT / "experiments" / "qwen3-4b-pilot-v1" / "records"
+)
+
+
+def _tree_digest(root: Path) -> str:
+    digest = hashlib.sha256()
+    for path in sorted(item for item in root.rglob("*") if item.is_file()):
+        digest.update(path.relative_to(root).as_posix().encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
+
+
+def _geometry_matched_outputs_root(temporary_root: Path) -> Path:
+    reviewed = (
+        REPOSITORY_ROOT / "experiments" / "qwen3-4b-pilot-v1" / "outputs"
+    ).resolve()
+    pad_length = len(str(reviewed)) - len(str(temporary_root.resolve())) - 2 - len(
+        "outputs"
+    )
+    if pad_length < 1:
+        raise AssertionError("temporary root is too deep for revision-1 geometry witness")
+    matched = temporary_root.resolve() / ("p" * pad_length) / "outputs"
+    if len(str(matched)) != len(str(reviewed)):
+        raise AssertionError("failed to reproduce revision-1 outputs-root geometry")
+    return matched
 
 
 def _approval(protocol: FrozenPilotProtocol) -> PreflightApproval:
@@ -274,7 +303,7 @@ class PilotExecutorTests(unittest.TestCase):
                 repository_root=REPOSITORY_ROOT,
                 generated_runs_root=root / "outputs",
                 durable_records_root=root / "fresh-checkout" / "records",
-                run_id="DRESS-REHEARSAL",
+                run_id="SAFE-RUN",
                 experiment_revision=1,
                 approved_protocol_sha256=self.protocol.sha256,
                 preflight_runner=lambda repository, protocol: _approval(protocol),
@@ -290,6 +319,16 @@ class PilotExecutorTests(unittest.TestCase):
                 timestamp=lambda: f"2026-08-08T21:{next(timestamp_index):02d}:00Z",
             )
             result = engine.run()
+            self.assertIsNotNone(engine.path_budget_report)
+            self.assertEqual(1088, engine.path_budget_report.planned_path_count)
+            self.assertLessEqual(
+                engine.path_budget_report.longest_path_characters,
+                engine.path_budget_report.maximum_absolute_path_characters,
+            )
+            self.assertIn(
+                "TEMPERATURE_ZERO_REPEATABILITY",
+                engine.path_budget_report.longest_path,
+            )
             self.assertEqual(HARNESS_VERSION, self.protocol.data["required_harness_version"])
             self.assertEqual(2, len(result.conditions))
             self.assertEqual(72, sum(len(item.histories) for item in result.conditions))
@@ -313,7 +352,7 @@ class PilotExecutorTests(unittest.TestCase):
                     generated = (
                         root
                         / "outputs"
-                        / "DRESS-REHEARSAL"
+                        / "SAFE-RUN"
                         / experiment["experiment_id"]
                         / ref
                     )
@@ -433,11 +472,11 @@ class PilotExecutorTests(unittest.TestCase):
             protocol_directory.mkdir(parents=True)
             altered = copy.deepcopy(self.protocol.data)
             altered["conditions"][0]["sampling"]["top_p"] = 0.81
-            altered_path = protocol_directory / "pilot-protocol.v1.4.json"
+            altered_path = protocol_directory / "pilot-protocol.v1.5.json"
             write_json(altered_path, altered)
             altered_digest = hashlib.sha256(altered_path.read_bytes()).hexdigest()
-            (protocol_directory / "pilot-protocol.v1.4.sha256").write_text(
-                f"{altered_digest}  pilot-protocol.v1.4.json\n",
+            (protocol_directory / "pilot-protocol.v1.5.sha256").write_text(
+                f"{altered_digest}  pilot-protocol.v1.5.json\n",
                 encoding="ascii",
                 newline="\n",
             )
@@ -470,6 +509,151 @@ class PilotExecutorTests(unittest.TestCase):
             self.assertFalse(engine.generated_run_root.exists())
             self.assertFalse((root / "records").exists())
             self.assertEqual([], list(root.rglob("raw-observations")))
+
+    @unittest.skipUnless(sys.platform == "win32", "reviewed path boundary is Windows")
+    def test_revision_one_geometry_reproduces_effective_windows_path_boundary(self) -> None:
+        with tempfile.TemporaryDirectory(dir=REPOSITORY_ROOT.parent) as directory:
+            root = Path(directory)
+            outputs = _geometry_matched_outputs_root(root)
+            paths = planned_execution_paths(
+                protocol=self.protocol,
+                generated_runs_root=outputs,
+                durable_records_root=root / "records",
+                run_id="QWEN3-4B-PILOT-20260808-R1",
+                experiment_revision=1,
+            )
+            generated_candidates = [
+                item for item in paths
+                if item.destination == "generated"
+                and item.surface == "candidate_message"
+                and "CEC-FOUNDATION-001-R1-A1.json" in item.path.name
+            ]
+            primary = next(
+                item.path for item in generated_candidates
+                if "PRIMARY_NON_THINKING" in str(item.path)
+            )
+            tempzero = next(
+                item.path for item in generated_candidates
+                if "TEMPERATURE_ZERO_REPEATABILITY" in str(item.path)
+            )
+            self.assertEqual(245, len(str(primary)))
+            self.assertEqual(266, len(str(tempzero)))
+            primary.parent.mkdir(parents=True, exist_ok=True)
+            primary.write_bytes(b"revision-1 causal witness\n")
+            self.assertTrue(primary.is_file())
+            with self.assertRaises(FileNotFoundError):
+                tempzero.parent.mkdir(parents=True, exist_ok=True)
+                tempzero.write_bytes(b"must fail on reviewed environment\n")
+
+            probe_root = root / "boundary-probe"
+            probe_root.mkdir()
+            for absolute_length, succeeds in ((259, True), (260, False)):
+                path = probe_root / (
+                    "x" * (absolute_length - len(str(probe_root)) - 1)
+                )
+                if succeeds:
+                    path.write_bytes(b"x")
+                    self.assertTrue(path.is_file())
+                else:
+                    with self.assertRaises(FileNotFoundError):
+                        path.write_bytes(b"x")
+
+    def test_path_budget_rejects_revision_one_before_experiment_actions(self) -> None:
+        primary = (
+            REVISION_ONE_RECORD_ROOT
+            / "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001"
+            / "revision-1"
+        )
+        tempzero = (
+            REVISION_ONE_RECORD_ROOT
+            / "EXP-QWEN3-4B-FOUNDATION-TEMPZERO-001"
+            / "revision-1"
+        )
+        before = (_tree_digest(primary), _tree_digest(tempzero))
+        with tempfile.TemporaryDirectory(dir=REPOSITORY_ROOT.parent) as directory:
+            root = Path(directory)
+            outputs = _geometry_matched_outputs_root(root)
+            calls: list[str] = []
+
+            def forbidden(label):
+                def invoke(*args, **kwargs):
+                    calls.append(label)
+                    raise AssertionError(f"{label} must not run after path rejection")
+                return invoke
+
+            engine = PilotExecutionEngine(
+                repository_root=REPOSITORY_ROOT,
+                generated_runs_root=outputs,
+                durable_records_root=root / "records",
+                run_id="QWEN3-4B-PILOT-20260808-R1",
+                experiment_revision=1,
+                approved_protocol_sha256=self.protocol.sha256,
+                corpus_verifier=forbidden("corpus"),
+                source_identity_verifier=forbidden("source"),
+                preflight_runner=forbidden("model-runtime-preflight"),
+                port_guard=forbidden("port"),
+                server_factory=forbidden("server"),
+                transport_factory=forbidden("transport"),
+            )
+            with self.assertRaisesRegex(
+                PilotIntegrityError,
+                r"266 > 259.*candidate_message.*maximum_safe_run_id_characters=19",
+            ):
+                engine.run()
+            self.assertEqual([], calls)
+            self.assertFalse(engine.generated_run_root.exists())
+            self.assertFalse((root / "records").exists())
+        self.assertEqual(before, (_tree_digest(primary), _tree_digest(tempzero)))
+
+    def test_path_budget_tracks_output_root_depth_and_longer_condition(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            run_id = "SAFE"
+            shallow_outputs = root / "outputs"
+            report = enforce_pre_execution_path_budget(
+                protocol=self.protocol,
+                generated_runs_root=shallow_outputs,
+                durable_records_root=root / "records",
+                run_id=run_id,
+                experiment_revision=2,
+            )
+            planned = planned_execution_paths(
+                protocol=self.protocol,
+                generated_runs_root=shallow_outputs,
+                durable_records_root=root / "records",
+                run_id=run_id,
+                experiment_revision=2,
+            )
+            generated_longest = max(
+                len(str(item.path))
+                for item in planned if item.destination == "generated"
+            )
+            pad_to_boundary = 259 - generated_longest - 1
+            self.assertGreater(pad_to_boundary, 0)
+            boundary_outputs = root / ("d" * pad_to_boundary) / "outputs"
+            boundary = enforce_pre_execution_path_budget(
+                protocol=self.protocol,
+                generated_runs_root=boundary_outputs,
+                durable_records_root=root / "records",
+                run_id=run_id,
+                experiment_revision=2,
+            )
+            self.assertEqual(259, boundary.longest_path_characters)
+            self.assertEqual("candidate_message", boundary.longest_surface)
+            self.assertIn("TEMPERATURE_ZERO_REPEATABILITY", boundary.longest_path)
+            too_deep = root / ("d" * (pad_to_boundary + 1)) / "outputs"
+            with self.assertRaisesRegex(PilotIntegrityError, r"260 > 259"):
+                enforce_pre_execution_path_budget(
+                    protocol=self.protocol,
+                    generated_runs_root=too_deep,
+                    durable_records_root=root / "records",
+                    run_id=run_id,
+                    experiment_revision=2,
+                )
+            self.assertGreater(
+                report.maximum_safe_run_id_characters,
+                boundary.maximum_safe_run_id_characters,
+            )
 
     def test_production_cli_requires_explicit_approved_protocol_digest(self) -> None:
         command = [

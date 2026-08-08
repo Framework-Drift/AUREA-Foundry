@@ -151,6 +151,18 @@ class RealModelPilotProtocolTests(unittest.TestCase):
         with self.assertRaises(PilotProtocolError):
             validate_protocol_structure(unfrozen)
 
+        widened_path_budget = copy.deepcopy(self.protocol.data)
+        widened_path_budget["path_budget"]["maximum_absolute_path_characters"] = 260
+        with self.assertRaises(PilotProtocolError):
+            validate_protocol_structure(widened_path_budget)
+
+        missing_surface = copy.deepcopy(self.protocol.data)
+        missing_surface["path_budget"]["required_surfaces"].remove(
+            "candidate_message"
+        )
+        with self.assertRaises(PilotProtocolError):
+            validate_protocol_structure(missing_surface)
+
     def test_case_selection_is_exactly_slm_applicability_and_ordered(self) -> None:
         actual_refs = [case_ref(case) for case in self.cases]
         self.assertEqual(self.protocol.data["corpus"]["case_refs"], actual_refs)

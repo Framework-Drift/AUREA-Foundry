@@ -1,7 +1,8 @@
 """Frozen Phase 5 protocol machinery for the accepted Qwen pilot.
 
-This module can construct and validate the future invocation, but importing it
-or running its tests never starts llama-server or invokes the acquired model.
+This module constructs and validates an independently reviewable invocation,
+but importing it or running its tests never starts llama-server or invokes the
+acquired model.
 """
 
 from __future__ import annotations
@@ -39,12 +40,12 @@ from .harness import (
 )
 
 
-PILOT_IMPLEMENTATION_VERSION = "0.5.0"
+PILOT_IMPLEMENTATION_VERSION = "0.6.0"
 PROTOCOL_RELATIVE_PATH = Path(
-    "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.4.json"
+    "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.5.json"
 )
 PROTOCOL_DIGEST_RELATIVE_PATH = Path(
-    "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.4.sha256"
+    "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.5.sha256"
 )
 INFORMATION_STATE_TOKENS = {
     "ABSENT",
@@ -216,6 +217,7 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
             "experiment_record_mapping",
             "execution_source",
             "review_authorization",
+            "path_budget",
             "failed_procedure_lifecycle",
             "identity",
             "timeouts",
@@ -233,7 +235,7 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
         },
         "pilot protocol",
     )
-    if protocol["protocol_version"] != "1.4.0":
+    if protocol["protocol_version"] != "1.5.0":
         raise PilotProtocolError("unsupported pilot protocol version")
     if protocol["status"] != "FROZEN_AWAITING_INDEPENDENT_REVIEW":
         raise PilotProtocolError("protocol is not frozen for pre-run review")
@@ -363,6 +365,60 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
         "mismatch_behavior": "ABORT_WITHOUT_EXPERIMENT_PROCEDURE_HISTORY",
     }:
         raise PilotProtocolError("external review-authorization contract changed")
+
+    path_budget = protocol["path_budget"]
+    _expect_exact_keys(
+        path_budget,
+        {
+            "platform",
+            "maximum_absolute_path_characters",
+            "maximum_component_characters",
+            "measurement",
+            "guard_order",
+            "over_budget_behavior",
+            "required_surfaces",
+        },
+        "path budget",
+    )
+    if path_budget["platform"] != "SUPPORTED_FOUNDRY_WINDOWS_ENVIRONMENT":
+        raise PilotProtocolError("path-budget platform changed")
+    if path_budget["maximum_absolute_path_characters"] != 259:
+        raise PilotProtocolError("reviewed Windows absolute-path budget changed")
+    if path_budget["maximum_component_characters"] != 255:
+        raise PilotProtocolError("reviewed Windows component budget changed")
+    if path_budget["measurement"] != (
+        "ABSOLUTE_PATH_STRING_CHARACTERS_INCLUDING_DRIVE_AND_SEPARATORS_EXCLUDING_NUL"
+    ):
+        raise PilotProtocolError("path-budget measurement changed")
+    if path_budget["guard_order"] != (
+        "AFTER_EXTERNAL_PROTOCOL_APPROVAL_BEFORE_ROOT_CREATION_PREFLIGHT_OR_EXECUTION"
+    ):
+        raise PilotProtocolError("path-budget guard order changed")
+    if path_budget["over_budget_behavior"] != (
+        "ABORT_WITHOUT_GENERATED_ROOT_OR_EXPERIMENT_HISTORY"
+    ):
+        raise PilotProtocolError("path-budget failure behavior changed")
+    required_path_surfaces = {
+        "preflight",
+        "candidate_message",
+        "request_body",
+        "response_body",
+        "transport_metadata",
+        "raw_observation",
+        "derivation",
+        "assessment",
+        "server_command",
+        "server_stdout",
+        "server_stderr",
+        "server_lifecycle",
+        "server_ready",
+        "server_health",
+        "process_memory",
+        "abort",
+        "experiment_record",
+    }
+    if set(path_budget["required_surfaces"]) != required_path_surfaces:
+        raise PilotProtocolError("path-budget evidence coverage changed")
 
     failed_lifecycle = protocol["failed_procedure_lifecycle"]
     _expect_exact_keys(

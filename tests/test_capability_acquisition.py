@@ -61,6 +61,16 @@ def _assert_no_payload_is_tracked(paths: list[str]) -> None:
     forbidden_extensions = {".gguf", ".bin", ".dll", ".exe", ".zip"}
     for tracked_path in paths:
         normalized = PurePosixPath(tracked_path)
+        durable_pilot_evidence = (
+            tracked_path.startswith("experiments/qwen3-4b-pilot-v1/records/")
+            and normalized.suffix.lower() == ".bin"
+            and (
+                "raw-evidence" in normalized.parts
+                or "server" in normalized.parts
+            )
+        )
+        if durable_pilot_evidence:
+            continue
         if (
             tracked_path.startswith("vault/models/")
             or tracked_path.startswith("vault/runtime_packages/")
@@ -148,6 +158,12 @@ class CapabilityAcquisitionTests(unittest.TestCase):
             _assert_no_payload_is_tracked(
                 ["vault/models/fires-control/candidate.gguf"]
             )
+        with self.assertRaises(AssertionError):
+            _assert_no_payload_is_tracked(["experiments/unruled-output.bin"])
+        _assert_no_payload_is_tracked([
+            "experiments/qwen3-4b-pilot-v1/records/EXP-1/revision-1/"
+            "raw-evidence/CONDITION/attempt-1/response-bodies/evidence.bin"
+        ])
 
 
 if __name__ == "__main__":
