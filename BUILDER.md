@@ -24,6 +24,22 @@ The builder does not decide AUREA architectural standing, convert measurements i
 
 Do not rely on chat history as the durable source of project rules.
 
+## External access
+
+The builder may use broad external access aggressively when it materially improves the authorized Foundry task. Available web research, GitHub repositories, model/dataset registries, package registries, papers, documentation, local tooling, and other legitimate sources should be inspected rather than guessed about.
+
+Broad access is a capability, not an expansion of authority:
+
+- access does not widen the current session lane;
+- access does not permit crossing the AUREA Core boundary or bypassing governed interfaces;
+- access does not turn externally found claims into measured facts;
+- licenses, exact sources, revisions, and provenance must be recorded when external material becomes a Foundry artifact or dependency;
+- large model weights, datasets, runtime packages, and generated binaries remain outside Git unless explicitly authorized;
+- credentials, tokens, private secrets, and unrelated private data must never be committed;
+- temporary downloads/research material may be used when needed, but durable artifacts follow `REPOSITORY_POLICY.md` and the capability lifecycle.
+
+When the task is research-heavy, prefer inspecting authoritative primary sources directly over relying on memory or a narrow preselected list. When the lane reaches `CAPABILITY_ACQUISITION`, use the available access to acquire the exact ruled/selected artifact and record it precisely rather than asking the reviewer to manually gather it.
+
 ## Build workflow
 
 Before editing:
