@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "capability_id": "CAP-SYNTHETIC-FOUNDRY-HARNESS-001",
+  "capability_type": "TOOL",
+  "name": "Foundry deterministic synthetic capability",
+  "description": "A local test-only adapter used to prove the external Foundry harness. It is not a model or acquired candidate capability.",
+  "artifacts": [
+    {
+      "artifact_id": "ART-SYNTHETIC-FOUNDRY-HARNESS-001",
+      "name": "Deterministic synthetic capability adapter source",
+      "source": {
+        "kind": "LOCAL_ORIGIN",
+        "locator": "src/aurea_foundry/synthetic.py",
+        "publisher": "AUREA Foundry"
+      },
+      "revision": {
+        "kind": "VERSION",
+        "identifier": "0.1.0"
+      },
+      "hash": {
+        "algorithm": "sha256",
+        "digest": "3b06ebd1a67a727a604508ff61e0b4c37e9d7f02c4580672ed0eaad255fe5189"
+      },
+      "license": {
+        "expression": {
+          "state": "ABSENT",
+          "reason": "The repository does not currently declare a root license."
+        },
+        "source_locator": {
+          "state": "ABSENT",
+          "reason": "No repository license file exists."
+        }
+      },
+      "acquisition": {
+        "status": "ACQUIRED",
+        "acquired_at": "2026-08-08T17:12:13Z",
+        "method": "Authored locally as a deterministic Phase 3 test fixture.",
+        "storage_location": "src/aurea_foundry/synthetic.py"
+      }
+    }
+  ]
+}

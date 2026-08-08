@@ -1,5 +1,7 @@
 # AUREA Foundry runtime dependencies
 #
-# Current repository runtime code requires no third-party Python packages.
+# Draft 2020-12 validation at harness input and record-output boundaries.
+jsonschema==4.26.0
+
 # Capability-specific runtimes and model packages are not global project
 # dependencies; record them in the relevant capability manifest/experiment.

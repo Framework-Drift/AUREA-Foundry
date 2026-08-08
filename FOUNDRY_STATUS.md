@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Initial candidate capability-evaluation corpus accepted after independent re-review / Evaluation harness is next
+Synthetic evaluation harness proof implemented / Independent Phase 3 review pending
 
 ## Remote repository
 
@@ -40,6 +40,16 @@ Initial candidate capability-evaluation corpus accepted after independent re-rev
 - `CEC-FOUNDATION-016` revision 2 preserves `SOURCE_DERIVED` standing through its deterministic multiplication and retains ordered source/operation derivation references.
 - A semantic fires-control mutating that downstream status to invented stronger `VERIFIED` is rejected.
 - The corrected initial capability-evaluation corpus has passed independent re-review and is accepted for harness consumption.
+- External harness `0.1.0` implements the governed `case → candidate request → adapter → raw observation → deterministic assessment → derivation chain → experiment record` path.
+- Candidate-visible requests structurally exclude expectations, fabrication traps, evaluator notes, expected values/states, and standing information.
+- Raw adapter output is persisted exactly before parsing or assessment; generated raw observations remain on the ignored experiment-output surface.
+- The deterministic synthetic proof ran `CEC-FOUNDATION-016@2`, `CEC-FOUNDATION-011@1`, and a deliberate adapter-failure path twice at concurrency 1.
+- Normal output, explicit abstention, and adapter failure remain distinct observations and experiment results.
+- Six attempt-specific derivation chains preserve upstream references and epistemic status; `CEC-FOUNDATION-016@2` remains `SOURCE_DERIVED` through adapter and assessment stages.
+- Completed synthetic experiment `EXP-SYNTHETIC-HARNESS-PROOF-001` records real timestamps, CPython/Windows environment facts, measured adapter durations, failure/abstention history, and two-attempt repeatability.
+- Synthetic capability manifest `CAP-SYNTHETIC-FOUNDRY-HARNESS-001` identifies the local test-only adapter with a verified SHA-256 and honest absent-license state.
+- `jsonschema==4.26.0` is now a runtime dependency because the harness validates governed cases and emitted records; no new package was added.
+- Inspect, LM Evaluation Harness, JSON Schema, W3C PROV, Python instrumentation, psutil, and Windows process-memory documentation informed the minimal design; no external framework or instrumentation package was adopted.
 
 ## Independent schema re-review result
 
@@ -68,19 +78,17 @@ Commit `df07611337d326b5a6474d2aa417cbbbc3cb7bb4` was then independently re-revi
 
 ## Not completed
 
-- No capability acquired.
+- The Phase 3 harness and synthetic proof have not yet passed independent review.
+- No real candidate capability acquired.
 - No model selected.
 - No evaluated runtime selected.
-- No execution harness built.
-- No experiments run.
+- No real candidate capability experiment run.
 - No dossiers created.
 - No AUREA integration exists.
-- No real manifest, experiment, derivation, dossier, or external AUREA evaluation case authored.
+- No real candidate manifest, dossier, or external AUREA evaluation case authored.
 
 ## Next phase
 
-`EXPERIMENT`: build the first external evaluation harness and experiment infrastructure around the accepted candidate capability corpus. Prove the full `case → adapter → observation → derivation → experiment record` path with deterministic/synthetic fixtures before selecting or acquiring a real model.
-
-Broad external research/tool/package access is authorized under `BUILDER.md`; use it where it materially improves the harness, while preserving the Foundry/Core boundary and dependency/provenance rules.
+Independently review the Phase 3 harness, candidate-visible boundary, raw-output capture, synthetic manifest, generated and promoted records, derivation semantics, failure/abstention paths, dependency classification, and repeatability proof. Begin real `CAPABILITY_ACQUISITION` only if the Phase 3 gate is accepted.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.

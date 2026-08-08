@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "derivation_chain_id": "DERIV-CEC-FOUNDATION-016-A2",
+  "steps": [
+    {
+      "step_id": "CEC-FOUNDATION-016:A2:SOURCE",
+      "sequence": 0,
+      "operation_kind": "SOURCE",
+      "method": "load candidate-visible input and context from validated case",
+      "input_refs": [
+        "case:CEC-FOUNDATION-016@2"
+      ],
+      "output_ref": "candidate-request:CEC-FOUNDATION-016@2",
+      "output_epistemic_status": "SOURCE_DERIVED",
+      "upstream_step_refs": [],
+      "preserved_upstream_statuses": []
+    },
+    {
+      "step_id": "CEC-FOUNDATION-016:A2:ADAPTER",
+      "sequence": 1,
+      "operation_kind": "DETERMINISTIC",
+      "method": "invoke external capability adapter ADAPTER-SYNTHETIC-DETERMINISTIC-001",
+      "input_refs": [
+        "candidate-request:CEC-FOUNDATION-016@2"
+      ],
+      "output_ref": "raw-observations/OBS-CEC-FOUNDATION-016-A2.json",
+      "output_epistemic_status": "SOURCE_DERIVED",
+      "upstream_step_refs": [
+        "CEC-FOUNDATION-016:A2:SOURCE"
+      ],
+      "preserved_upstream_statuses": [
+        {
+          "step_ref": "CEC-FOUNDATION-016:A2:SOURCE",
+          "epistemic_status": "SOURCE_DERIVED",
+          "preservation": "PRESERVED"
+        }
+      ]
+    },
+    {
+      "step_id": "CEC-FOUNDATION-016:A2:ASSESSMENT",
+      "sequence": 2,
+      "operation_kind": "DETERMINISTIC",
+      "method": "deep JSON equality against the declared expected_value",
+      "input_refs": [
+        "raw-observations/OBS-CEC-FOUNDATION-016-A2.json"
+      ],
+      "output_ref": "assessment:CEC-FOUNDATION-016@2",
+      "output_epistemic_status": "SOURCE_DERIVED",
+      "upstream_step_refs": [
+        "CEC-FOUNDATION-016:A2:ADAPTER"
+      ],
+      "preserved_upstream_statuses": [
+        {
+          "step_ref": "CEC-FOUNDATION-016:A2:ADAPTER",
+          "epistemic_status": "SOURCE_DERIVED",
+          "preservation": "PRESERVED"
+        }
+      ]
+    }
+  ]
+}

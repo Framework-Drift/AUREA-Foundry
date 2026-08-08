@@ -1,4 +1,3 @@
 -r requirements.txt
 
-# Draft 2020-12 JSON Schema validation for schema-foundation verification.
-jsonschema==4.26.0
+# No development-only package is currently required beyond runtime dependencies.

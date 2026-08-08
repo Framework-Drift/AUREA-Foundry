@@ -117,6 +117,20 @@ A versioned initial corpus exists, validates cleanly, contains forcing controls 
 
 **Status: NEXT**
 
+Builder implementation exists and is awaiting independent review:
+
+- narrow capability adapter protocol independent of AUREA Core;
+- structural candidate-visible projection excluding evaluator answers;
+- exact raw-observation persistence before deterministic assessment;
+- explicit output, abstention, and adapter-failure paths;
+- attempt-specific governed derivation chains preserving epistemic status;
+- governed synthetic capability manifest with verified local artifact hash;
+- governed completed experiment record from two measured attempts;
+- ignored generated-output surface and deliberately promoted durable proof records;
+- runtime Draft 2020-12 validation with the already pinned `jsonschema` package;
+- standard-library timing and environment reporting with honest missing resource states;
+- no model, learned judge, real candidate runtime, or Core integration.
+
 Build the external machinery that can exercise a capability and produce schema-valid experiment records without knowing anything about AUREA Core internals.
 
 Expected responsibilities:
@@ -389,15 +403,15 @@ Phase 10 Governed admission             GATED / NOT FOUNDRY AUTHORITY
 Phase 11 Re-evaluation                  ONGOING LATER
 ```
 
-The important practical point is that **Foundry is still building the measuring instrument, but the test corpus is now accepted**. We have the governing rules, record formats, and first evaluation corpus. We have not yet selected a model, run a benchmark, or produced a dossier.
+The important practical point is that **Foundry is still building the measuring instrument, but the test corpus is accepted and the first synthetic harness proof now awaits independent review**. We have not selected a model, run a real candidate benchmark, or produced a dossier.
 
-The next work is to build the external harness and prove it against deterministic/synthetic fixtures. Only after that gate survives review do we select and acquire the first real capability.
+The next work is to inspect the external harness and deterministic proof independently. Only after that gate survives review do we select and acquire the first real capability.
 
 ## Open decisions carried forward
 
 These are deliberately unresolved until the phase that owns them:
 
-- harness adapter shape and generated-artifact placement — Phase 3;
+- acceptance or correction of the initial harness adapter shape and generated-artifact placement — Phase 3 review;
 - specialized `RUNNING` / `FAILED` / `ABSTAINED` experiment lifecycle semantics — Phase 3/5 when real execution requires them;
 - first candidate model/runtime — Phase 4 after current research and hardware/license review;
 - future corpus expansion/category additions — after harness evidence or new evaluation questions justify them;

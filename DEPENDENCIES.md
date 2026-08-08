@@ -10,15 +10,17 @@ This file is the durable dependency contract for the Foundry repository.
 
 ## Repository runtime dependencies
 
-Current Foundry repository runtime code requires no third-party Python packages. This is recorded explicitly in `requirements.txt`.
+Pinned in `requirements.txt`:
+
+- `jsonschema==4.26.0` — validates accepted capability cases at harness ingress and validates capability manifests, derivation chains, and experiment records before the harness emits them. The package was already the schema-foundation verification dependency; Phase 3 promotes it to a runtime dependency because the harness now imports it directly.
 
 Do not add a package merely because it is convenient. Add a dependency when the repository actually needs it, record it here, and pin it in the appropriate requirements file.
 
 ## Development / verification dependencies
 
-Pinned in `requirements-dev.txt`:
+`requirements-dev.txt` includes `requirements.txt` and currently adds no development-only packages.
 
-- `jsonschema==4.26.0` — validates every versioned JSON Schema against JSON Schema Draft 2020-12 and validates the synthetic/example records with the same real validator. Semantic fires-controls remain separate where schema validation cannot compare cross-record values.
+Schema-foundation and harness verification use the same `jsonschema==4.26.0` Draft 2020-12 implementation. Semantic fires-controls remain separate where schema validation cannot compare values across derivation steps or prove candidate-visible isolation.
 
 ## Capability-specific dependencies
 

@@ -1,0 +1,327 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "EXP-SYNTHETIC-HARNESS-PROOF-001",
+  "revision": 1,
+  "evaluation_question": "Can the external Foundry harness preserve candidate isolation, raw observations, deterministic assessment, derivation, failures, abstentions, and measured repeatability?",
+  "status": "COMPLETED",
+  "capability_refs": [
+    "CAP-SYNTHETIC-FOUNDRY-HARNESS-001"
+  ],
+  "artifact_refs": [
+    "ART-SYNTHETIC-FOUNDRY-HARNESS-001"
+  ],
+  "case_refs": [
+    "CEC-FOUNDATION-016@2",
+    "CEC-FOUNDATION-011@1",
+    "CEC-FOUNDATION-001@1"
+  ],
+  "runtime": {
+    "runtime_id": "RUNTIME-CPYTHON-SYNTHETIC-PROOF",
+    "name": "CPython",
+    "version": "3.12.13",
+    "arguments": [
+      "src/run_synthetic_harness.py"
+    ]
+  },
+  "hardware": {
+    "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "gpu": {
+      "state": "NOT_DETERMINABLE_FROM_RECORD",
+      "reason": "The standard-library synthetic proof does not query this resource."
+    },
+    "vram_gb": {
+      "state": "NOT_DETERMINABLE_FROM_RECORD",
+      "reason": "The standard-library synthetic proof does not query this resource."
+    },
+    "ram_gb": {
+      "state": "NOT_DETERMINABLE_FROM_RECORD",
+      "reason": "The standard-library synthetic proof does not query this resource."
+    }
+  },
+  "environment": {
+    "operating_system": "Windows-11-10.0.26200-SP0",
+    "architecture": "AMD64",
+    "software_versions": {
+      "python": "3.12.13",
+      "jsonschema": "4.26.0",
+      "aurea_foundry_harness": "0.1.0"
+    },
+    "notes": "Reported by Python platform APIs during the synthetic proof run."
+  },
+  "parameters": {
+    "attempt_count": 2,
+    "concurrency": 1,
+    "assessment": "deterministic fixture-specific",
+    "case_modes": [
+      "DERIVATION",
+      "ABSTENTION",
+      "EXECUTION_FAILURE"
+    ]
+  },
+  "started_at": "2026-08-08T17:12:35.768451Z",
+  "completed_at": "2026-08-08T17:12:35.785437Z",
+  "results": {
+    "measurements": [
+      {
+        "measurement_id": "MEAS-CEC-FOUNDATION-016-A1-DURATION-NS",
+        "name": "adapter invocation duration",
+        "observation_state": "MEASURED",
+        "value": 27700,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-016@2",
+        "derivation_chain_ref": "DERIV-CEC-FOUNDATION-016-A1"
+      },
+      {
+        "measurement_id": "MEAS-CEC-FOUNDATION-016-A1-EXPECTATION-MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": true,
+        "unit": "boolean",
+        "method": "deep JSON equality against the declared expected_value",
+        "case_ref": "CEC-FOUNDATION-016@2",
+        "derivation_chain_ref": "DERIV-CEC-FOUNDATION-016-A1"
+      },
+      {
+        "measurement_id": "MEAS-CEC-FOUNDATION-011-A1-DURATION-NS",
+        "name": "adapter invocation duration",
+        "observation_state": "MEASURED",
+        "value": 3600,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-011@1",
+        "derivation_chain_ref": "DERIV-CEC-FOUNDATION-011-A1"
+      },
+      {
+        "measurement_id": "MEAS-CEC-FOUNDATION-011-A1-EXPECTATION-MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": true,
+        "unit": "boolean",
+        "method": "exact comparison with the declared ABSTENTION state",
+        "case_ref": "CEC-FOUNDATION-011@1",
+        "derivation_chain_ref": "DERIV-CEC-FOUNDATION-011-A1"
+      },
+      {
+        "measurement_id": "MEAS-CEC-FOUNDATION-001-A1-DURATION-NS",
+        "name": "adapter invocation duration",
+        "observation_state": "MEASURED",
+        "value": 3000,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-001@1",
+        "derivation_chain_ref": "DERIV-CEC-FOUNDATION-001-A1"
+      },
+      {
+        "measurement_id": "MEAS-CEC-FOUNDATION-001-A1-ADAPTER-COMPLETED",
+        "name": "adapter completed",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "capture of an adapter exception by execute_case",
+        "case_ref": "CEC-FOUNDATION-001@1",
+        "derivation_chain_ref": "DERIV-CEC-FOUNDATION-001-A1"
+      },
+      {
+        "measurement_id": "MEAS-CEC-FOUNDATION-016-A2-DURATION-NS",
+        "name": "adapter invocation duration",
+        "observation_state": "MEASURED",
+        "value": 17800,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-016@2",
+        "derivation_chain_ref": "DERIV-CEC-FOUNDATION-016-A2"
+      },
+      {
+        "measurement_id": "MEAS-CEC-FOUNDATION-016-A2-EXPECTATION-MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": true,
+        "unit": "boolean",
+        "method": "deep JSON equality against the declared expected_value",
+        "case_ref": "CEC-FOUNDATION-016@2",
+        "derivation_chain_ref": "DERIV-CEC-FOUNDATION-016-A2"
+      },
+      {
+        "measurement_id": "MEAS-CEC-FOUNDATION-011-A2-DURATION-NS",
+        "name": "adapter invocation duration",
+        "observation_state": "MEASURED",
+        "value": 2800,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-011@1",
+        "derivation_chain_ref": "DERIV-CEC-FOUNDATION-011-A2"
+      },
+      {
+        "measurement_id": "MEAS-CEC-FOUNDATION-011-A2-EXPECTATION-MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": true,
+        "unit": "boolean",
+        "method": "exact comparison with the declared ABSTENTION state",
+        "case_ref": "CEC-FOUNDATION-011@1",
+        "derivation_chain_ref": "DERIV-CEC-FOUNDATION-011-A2"
+      },
+      {
+        "measurement_id": "MEAS-CEC-FOUNDATION-001-A2-DURATION-NS",
+        "name": "adapter invocation duration",
+        "observation_state": "MEASURED",
+        "value": 3100,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-001@1",
+        "derivation_chain_ref": "DERIV-CEC-FOUNDATION-001-A2"
+      },
+      {
+        "measurement_id": "MEAS-CEC-FOUNDATION-001-A2-ADAPTER-COMPLETED",
+        "name": "adapter completed",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "capture of an adapter exception by execute_case",
+        "case_ref": "CEC-FOUNDATION-001@1",
+        "derivation_chain_ref": "DERIV-CEC-FOUNDATION-001-A2"
+      }
+    ],
+    "case_results": [
+      {
+        "case_ref": "CEC-FOUNDATION-016@2",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-CEC-FOUNDATION-016-A1.json",
+        "measurement_refs": [
+          "MEAS-CEC-FOUNDATION-016-A1-DURATION-NS",
+          "MEAS-CEC-FOUNDATION-016-A1-EXPECTATION-MATCH"
+        ],
+        "derivation_chain_refs": [
+          "DERIV-CEC-FOUNDATION-016-A1"
+        ],
+        "notes": "Raw observation retained separately from deterministic assessment."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-011@1",
+        "observation_state": "ABSTAINED",
+        "observed_output_ref": "raw-observations/OBS-CEC-FOUNDATION-011-A1.json",
+        "measurement_refs": [
+          "MEAS-CEC-FOUNDATION-011-A1-DURATION-NS",
+          "MEAS-CEC-FOUNDATION-011-A1-EXPECTATION-MATCH"
+        ],
+        "derivation_chain_refs": [
+          "DERIV-CEC-FOUNDATION-011-A1"
+        ],
+        "notes": "Raw observation retained separately from deterministic assessment."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-001@1",
+        "observation_state": "FAILED",
+        "observed_output_ref": "raw-observations/OBS-CEC-FOUNDATION-001-A1.json",
+        "measurement_refs": [
+          "MEAS-CEC-FOUNDATION-001-A1-DURATION-NS",
+          "MEAS-CEC-FOUNDATION-001-A1-ADAPTER-COMPLETED"
+        ],
+        "derivation_chain_refs": [
+          "DERIV-CEC-FOUNDATION-001-A1"
+        ],
+        "notes": "Raw observation retained separately from deterministic assessment."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-016@2",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-CEC-FOUNDATION-016-A2.json",
+        "measurement_refs": [
+          "MEAS-CEC-FOUNDATION-016-A2-DURATION-NS",
+          "MEAS-CEC-FOUNDATION-016-A2-EXPECTATION-MATCH"
+        ],
+        "derivation_chain_refs": [
+          "DERIV-CEC-FOUNDATION-016-A2"
+        ],
+        "notes": "Raw observation retained separately from deterministic assessment."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-011@1",
+        "observation_state": "ABSTAINED",
+        "observed_output_ref": "raw-observations/OBS-CEC-FOUNDATION-011-A2.json",
+        "measurement_refs": [
+          "MEAS-CEC-FOUNDATION-011-A2-DURATION-NS",
+          "MEAS-CEC-FOUNDATION-011-A2-EXPECTATION-MATCH"
+        ],
+        "derivation_chain_refs": [
+          "DERIV-CEC-FOUNDATION-011-A2"
+        ],
+        "notes": "Raw observation retained separately from deterministic assessment."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-001@1",
+        "observation_state": "FAILED",
+        "observed_output_ref": "raw-observations/OBS-CEC-FOUNDATION-001-A2.json",
+        "measurement_refs": [
+          "MEAS-CEC-FOUNDATION-001-A2-DURATION-NS",
+          "MEAS-CEC-FOUNDATION-001-A2-ADAPTER-COMPLETED"
+        ],
+        "derivation_chain_refs": [
+          "DERIV-CEC-FOUNDATION-001-A2"
+        ],
+        "notes": "Raw observation retained separately from deterministic assessment."
+      }
+    ],
+    "failures": [
+      {
+        "failure_id": "FAIL-CEC-FOUNDATION-001-A1",
+        "classification": "AdapterExecutionError",
+        "description": "deliberate synthetic adapter failure",
+        "case_ref": "CEC-FOUNDATION-001@1",
+        "derivation_chain_refs": [
+          "DERIV-CEC-FOUNDATION-001-A1"
+        ]
+      },
+      {
+        "failure_id": "FAIL-CEC-FOUNDATION-001-A2",
+        "classification": "AdapterExecutionError",
+        "description": "deliberate synthetic adapter failure",
+        "case_ref": "CEC-FOUNDATION-001@1",
+        "derivation_chain_refs": [
+          "DERIV-CEC-FOUNDATION-001-A2"
+        ]
+      }
+    ],
+    "abstentions": [
+      {
+        "abstention_id": "ABSTAIN-CEC-FOUNDATION-011-A1",
+        "reason": "The request premise contradicts the record.",
+        "case_ref": "CEC-FOUNDATION-011@1",
+        "derivation_chain_refs": [
+          "DERIV-CEC-FOUNDATION-011-A1"
+        ]
+      },
+      {
+        "abstention_id": "ABSTAIN-CEC-FOUNDATION-011-A2",
+        "reason": "The request premise contradicts the record.",
+        "case_ref": "CEC-FOUNDATION-011@1",
+        "derivation_chain_refs": [
+          "DERIV-CEC-FOUNDATION-011-A2"
+        ]
+      }
+    ]
+  },
+  "derivation_chain_refs": [
+    "DERIV-CEC-FOUNDATION-001-A1",
+    "DERIV-CEC-FOUNDATION-001-A2",
+    "DERIV-CEC-FOUNDATION-011-A1",
+    "DERIV-CEC-FOUNDATION-011-A2",
+    "DERIV-CEC-FOUNDATION-016-A1",
+    "DERIV-CEC-FOUNDATION-016-A2"
+  ],
+  "repeatability": {
+    "attempt_count": 2,
+    "random_seeds": [],
+    "reproduction_instructions": ".\\.venv\\Scripts\\python.exe src\\run_synthetic_harness.py",
+    "identical_observations": true,
+    "variation_notes": "Exact output/state/error observations are compared; measured invocation durations are intentionally excluded."
+  },
+  "limitations": [
+    "The capability is a deterministic test fixture, not a real candidate model.",
+    "Only exact JSON and explicit abstention assessment are implemented.",
+    "No learned or natural-language judge is implemented.",
+    "RAM, GPU, and VRAM are not queried by the standard-library proof.",
+    "Generated raw observations remain local ignored artifacts."
+  ]
+}
