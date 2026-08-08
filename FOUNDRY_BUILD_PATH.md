@@ -1,0 +1,404 @@
+# AUREA Foundry Build Path
+
+## Purpose
+
+This file is the durable operational roadmap for AUREA Foundry.
+
+It answers two questions:
+
+1. **Where are we now?**
+2. **What sequence of work gets Foundry from an empty evaluation shell to ruled evidence about real capabilities?**
+
+This is a build path, not an AUREA ruling. It does not admit a capability, grant standing, or authorize Core changes. `FOUNDRY_BUILD_CONTRACT.md`, the current ruled AUREA record, and explicit architect decisions outrank this roadmap if they conflict.
+
+The roadmap should change only when repository reality, measured evidence, or a governing decision justifies the change. Do not silently reorder it for implementation convenience.
+
+## Status legend
+
+- **COMPLETE** — built and independently reviewed at the current scope.
+- **NEXT** — next justified Foundry pass.
+- **PLANNED** — expected work, but task-specific design decisions remain open until that phase.
+- **GATED** — cannot proceed merely because implementation is convenient; requires evidence, a ruling, or explicit authorization.
+- **ONGOING** — repeated whenever a new capability/version is evaluated.
+
+## Fixed lifecycle
+
+Every candidate capability follows this evidence path:
+
+`acquire → exercise → evaluate → dossier → future ruling`
+
+Operationally:
+
+`Vault → Work → Foundry evaluation → capability dossier → ruling`
+
+No phase may silently convert measurement into standing.
+
+---
+
+# Phase 0 — Repository, governance, and boundary foundation
+
+**Status: COMPLETE**
+
+Built:
+
+- private Foundry repository and stable `main` branch;
+- Foundry/Core separation contract;
+- structural Core-boundary guard with fires-controls;
+- role-based `REVIEWER.md` and `BUILDER.md` workflow;
+- mandatory builder → independent repository review loop;
+- repository/artifact provenance policy;
+- durable dependency contract and pinned development dependency surface;
+- hardware/operational baseline.
+
+### Exit condition
+
+A fresh agent can reconstruct the operating rules from the repository, and prohibited direct Core access is mechanically checked rather than merely discouraged.
+
+---
+
+# Phase 1 — Schema foundation
+
+**Status: COMPLETE**
+
+Built and independently reviewed:
+
+- capability manifest schema;
+- experiment record schema;
+- derivation-chain schema;
+- capability dossier schema;
+- candidate capability-evaluation case schema;
+- Ruling-77-compatible external AUREA evaluation-case schema;
+- real JSON Schema Draft 2020-12 validation;
+- structural false standing/export flags;
+- explicit ABSENT / UNKNOWN / AMBIGUOUS / NOT_DETERMINABLE states;
+- pre-acquisition artifact honesty;
+- PLANNED experiment honesty;
+- derivation inheritance fires-controls.
+
+### Deliberately unresolved
+
+`RUNNING`, `FAILED`, and `ABSTAINED` experiment lifecycle semantics are not fully specialized yet. They remain open until a real harness/experiment needs those distinctions. Their absence does not block corpus authoring.
+
+### Exit condition
+
+Foundry can represent candidate identity, evaluation cases, experiment history, derivation, and dossiers without fabricating missing values or granting authority.
+
+---
+
+# Phase 2 — Capability-evaluation corpus foundation
+
+**Status: NEXT**
+
+Build the first versioned corpus for evaluating **candidate capabilities**, not AUREA herself.
+
+Required properties:
+
+- every case validates against the capability-evaluation case schema;
+- every case asks a concrete evaluation question and asserts something measurable;
+- explicit missing-information and fabrication-trap cases are included from the beginning;
+- appropriate abstention/withholding is representable as success;
+- cases do not assume one model family or runtime unnecessarily;
+- capability-specific expectations remain separated when a universal expectation would be false;
+- corpus history is revisioned rather than silently rewritten;
+- no aggregate score becomes trust, arbitration, corroboration, or standing.
+
+The first corpus should be intentionally small enough to inspect case-by-case. Breadth comes after the case semantics survive review.
+
+### Exit condition
+
+A versioned initial corpus exists, validates cleanly, contains forcing controls for missing-information/fabrication behavior, and can be consumed without selecting a real model yet.
+
+---
+
+# Phase 3 — Evaluation harness and experiment infrastructure
+
+**Status: PLANNED**
+
+Build the external machinery that can exercise a capability and produce schema-valid experiment records without knowing anything about AUREA Core internals.
+
+Expected responsibilities:
+
+- load and validate corpus cases;
+- invoke a capability through a narrow adapter boundary;
+- capture raw inputs/outputs without silently rewriting them;
+- record exact runtime/version/arguments/environment;
+- measure latency and resource use where available;
+- preserve failures, abstentions, and ABSENT states;
+- construct derivation-chain records;
+- write experiment-history records and generated artifacts only to approved Foundry locations;
+- default to concurrency 1;
+- support deterministic/synthetic fixtures before trusting a generative-model run.
+
+A minimal CI surface may be justified once the canonical local test/run command is stable; it is not assumed merely because AUREA Core has CI.
+
+### Gate
+
+The harness must pass its own fires-controls with a synthetic or deterministic fixture before a real candidate model is treated as an experiment source.
+
+### Exit condition
+
+A known fixture can travel through `case → capability adapter → observation → derivation → experiment record` reproducibly with no Core access and no fabricated metadata.
+
+---
+
+# Phase 4 — First real capability acquisition
+
+**Status: PLANNED**
+
+Select and acquire one real candidate capability appropriate to the current hardware and a specific evaluation question.
+
+The first generative candidate should normally be small/local enough for the current Windows machine:
+
+- Ryzen 5 7600;
+- Radeon RX 7600, 8 GB VRAM;
+- 16 GB RAM;
+- one generative model loaded at a time;
+- approximately 4K initial context;
+- no fine-tuning unless a later experiment establishes a reason.
+
+Selection happens **in this phase**, using current evidence about available runtimes, licenses, model sizes, and Windows support. The roadmap does not preselect a model or inference stack.
+
+Record:
+
+- exact artifact identity/source/revision;
+- hash;
+- license;
+- acquisition method/location;
+- exact runtime and dependencies.
+
+Large weights/runtime packages remain outside Git and are represented by manifests/provenance.
+
+### Exit condition
+
+One candidate capability is acquired reproducibly and has a complete, honest manifest. Acquisition alone says nothing about capability quality.
+
+---
+
+# Phase 5 — Pilot experiment
+
+**Status: PLANNED**
+
+Run the first real capability against the accepted corpus.
+
+Measure at minimum where applicable:
+
+- case success/failure;
+- schema adherence;
+- abstention behavior;
+- ABSENT-field behavior;
+- fabrication-trap failures;
+- temperature-zero or deterministic repeatability;
+- latency;
+- RAM/VRAM use;
+- failure modes;
+- derivation-chain preservation.
+
+The experiment records what happened. It does not decide what AUREA should trust.
+
+### Exit condition
+
+The run is reproducible from recorded artifacts/runtime/arguments, failures are preserved rather than smoothed, and the experiment record validates without inventing missing measurements.
+
+---
+
+# Phase 6 — First capability dossier
+
+**Status: PLANNED**
+
+Convert the pilot's experiment history into the first durable capability dossier.
+
+The dossier should preserve:
+
+- artifact/runtime identity;
+- hardware/environment;
+- measured results;
+- resource use;
+- failure cases;
+- repeatability;
+- derivation-chain information;
+- candidate roles;
+- prohibited roles;
+- BAR implications where applicable;
+- unresolved limitations.
+
+Standing remains structurally false:
+
+```yaml
+admitted_to_aurea: false
+score_exportable_to_arbitration: false
+trust_weight_exportable: false
+corroboration_weight_exportable: false
+```
+
+### Exit condition
+
+A reviewer can reconstruct what was tested, what failed, what remains unknown, and what role might merit future consideration without the dossier adjudicating itself.
+
+---
+
+# Phase 7 — Comparative capability program
+
+**Status: PLANNED / ONGOING**
+
+Repeat Phases 4–6 for additional capability classes and versions:
+
+- local generative models / SLMs;
+- deterministic solvers;
+- retrieval systems;
+- tools;
+- runtimes;
+- datasets where dataset quality itself is being evaluated.
+
+Comparisons may report dimensions such as:
+
+- task success/failure;
+- abstention quality;
+- fabrication rate;
+- repeatability;
+- latency/resource cost;
+- disagreement patterns;
+- task-specific strengths and weaknesses.
+
+Do not collapse these measurements into a hidden global trust score. A capability can be useful for one proposed consumer and prohibited for another.
+
+### Exit condition
+
+Foundry has enough dossiers to make evidence-based, role-specific integration proposals rather than model-brand assumptions.
+
+---
+
+# Phase 8 — External AUREA evaluation-case track
+
+**Status: PLANNED; separate lane**
+
+This is distinct from candidate capability benchmarking.
+
+Foundry may author novel/adversarial AUREA cases compatible with Ruling 77 and run them through AUREA's governed evaluator.
+
+Purpose:
+
+- candidate capability corpus → evaluates models/tools/solvers/etc.;
+- AUREA evaluation cases → evaluate AUREA behavior.
+
+These records must not be mixed into one score or one admission process.
+
+AUREA case admission remains human-curated. The governed runner owns AUREA path/fact vocabulary; Foundry does not create a parallel verdict language.
+
+### Exit condition
+
+Novel cases can probe AUREA externally without modifying Core or confusing AUREA behavior with candidate-model performance.
+
+---
+
+# Phase 9 — Role-specific integration proposal
+
+**Status: GATED**
+
+A dossier may eventually justify proposing a capability for a specific AUREA-adjacent role.
+
+An integration proposal must state:
+
+- the exact proposed consumer;
+- what the capability may supply;
+- what it is prohibited from supplying;
+- derivation-chain consequences;
+- BAR §1 / §2 / selection-effect implications;
+- failure and abstention behavior;
+- resource/runtime requirements;
+- why the evidence supports considering that role.
+
+The proposal grants nothing.
+
+Current ruled boundary examples that constrain proposals:
+
+- model output may enter AUREA as an ordinary `MODEL_PREDICTION` claim through the existing model-ingress path; it is not a truth sensor;
+- model querying/orchestration is not created by that ingress;
+- content-similarity/ranked retrieval is outside AUREA's truth path unless separately ruled;
+- goal selection is deterministic and selection grants no authority;
+- goal activation has no internal scheduler and no legitimate `INTERNAL_DRIVE` content producer at the current era.
+
+Therefore Foundry must not turn a successful benchmark into autonomous AUREA model/tool egress, retrieval standing, or goal authority by implementation convenience.
+
+### Exit condition
+
+A future ruling has a precise evidence packet and a bounded proposed role to adjudicate.
+
+---
+
+# Phase 10 — Governed admission or rejection
+
+**Status: GATED / outside Foundry authority**
+
+A future AUREA ruling may:
+
+- reject the candidate role;
+- request more Foundry evidence;
+- admit the capability under restrictions;
+- define a new interface;
+- allow only the already-ruled model-ingress path;
+- prohibit the proposed consumer entirely.
+
+Foundry does not implement the ruling into Core merely because the dossier exists. Any governed Core change is a separately authorized Core task.
+
+### Exit condition
+
+The dossier has been adjudicated by the proper authority. Until then, `admitted_to_aurea` remains false.
+
+---
+
+# Phase 11 — Re-evaluation and lifecycle maintenance
+
+**Status: ONGOING after the first real capability**
+
+A model/runtime/tool update is a new experimental fact, not automatic inheritance from an older dossier.
+
+Re-evaluate when materially relevant inputs change, including:
+
+- artifact revision/version;
+- quantization or model file;
+- runtime/version;
+- prompt/interface contract;
+- corpus revision;
+- hardware;
+- dependency stack;
+- proposed AUREA consumer.
+
+Preserve older experiment history rather than overwriting it.
+
+---
+
+# Current position
+
+As of the accepted schema re-review on 2026-08-08:
+
+```text
+Phase 0  Governance / boundary          COMPLETE
+Phase 1  Schema foundation              COMPLETE
+Phase 2  Capability corpus              NEXT  ← WE ARE HERE
+Phase 3  Evaluation harness             PLANNED
+Phase 4  First capability acquisition   PLANNED
+Phase 5  Pilot experiment               PLANNED
+Phase 6  First dossier                  PLANNED
+Phase 7  Comparative program            PLANNED / ONGOING
+Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
+Phase 9  Integration proposal           GATED
+Phase 10 Governed admission             GATED / NOT FOUNDRY AUTHORITY
+Phase 11 Re-evaluation                  ONGOING LATER
+```
+
+The important practical point is that **Foundry is still building the measuring instrument**. We have established the rules and the record formats. We have not yet selected a model, run a benchmark, or produced a dossier.
+
+The next work is to build a small, adversarially honest corpus before choosing the first capability. That order prevents the first model we happen to like from defining the test it will later be judged by.
+
+## Open decisions carried forward
+
+These are deliberately unresolved until the phase that owns them:
+
+- exact initial capability-corpus composition and category set — Phase 2;
+- harness adapter shape and generated-artifact placement — Phase 3;
+- specialized `RUNNING` / `FAILED` / `ABSTAINED` experiment lifecycle semantics — Phase 3/5 when real execution requires them;
+- first candidate model/runtime — Phase 4 after current research and hardware/license review;
+- comparison presentation and whether any aggregate convenience metric is useful without implying standing — Phase 7;
+- any AUREA-directed model/tool egress — requires a future ruling, not this roadmap;
+- any similarity/ranking retrieval inside AUREA's truth path — separately ruled territory;
+- any legitimate internal-drive content source — separately ruled territory.
