@@ -192,7 +192,7 @@ One candidate capability is acquired reproducibly and has a complete, honest man
 
 # Phase 5 — Pilot experiment
 
-**Status: NEXT**
+**Status: PROTOCOL FROZEN / PRE-RUN REVIEW NEXT**
 
 Run the first real capability against the applicable accepted corpus cases.
 
@@ -216,6 +216,22 @@ Measure at minimum where applicable:
 The experiment records what happened. It does not decide what AUREA should trust.
 
 If real experiment promotion requires a canonical artifact-reference packaging convention beyond the accepted synthetic proof's local convention, define it here rather than retroactively inventing it in Phase 3.
+
+Frozen before inference in protocol `PILOT-QWEN3-4B-FOUNDATION-V1` version `1.0.0`:
+
+- all 18 cases selected solely by structural SLM applicability, in deterministic case/revision order;
+- one evaluator-neutral uncertainty taxonomy and closed candidate projection containing only fixed instructions, case reference, input, and context;
+- publisher-informed non-thinking primary sampling with fixed seed and two attempts;
+- analytically separate temperature-zero repeatability with only temperature changed and two attempts;
+- temporary loopback-only, single-slot `llama-server` per condition attempt with prompt caching disabled and no persistent service;
+- exact runtime command, canonical request serialization, strict response-envelope extraction, timeouts, zero retries, and no post-result tuning;
+- deterministic assessors for every selected case, with the prose-rationale limitation declared rather than replaced by a heuristic;
+- fail-closed local model/runtime/archive/entrypoint integrity preflight;
+- exact five-stage generative/`PREDICTED` derivation classification;
+- startup, latency, total-duration, Windows process-memory, and honest unavailable-VRAM measurement plan;
+- byte-exact raw-evidence capture and a record-relative, no-normalization promotion convention.
+
+The local integrity preflight passed while freezing the protocol. This is not permission to reuse that approval later: the execution pass must run it again immediately before starting the temporary server.
 
 ### Exit condition
 
@@ -391,7 +407,7 @@ Preserve older experiment history rather than overwriting it.
 
 # Current position
 
-As of the accepted Phase 4 acquisition review on 2026-08-08:
+As of the frozen Phase 5 pre-result protocol on 2026-08-08:
 
 ```text
 Phase 0  Governance / boundary          COMPLETE
@@ -399,7 +415,7 @@ Phase 1  Schema foundation              COMPLETE
 Phase 2  Capability corpus              COMPLETE
 Phase 3  Evaluation harness             COMPLETE
 Phase 4  First capability acquisition   COMPLETE
-Phase 5  Pilot experiment               NEXT  ← WE ARE HERE
+Phase 5  Pilot experiment               PROTOCOL FROZEN / REVIEW NEXT  ← WE ARE HERE
 Phase 6  First dossier                  PLANNED
 Phase 7  Comparative program            PLANNED / ONGOING
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
@@ -410,17 +426,15 @@ Phase 11 Re-evaluation                  ONGOING LATER
 
 The practical transition is now complete: **Foundry has an accepted measuring instrument and one accepted acquired real candidate/runtime pair.** The model has still not been behaviorally evaluated and has no standing.
 
-The next work is the bounded Phase 5 pilot: freeze the real-model execution contract before results, re-verify local artifact identity, load and exercise the exact acquired Qwen/llama.cpp pair, preserve raw evidence and generative derivation, and record what actually happens without post-result tuning.
+The next work is independent pre-run review of the frozen Phase 5 protocol and its mechanical guards. Only after acceptance may a later execution pass re-run preflight, load the accepted Qwen/llama.cpp pair, and execute the exact frozen conditions without tuning.
 
 ## Open decisions carried forward
 
 These are deliberately unresolved until the phase that owns them:
 
-- exact real-model adapter implementation and prompt/interface contract — Phase 5;
-- Qwen thinking/non-thinking mode and primary sampling configuration — Phase 5, frozen before corpus execution;
-- fixed-seed / temperature-zero repeatability design — Phase 5;
+- exact real-model adapter, prompt/interface, non-thinking mode, sampling, case order, repeatability, timeout, assessor, and evidence contract — frozen in Phase 5 protocol v1.0.0 pending independent pre-run review;
 - specialized `RUNNING` / `FAILED` / `ABSTAINED` top-level experiment lifecycle semantics — Phase 5 if real execution requires them;
-- canonical packaging/base semantics for real promoted `observed_output_ref` artifacts — Phase 5 if actual experiment promotion requires a broader convention;
+- canonical packaging/base semantics for this real pilot's promoted evidence — frozen as record-relative byte-exact references in Phase 5 protocol v1.0.0; broader cross-experiment semantics remain unruled;
 - future corpus expansion/category additions — after pilot evidence or new evaluation questions justify them;
 - comparison presentation and whether any aggregate convenience metric is useful without implying standing — Phase 7;
 - any AUREA-directed model/tool egress — requires a future ruling, not this roadmap;

@@ -1,2 +1,5 @@
 src/aurea_foundry/synthetic.py text eol=lf
 experiments/synthetic-harness-proof-v1/records/raw-observations/*.json -text
+experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.json text eol=lf
+experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.sha256 text eol=lf
+experiments/qwen3-4b-pilot-v1/records/** -text

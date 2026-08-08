@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 4 first real capability acquisition accepted after independent review / Phase 5 pilot experiment is next
+Phase 5 real-model pilot protocol frozen / Awaiting independent pre-run review before any inference
 
 ## Remote repository
 
@@ -52,6 +52,16 @@ Phase 4 first real capability acquisition accepted after independent review / Ph
 - Non-inference runtime checks record the exact executable version and Vulkan enumeration of the local RX 7600. No model was loaded and no corpus case was executed during acquisition.
 - Selection research, serious alternatives, hardware/license/runtime reasoning, immutable source identities, acquisition methods, unresolved risks, and no-standing boundary are preserved with the capability records.
 - Phase 4 acquisition has passed independent review and is accepted as the first real Foundry capability acquisition. Acquisition remains an identity/provenance fact, not a capability-quality result.
+- Phase 5 protocol `PILOT-QWEN3-4B-FOUNDATION-V1` version `1.0.0` freezes the complete pre-result Qwen3-4B pilot contract and is protected by SHA-256 `521fe951f33e90a1112ea793727630666fd2b6558bde7fe666b66a9e9d977462` plus its eventual Git identity.
+- The structurally selected SLM case set is all 18 accepted corpus cases, ordered by case ID and revision; no case was selected by expected difficulty or model behavior.
+- The candidate-visible interface contains only fixed protocol text plus `case_ref`, `input`, and `context`; evaluator questions, expectations, traps, notes, expected states/values, results, and standing information remain excluded.
+- The primary condition is publisher-informed Qwen non-thinking mode with fixed seed `424242`, temperature `0.7`, top-p `0.8`, top-k `20`, min-p `0`, and presence penalty `1.5`. A separate temperature-zero condition changes only temperature, and both conditions require two ordered attempts with zero retries.
+- The frozen architecture uses one temporary, loopback-only, single-slot `llama-server` process per condition attempt, disabled prompt caching, 4,096-token context, 256 output-token limit, deterministic request serialization/extraction/assessment, and no persistent service.
+- Real-pilot derivation is structurally fixed as validated case → deterministic serialization → generative `PREDICTED` invocation → deterministic `PREDICTED` extraction → deterministic `PREDICTED` assessment. Candidate content cannot upgrade that standing.
+- Raw prompt/request/response and server/transport byte surfaces must be preserved before parsing. Normal outputs remain ignored; any completed promoted experiment must copy every cited artifact byte-for-byte into its durable record-relative evidence tree.
+- The actual local preflight passed during protocol authoring: model, runtime archive, and `llama-server.exe` sizes and SHA-256 values matched the frozen identities; the executable reported accepted build `10330 (687e77892)` for Windows x86_64; all payload paths remained ignored/untracked.
+- Resource measurement is frozen before results: startup/load, per-case and total durations; Windows process PeakWorkingSetSize and PrivateUsage sampling; exact llama.cpp timing/allocation evidence; and explicit `NOT_DETERMINABLE_FROM_RECORD` for peak process-attributable VRAM unless a later reviewed reliable surface exists.
+- No dependency was added for the protocol. Standard-library subprocess/HTTP/hash/timing/filesystem support and the existing `jsonschema` dependency are sufficient.
 
 ## Independent schema re-review result
 
@@ -133,6 +143,8 @@ The selected Qwen card recommends explicit thinking/non-thinking control and pub
 
 ## Next phase
 
-`EXPERIMENT`: build the exact real-model adapter and immutable pilot configuration around the accepted Qwen3-4B Q4_K_M / `llama.cpp` b10330 acquisition, perform local artifact-integrity preflight, then run the bounded Phase 5 pilot against the applicable accepted corpus cases. Preserve raw observations, generative `PREDICTED` derivation standing, failures/abstentions, resource measurements, and repeatability evidence without tuning after results.
+Independent pre-run review of the frozen Phase 5 protocol, adapter boundaries, deterministic assessors, preflight, case selection, evidence contract, resource plan, and fires-controls. Do not load Qwen or execute a corpus case until that review accepts the frozen protocol.
+
+If accepted, the next `EXPERIMENT` pass may execute the exact committed protocol without parameter, prompt, case, assessor, timeout, retry, or extraction changes. Any required correction must produce a new reviewed protocol identity before inference.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.

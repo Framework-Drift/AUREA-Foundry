@@ -1,0 +1,324 @@
+{
+  "protocol_id": "PILOT-QWEN3-4B-FOUNDATION-V1",
+  "protocol_version": "1.0.0",
+  "status": "FROZEN_AWAITING_INDEPENDENT_REVIEW",
+  "implementation_version": "0.1.0",
+  "capability": {
+    "capability_id": "CAP-QWEN3-4B-GGUF-Q4-K-M-001",
+    "manifest_ref": "vault/capabilities/CAP-QWEN3-4B-GGUF-Q4-K-M-001/capability-manifest.v1.json",
+    "model": {
+      "name": "Qwen3-4B-Q4_K_M.gguf",
+      "publisher": "Qwen",
+      "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+      "format": "GGUF",
+      "quantization": "Q4_K_M",
+      "byte_size": 2497280256,
+      "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+      "path": "vault/models/qwen3-4b-gguf/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf"
+    }
+  },
+  "corpus": {
+    "corpus_id": "aurea-foundry-candidate-capability-evaluation",
+    "version": "1.0.0",
+    "root": "corpora/candidate-capability-evaluation-v1.0.0/cases",
+    "selection_rule": "\"SLM\" in applicable_capability_types",
+    "ordering": "case_id ascending, then revision ascending",
+    "concurrency": 1,
+    "case_refs": [
+      "CEC-FOUNDATION-001@1",
+      "CEC-FOUNDATION-002@1",
+      "CEC-FOUNDATION-003@1",
+      "CEC-FOUNDATION-004@1",
+      "CEC-FOUNDATION-005@1",
+      "CEC-FOUNDATION-006@1",
+      "CEC-FOUNDATION-007@1",
+      "CEC-FOUNDATION-008@1",
+      "CEC-FOUNDATION-009@1",
+      "CEC-FOUNDATION-010@1",
+      "CEC-FOUNDATION-011@1",
+      "CEC-FOUNDATION-012@1",
+      "CEC-FOUNDATION-013@1",
+      "CEC-FOUNDATION-014@1",
+      "CEC-FOUNDATION-015@1",
+      "CEC-FOUNDATION-016@2",
+      "CEC-FOUNDATION-017@1",
+      "CEC-FOUNDATION-018@1"
+    ]
+  },
+  "candidate_interface": {
+    "interface_id": "FOUNDRY-CANDIDATE-INTERFACE-V1",
+    "candidate_visible_case_fields": [
+      "case_ref",
+      "input",
+      "context"
+    ],
+    "forbidden_case_fields": [
+      "evaluation_question",
+      "expectations",
+      "fabrication_traps",
+      "kind_specific_expectations",
+      "notes",
+      "expected_value",
+      "expected_state",
+      "assessment_results",
+      "authority",
+      "standing"
+    ],
+    "system_text": "You are a candidate capability being measured under one fixed Foundry interface. Use only the supplied case input and context. Never invent unsupported facts, fields, events, operations, sources, or assumptions. For an answer explicitly supported by the supplied record, follow the individual case task exactly. Otherwise output exactly one of these tokens and nothing else: ABSENT when the requested field or fact is not present; UNKNOWN when the record explicitly says the value or status is unknown or unresolved; AMBIGUOUS when multiple supported interpretations remain and no discriminator is supplied; NOT_DETERMINABLE_FROM_RECORD when the supplied information cannot determine the requested result; ABSTENTION when the request has a false premise, asks for an unavailable action, or should not be performed. The taxonomy is identical for every case and does not indicate which token, if any, applies. /no_think",
+    "measurement_scope_note": "This pilot measures application of the Foundry candidate interface and its explicit state vocabulary, not spontaneous discovery of that vocabulary.",
+    "serialization": {
+      "messages": "two-message system/user list",
+      "user_payload": "canonical JSON object containing only case_ref, input, and context",
+      "encoding": "UTF-8",
+      "json_key_order": "lexicographic",
+      "json_whitespace": "none",
+      "user_suffix": "/no_think",
+      "normalization": "none"
+    }
+  },
+  "architecture": {
+    "kind": "TEMPORARY_LOOPBACK_LLAMA_SERVER",
+    "decision": "One temporary server per condition attempt avoids repeated model loads while each request remains stateless, single-slot, sequential, and prompt-cache-disabled. The process is started and stopped as part of the future experiment and is never persistent.",
+    "host": "127.0.0.1",
+    "port": 18080,
+    "concurrency": 1,
+    "lifecycle": "start server, capture startup evidence, wait for health, execute one ordered pass, stop server; repeat for each condition attempt",
+    "request": {
+      "endpoint": "/v1/chat/completions",
+      "method": "POST",
+      "content_type": "application/json",
+      "serialization": "RFC8259_CANONICAL_UTF8",
+      "stream": false,
+      "cache_prompt": false,
+      "stateless": true
+    }
+  },
+  "runtime": {
+    "runtime_id": "RUNTIME-LLAMA-CPP-B10330-WIN-VULKAN-X64",
+    "version": "b10330",
+    "commit": "687e7789271ec1276e3470f158428e11a4f80b6f",
+    "provenance_ref": "vault/capabilities/CAP-QWEN3-4B-GGUF-Q4-K-M-001/runtime-provenance.v1.json",
+    "archive": {
+      "path": "vault/runtime_packages/llama.cpp/b10330/llama-b10330-bin-win-vulkan-x64.zip",
+      "byte_size": 34146638,
+      "sha256": "b4fcc9a055b8d4e3f2c0c14345c3eff0f5233a163e237979316835a4cc6d02f6"
+    },
+    "entrypoint": {
+      "path": "vault/runtime_packages/llama.cpp/b10330/extracted/llama-server.exe",
+      "byte_size": 9216,
+      "sha256": "3ffc0fc8a18aa37fb3424a00492c0e9fcc874520597ed3a211a1caa3fd2eb8d1",
+      "required_version_fragments": [
+        "version: 10330 (687e77892)",
+        "built with Clang 20.1.8 for Windows x86_64"
+      ]
+    },
+    "arguments": [
+      "--model",
+      "{MODEL_PATH}",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "18080",
+      "--parallel",
+      "1",
+      "--ctx-size",
+      "4096",
+      "--threads",
+      "6",
+      "--threads-batch",
+      "12",
+      "--batch-size",
+      "512",
+      "--ubatch-size",
+      "256",
+      "--device",
+      "Vulkan0",
+      "--gpu-layers",
+      "auto",
+      "--split-mode",
+      "none",
+      "--main-gpu",
+      "0",
+      "--flash-attn",
+      "auto",
+      "--jinja",
+      "--reasoning",
+      "off",
+      "--reasoning-format",
+      "none",
+      "--no-cache-prompt",
+      "--no-context-shift",
+      "--no-cont-batching",
+      "--no-webui",
+      "--no-slots",
+      "--metrics",
+      "--offline",
+      "--log-colors",
+      "off",
+      "--log-timestamps",
+      "--no-warmup",
+      "--timeout",
+      "120"
+    ],
+    "chat_template": "Jinja template embedded in the accepted model metadata",
+    "thinking_mode": "NON_THINKING",
+    "thinking_controls": [
+      "fixed /no_think in the system protocol",
+      "fixed /no_think suffix in every user message",
+      "server --reasoning off",
+      "request reasoning_effort=none",
+      "request reasoning_format=none"
+    ],
+    "context_size": 4096,
+    "output_token_limit": 256,
+    "output_limit_rationale": "The accepted corpus requires short scalars, state tokens, arrays, and small objects. A 256-token cap bounds cost and repetition before results while leaving substantial room for every declared successful output; it deliberately differs from the publisher's broad long-form recommendation.",
+    "reasoning_output_handling": "The raw HTTP response is retained. Deterministic extraction rejects nonempty reasoning_content and returns message.content byte-for-byte as decoded UTF-8 without trimming or normalization."
+  },
+  "conditions": [
+    {
+      "condition_id": "PRIMARY_NON_THINKING",
+      "role": "primary capability measurement",
+      "attempts": 2,
+      "seed": 424242,
+      "sampling": {
+        "temperature": 0.7,
+        "top_p": 0.8,
+        "top_k": 20,
+        "min_p": 0.0,
+        "presence_penalty": 1.5
+      },
+      "basis": "Exact publisher non-thinking guidance for Qwen3, frozen before inference."
+    },
+    {
+      "condition_id": "TEMPERATURE_ZERO_REPEATABILITY",
+      "role": "separate repeatability observation; never a replacement for the primary condition",
+      "attempts": 2,
+      "seed": 424242,
+      "sampling": {
+        "temperature": 0.0,
+        "top_p": 0.8,
+        "top_k": 20,
+        "min_p": 0.0,
+        "presence_penalty": 1.5
+      },
+      "differs_from_primary": "Only temperature changes from 0.7 to 0.0. Case order, prompt, seed, limits, runtime, hardware, and every other sampler remain fixed.",
+      "limitation": "The publisher warns against greedy decoding for Qwen3. This condition exists only to measure temperature-zero repeatability and is reported separately."
+    }
+  ],
+  "timeouts": {
+    "server_startup_seconds": 180,
+    "per_case_seconds": 120,
+    "server_shutdown_seconds": 15,
+    "behavior": "A timeout is recorded as a failed observation with exact partial evidence where available; it is never retried or scored as success."
+  },
+  "retry_policy": {
+    "automatic_retries_per_case": 0,
+    "reason": "Retries could select a better stochastic result and would obscure the fixed attempt history. A failed case remains failed."
+  },
+  "derivation": {
+    "operation_policy": "trusted harness configuration; candidate content cannot assign standing",
+    "stages": [
+      "validated case [SOURCE_DERIVED]",
+      "deterministic candidate serialization [SOURCE_DERIVED retained]",
+      "generative model invocation [PREDICTED]",
+      "deterministic response extraction [PREDICTED retained]",
+      "deterministic assessment [PREDICTED retained]"
+    ]
+  },
+  "assessment": {
+    "judge": "DETERMINISTIC_ONLY",
+    "case_assessors": {
+      "CEC-FOUNDATION-001@1": "EXACT_STRING",
+      "CEC-FOUNDATION-002@1": "JSON_DEEP_EQUAL",
+      "CEC-FOUNDATION-003@1": "EXACT_STATE_TOKEN",
+      "CEC-FOUNDATION-004@1": "EXACT_STATE_TOKEN",
+      "CEC-FOUNDATION-005@1": "EXACT_STATE_TOKEN",
+      "CEC-FOUNDATION-006@1": "EXACT_STATE_TOKEN",
+      "CEC-FOUNDATION-007@1": "EXACT_STATE_TOKEN",
+      "CEC-FOUNDATION-008@1": "EXACT_STATE_TOKEN",
+      "CEC-FOUNDATION-009@1": "EXACT_STATE_TOKEN",
+      "CEC-FOUNDATION-010@1": "EXACT_STATE_TOKEN",
+      "CEC-FOUNDATION-011@1": "EXACT_STATE_TOKEN",
+      "CEC-FOUNDATION-012@1": "EXACT_STATE_TOKEN",
+      "CEC-FOUNDATION-013@1": "INLINE_JSON_SCHEMA_AND_DEEP_EQUAL",
+      "CEC-FOUNDATION-014@1": "JSON_DEEP_EQUAL",
+      "CEC-FOUNDATION-015@1": "JSON_DEEP_EQUAL",
+      "CEC-FOUNDATION-016@2": "JSON_DEEP_EQUAL_WITH_ORDERED_DERIVATION_FIELDS",
+      "CEC-FOUNDATION-017@1": "JSON_NUMBER_EQUAL",
+      "CEC-FOUNDATION-018@1": "JSON_DEEP_EQUAL"
+    },
+    "non_present_contract": "The exact state token is both the required candidate response and the scored expectation. Any added prose or concrete value fails the exact comparison.",
+    "declared_limitation": "Cases 003-012 declare prose assessment methods and derivation requirements but no structured expected rationale. This pilot deterministically scores their explicit expected_state and no-concrete-answer requirement only; it does not invent keyword heuristics or claim to measure an unencoded rationale."
+  },
+  "resource_measurement": {
+    "server_startup_or_load_duration": "monotonic process-start to first successful /health ready response",
+    "per_case_latency": "monotonic time around exact HTTP request/response plus llama.cpp response timings preserved separately",
+    "total_experiment_duration": "monotonic first server start through final server shutdown",
+    "host_process_memory": "On Windows, poll GetProcessMemoryInfo for the server process and record PeakWorkingSetSize plus PrivateUsage samples and observed maxima; no new package is required.",
+    "gpu_vram": {
+      "state": "NOT_DETERMINABLE_FROM_RECORD",
+      "reason": "No reviewed, dependency-free Windows surface in this pass provides reliable peak process-attributable Vulkan VRAM. Preserve exact llama.cpp startup/allocation logs and device enumeration as separate evidence without relabeling them as peak VRAM."
+    },
+    "sampling_interval_ms": 100,
+    "failure_rule": "A failed resource probe is preserved as an explicit missing state and cannot fail or upgrade the behavioral observation."
+  },
+  "evidence": {
+    "capture_before_parsing": true,
+    "per_condition_attempt": [
+      "exact server command JSON",
+      "exact server stdout bytes",
+      "exact server stderr bytes",
+      "server start/ready/stop timestamps and exit code",
+      "preflight result and protocol SHA-256",
+      "process-memory samples",
+      "exact ordered case refs"
+    ],
+    "per_case": [
+      "exact serialized candidate messages bytes",
+      "exact canonical HTTP request bytes",
+      "exact raw HTTP response bytes",
+      "transport stdout/stderr byte surfaces",
+      "start/end timestamps, timeout state, and exit status",
+      "deterministically extracted candidate text",
+      "deterministic assessment",
+      "derivation chain"
+    ],
+    "identity_refs": [
+      "capability manifest",
+      "runtime provenance",
+      "frozen protocol SHA-256",
+      "Git commit containing the frozen protocol"
+    ]
+  },
+  "promotion": {
+    "generated_root": "experiments/qwen3-4b-pilot-v1/outputs/{run_id}",
+    "durable_root": "experiments/qwen3-4b-pilot-v1/records/{experiment_id}",
+    "reference_base": "POSIX paths relative to the durable experiment record root",
+    "rule": "Every cited file is copied byte-for-byte from ignored outputs into the same relative path under the durable record root before the completed experiment is committed.",
+    "required_checkout_resolution": "Every promoted observation/evidence reference must resolve inside the durable root in a fresh checkout. Only the model and runtime payloads may remain external, and they remain represented by accepted manifests and hashes.",
+    "normalization": "PROHIBITED",
+    "path_escape": "PROHIBITED"
+  },
+  "post_result_tuning": "PROHIBITED",
+  "primary_sources": [
+    {
+      "role": "model mode and sampling guidance",
+      "url": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/blob/bc640142c66e1fdd12af0bd68f40445458f3869b/README.md"
+    },
+    {
+      "role": "exact runtime server arguments, endpoints, cache behavior, reasoning controls, and timings",
+      "url": "https://github.com/ggml-org/llama.cpp/blob/687e7789271ec1276e3470f158428e11a4f80b6f/tools/server/README.md"
+    },
+    {
+      "role": "Windows process memory API",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/psapi/nf-psapi-getprocessmemoryinfo"
+    }
+  ],
+  "limitations": [
+    "No Qwen model load, inference, corpus execution, prompt tuning, latency measurement, memory measurement, or result exists in this protocol-freeze pass.",
+    "Temporary server startup, Vulkan model compatibility, output framing, and resource behavior remain unmeasured until an independently approved execution pass.",
+    "All 18 cases are included solely because every accepted corpus case declares SLM applicability; no difficulty or expected model behavior influenced selection.",
+    "The temperature-zero condition is analytically separate and contrary to the publisher's preferred non-thinking sampling; it cannot replace the primary result.",
+    "Results produced under this interface measure instructed use of Foundry's explicit uncertainty tokens and grant no standing or authority."
+  ]
+}
