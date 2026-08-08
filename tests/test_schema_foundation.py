@@ -560,6 +560,51 @@ class SchemaFoundationTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             _validate(schema, without_repeatability)
 
+    def test_failed_experiment_preserves_failure_without_claiming_repeatability(self) -> None:
+        schema = self.schemas["experiment_record"]
+        failed = copy.deepcopy(self.records["experiment_record"])
+        failed["status"] = "FAILED"
+        failed.pop("repeatability")
+        failed["hardware"]["cpu"] = {
+            "state": "NOT_DETERMINABLE_FROM_RECORD",
+            "reason": "no reviewed CPU identity probe ran",
+        }
+        failed["results"]["failures"] = [{
+            "failure_id": "FAIL-PROCEDURE-001",
+            "classification": "FAILED_READINESS",
+            "description": "owned health verification failed",
+            "case_ref": {
+                "state": "ABSENT",
+                "reason": "no case was invoked",
+            },
+            "derivation_chain_refs": {
+                "state": "NOT_DETERMINABLE_FROM_RECORD",
+                "reason": "procedure control has no candidate derivation",
+            },
+            "evidence_refs": ["run-aborts/attempt-1.json"],
+        }]
+        _validate(schema, failed)
+
+        without_failure = copy.deepcopy(failed)
+        without_failure["results"]["failures"] = []
+        with self.assertRaises(ValidationError):
+            _validate(schema, without_failure)
+
+        with_repeatability = copy.deepcopy(failed)
+        with_repeatability["repeatability"] = copy.deepcopy(
+            self.records["experiment_record"]["repeatability"]
+        )
+        with self.assertRaises(ValidationError):
+            _validate(schema, with_repeatability)
+
+        unresolved_started_at = copy.deepcopy(failed)
+        unresolved_started_at["started_at"] = {
+            "state": "ABSENT",
+            "reason": "falsely claims the failed procedure never began",
+        }
+        with self.assertRaises(ValidationError):
+            _validate(schema, unresolved_started_at)
+
     def test_dossier_standing_and_export_flags_cannot_be_true(self) -> None:
         schema = self.schemas["capability_dossier"]
         standing_schema = schema["properties"]["standing"]

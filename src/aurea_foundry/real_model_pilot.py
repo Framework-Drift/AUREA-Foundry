@@ -13,6 +13,7 @@ import re
 import shutil
 import socket
 import subprocess
+import tempfile
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -38,12 +39,12 @@ from .harness import (
 )
 
 
-PILOT_IMPLEMENTATION_VERSION = "0.3.0"
+PILOT_IMPLEMENTATION_VERSION = "0.4.0"
 PROTOCOL_RELATIVE_PATH = Path(
-    "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.2.json"
+    "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.3.json"
 )
 PROTOCOL_DIGEST_RELATIVE_PATH = Path(
-    "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.2.sha256"
+    "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.3.sha256"
 )
 INFORMATION_STATE_TOKENS = {
     "ABSENT",
@@ -116,6 +117,25 @@ class PreflightApproval:
     observed_files: dict[str, dict[str, Any]]
     runtime_version_output: str
     device_enumeration_output: str
+
+
+@dataclass(frozen=True)
+class FrozenCorpusApproval:
+    case_refs: tuple[str, ...]
+    artifacts: tuple[dict[str, str], ...]
+    aggregate_sha256: str
+
+
+@dataclass(frozen=True)
+class ExecutionSourceIdentity:
+    protocol_sha256: str
+    aggregate_sha256: str
+    files: tuple[dict[str, str], ...]
+    git_head: str
+    all_files_tracked: bool
+    worktree_matches_head_for_bound_files: bool
+    index_matches_head_for_bound_files: bool
+    checked_at: str
 
 
 @dataclass(frozen=True)
@@ -194,6 +214,8 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
             "conditions",
             "experiment_records",
             "experiment_record_mapping",
+            "execution_source",
+            "failed_procedure_lifecycle",
             "identity",
             "timeouts",
             "retry_policy",
@@ -210,7 +232,7 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
         },
         "pilot protocol",
     )
-    if protocol["protocol_version"] != "1.2.0":
+    if protocol["protocol_version"] != "1.3.0":
         raise PilotProtocolError("unsupported pilot protocol version")
     if protocol["status"] != "FROZEN_AWAITING_INDEPENDENT_REVIEW":
         raise PilotProtocolError("protocol is not frozen for pre-run review")
@@ -224,6 +246,17 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
         raise PilotProtocolError("case selection rule changed")
     if protocol["corpus"]["ordering"] != "case_id ascending, then revision ascending":
         raise PilotProtocolError("case ordering rule changed")
+    case_artifacts = protocol["corpus"]["case_artifacts"]
+    if [item["case_ref"] for item in case_artifacts] != protocol["corpus"]["case_refs"]:
+        raise PilotProtocolError("frozen corpus artifact order differs from case refs")
+    if len({item["path"] for item in case_artifacts}) != len(case_artifacts):
+        raise PilotProtocolError("frozen corpus artifact paths must be unique")
+    for item in case_artifacts:
+        _expect_exact_keys(item, {"case_ref", "path", "sha256"}, "case artifact")
+        if re.fullmatch(r"[0-9a-f]{64}", item["sha256"]) is None:
+            raise PilotProtocolError("case artifact digest is not SHA-256")
+    if re.fullmatch(r"[0-9a-f]{64}", protocol["corpus"]["aggregate_sha256"]) is None:
+        raise PilotProtocolError("frozen corpus aggregate digest is invalid")
     if protocol["architecture"]["kind"] != "TEMPORARY_LOOPBACK_LLAMA_SERVER":
         raise PilotProtocolError("unsupported invocation architecture")
     if protocol["architecture"]["host"] != "127.0.0.1":
@@ -262,6 +295,8 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
     if len(record_ids) != 2:
         raise PilotProtocolError("condition experiment IDs must be distinct")
     for record in records:
+        if record["initial_revision"] != 1:
+            raise PilotProtocolError("initial experiment revision must remain one")
         if record["attempt_count"] != 2 or record["case_count_per_attempt"] != 18:
             raise PilotProtocolError("each condition record requires 18 cases times two attempts")
         if record["expected_case_result_count"] != 36:
@@ -286,6 +321,64 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
         raise PilotProtocolError("completed candidate output must be recorded as MEASURED")
     if mapping["candidate_information_token_rule"] != "MEASURED_ASSERTION_NOT_FOUNDRY_VERDICT":
         raise PilotProtocolError("candidate information-state authority boundary changed")
+
+    source = protocol["execution_source"]
+    _expect_exact_keys(
+        source,
+        {"hash_algorithm", "aggregate_sha256", "files", "git_control_role"},
+        "execution source",
+    )
+    if source["hash_algorithm"] != "SHA-256":
+        raise PilotProtocolError("execution source hash algorithm changed")
+    if re.fullmatch(r"[0-9a-f]{64}", source["aggregate_sha256"]) is None:
+        raise PilotProtocolError("execution source aggregate digest is invalid")
+    if not source["files"] or len(set(source["files"])) != len(source["files"]):
+        raise PilotProtocolError("execution source paths must be nonempty and unique")
+    for path, digest in source["files"].items():
+        if not path or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+            raise PilotProtocolError("execution source file identity is invalid")
+    if source["git_control_role"] != "INTEGRITY_CONTROL_NOT_EPISTEMIC_FACT":
+        raise PilotProtocolError("Git control role changed")
+
+    failed_lifecycle = protocol["failed_procedure_lifecycle"]
+    _expect_exact_keys(
+        failed_lifecycle,
+        {
+            "record_status", "repeatability", "uninvoked_case_histories",
+            "completed_linked_condition", "failure_states",
+        },
+        "failed procedure lifecycle",
+    )
+    if failed_lifecycle["record_status"] != "FAILED":
+        raise PilotProtocolError("failed procedure record status changed")
+    if failed_lifecycle["repeatability"] != "OMITTED":
+        raise PilotProtocolError("failed procedure cannot claim repeatability")
+    if failed_lifecycle["uninvoked_case_histories"] != "PROHIBITED":
+        raise PilotProtocolError("failed procedure may not fabricate case histories")
+    if failed_lifecycle["completed_linked_condition"] != "PRESERVE_UNCHANGED":
+        raise PilotProtocolError("completed linked condition preservation changed")
+    if set(failed_lifecycle["failure_states"]) != {
+        "FAILED_STARTUP", "FAILED_READINESS", "FAILED_SERVER_TERMINATION",
+        "FAILED_SHUTDOWN", "FAILED_EXECUTOR", "FAILED_FINALIZATION",
+        "FAILED_PROMOTION",
+    }:
+        raise PilotProtocolError("procedure failure-state vocabulary changed")
+    promotion = protocol["promotion"]
+    _expect_exact_keys(
+        promotion,
+        {
+            "generated_root", "durable_root", "reference_base", "rule",
+            "required_checkout_resolution", "normalization", "path_escape",
+            "existing_root_behavior", "rerun_rule",
+        },
+        "promotion",
+    )
+    if promotion["existing_root_behavior"] != "REFUSE_WITHOUT_OVERWRITE":
+        raise PilotProtocolError("durable promotion must remain create-only")
+    if promotion["durable_root"] != (
+        "experiments/qwen3-4b-pilot-v1/records/{experiment_id}/revision-{revision}"
+    ):
+        raise PilotProtocolError("durable revision-root template changed")
 
     identity = protocol["identity"]
     required_identity_kinds = {
@@ -337,6 +430,111 @@ def select_slm_cases(
         if "SLM" in case["applicable_capability_types"]:
             selected.append(case)
     return sorted(selected, key=lambda item: (item["case_id"], item["revision"]))
+
+
+def _identity_aggregate(entries: list[dict[str, str]]) -> str:
+    return hashlib.sha256(canonical_json_bytes(entries)).hexdigest()
+
+
+def verify_frozen_corpus(
+    repository_root: Path,
+    protocol: FrozenPilotProtocol,
+    catalog: SchemaCatalog,
+) -> tuple[list[dict[str, Any]], FrozenCorpusApproval]:
+    """Verify the exact ordered case bytes frozen by the reviewed protocol."""
+
+    root = _repository_path(repository_root.resolve(), protocol.data["corpus"]["root"])
+    expected = protocol.data["corpus"]["case_artifacts"]
+    expected_paths = [item["path"] for item in expected]
+    actual_paths = sorted(path.name for path in root.glob("*.json") if path.is_file())
+    if actual_paths != sorted(expected_paths):
+        raise PilotIntegrityError(
+            f"frozen corpus file set changed: expected={sorted(expected_paths)!r}, "
+            f"actual={actual_paths!r}"
+        )
+
+    cases: list[dict[str, Any]] = []
+    observed: list[dict[str, str]] = []
+    for artifact in expected:
+        path = _repository_path(root, artifact["path"])
+        raw = path.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest != artifact["sha256"]:
+            raise PilotIntegrityError(
+                f"frozen corpus digest changed for {artifact['case_ref']}"
+            )
+        case = json.loads(raw.decode("utf-8"))
+        catalog.validate("capability_case", case)
+        reference = case_ref(case)
+        if reference != artifact["case_ref"]:
+            raise PilotIntegrityError(
+                f"frozen corpus identity changed: {reference} != {artifact['case_ref']}"
+            )
+        if "SLM" not in case["applicable_capability_types"]:
+            raise PilotIntegrityError(f"frozen case lost SLM applicability: {reference}")
+        cases.append(case)
+        observed.append({"case_ref": reference, "path": artifact["path"], "sha256": digest})
+
+    refs = [case_ref(case) for case in cases]
+    if refs != protocol.data["corpus"]["case_refs"]:
+        raise PilotIntegrityError("selected frozen corpus sequence changed")
+    aggregate = _identity_aggregate(observed)
+    if aggregate != protocol.data["corpus"]["aggregate_sha256"]:
+        raise PilotIntegrityError("frozen corpus aggregate identity changed")
+    return cases, FrozenCorpusApproval(tuple(refs), tuple(observed), aggregate)
+
+
+def _run_git_control(root: Path, arguments: list[str]) -> subprocess.CompletedProcess[bytes]:
+    return subprocess.run(
+        ["git", *arguments], cwd=root, check=False, capture_output=True
+    )
+
+
+def verify_execution_source_identity(
+    repository_root: Path,
+    protocol: FrozenPilotProtocol,
+    *,
+    git_runner: Callable[[Path, list[str]], subprocess.CompletedProcess[bytes]] = _run_git_control,
+) -> ExecutionSourceIdentity:
+    """Bind execution to reviewed bytes; Git state is recorded only as a control."""
+
+    root = repository_root.resolve()
+    expected = protocol.data["execution_source"]["files"]
+    observed: list[dict[str, str]] = []
+    for relative_path in sorted(expected):
+        path = _repository_path(root, relative_path)
+        if not path.is_file():
+            raise PilotIntegrityError(f"bound execution source is absent: {relative_path}")
+        digest = sha256_file(path)
+        if digest != expected[relative_path]:
+            raise PilotIntegrityError(
+                f"bound execution source changed: {relative_path}"
+            )
+        observed.append({"path": relative_path, "sha256": digest})
+    aggregate = _identity_aggregate(observed)
+    if aggregate != protocol.data["execution_source"]["aggregate_sha256"]:
+        raise PilotIntegrityError("execution source aggregate identity changed")
+
+    head_result = git_runner(root, ["rev-parse", "HEAD"])
+    if head_result.returncode != 0:
+        raise PilotIntegrityError("execution source Git HEAD is unavailable")
+    git_head = head_result.stdout.decode("ascii", errors="strict").strip()
+    paths = sorted(expected)
+    tracked = git_runner(root, ["ls-files", "--error-unmatch", "--", *paths])
+    if tracked.returncode != 0:
+        raise PilotIntegrityError("one or more bound execution files are untracked")
+    worktree = git_runner(root, ["diff", "--quiet", "--", *paths])
+    index = git_runner(root, ["diff", "--cached", "--quiet", "--", *paths])
+    return ExecutionSourceIdentity(
+        protocol.sha256,
+        aggregate,
+        tuple(observed),
+        git_head,
+        True,
+        worktree.returncode == 0,
+        index.returncode == 0,
+        utc_now(),
+    )
 
 
 def case_ref(case: dict[str, Any]) -> str:
@@ -1246,23 +1444,54 @@ def promote_evidence(
 
     source_root = generated_root.resolve()
     destination_root = durable_record_root.resolve()
-    promoted: list[Path] = []
-    for ref in refs:
-        source = (source_root / ref).resolve()
-        destination = (destination_root / ref).resolve()
-        try:
-            source.relative_to(source_root)
-            destination.relative_to(destination_root)
-        except ValueError as error:
-            raise PilotProtocolError(f"artifact reference escapes its root: {ref}") from error
-        if not source.is_file():
-            raise PilotProtocolError(f"cited generated evidence is absent: {ref}")
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, destination)
-        if source.read_bytes() != destination.read_bytes():
-            raise PilotProtocolError(f"promotion changed artifact bytes: {ref}")
-        promoted.append(destination)
-    return promoted
+    if destination_root.exists():
+        raise PilotProtocolError(
+            f"durable experiment root already exists: {destination_root}"
+        )
+    if not refs or len(refs) != len(set(refs)):
+        raise PilotProtocolError("promotion refs must be nonempty and unique")
+    destination_root.parent.mkdir(parents=True, exist_ok=True)
+    staging_root = Path(
+        tempfile.mkdtemp(
+            prefix=".promoting-",
+            dir=destination_root.parent.parent,
+        )
+    )
+    promoted_refs: list[str] = []
+    try:
+        for ref in refs:
+            source = (source_root / ref).resolve()
+            staged = (staging_root / ref).resolve()
+            try:
+                source.relative_to(source_root)
+                staged.relative_to(staging_root)
+            except ValueError as error:
+                raise PilotProtocolError(
+                    f"artifact reference escapes its root: {ref}"
+                ) from error
+            if not source.is_file():
+                raise PilotProtocolError(f"cited generated evidence is absent: {ref}")
+            staged.parent.mkdir(parents=True, exist_ok=True)
+            with staged.open("xb") as destination_stream, source.open("rb") as source_stream:
+                shutil.copyfileobj(source_stream, destination_stream)
+            if source.read_bytes() != staged.read_bytes():
+                raise PilotProtocolError(f"promotion changed artifact bytes: {ref}")
+            promoted_refs.append(ref)
+        destination_root.mkdir(exist_ok=False)
+        for item in list(staging_root.iterdir()):
+            item.rename(destination_root / item.name)
+        staging_root.rmdir()
+        promoted = [destination_root / ref for ref in promoted_refs]
+        for destination in promoted:
+            if not destination.is_file():
+                raise PilotProtocolError(
+                    f"promoted artifact is absent after create-only finalization: {destination}"
+                )
+        return promoted
+    except Exception:
+        if staging_root.exists():
+            shutil.rmtree(staging_root)
+        raise
 
 
 def resolve_promoted_ref(durable_record_root: Path, ref: str) -> Path:

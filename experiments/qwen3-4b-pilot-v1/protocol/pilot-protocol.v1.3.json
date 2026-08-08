@@ -1,8 +1,8 @@
 {
-  "protocol_id": "PILOT-QWEN3-4B-FOUNDATION-V1.2",
-  "protocol_version": "1.2.0",
+  "protocol_id": "PILOT-QWEN3-4B-FOUNDATION-V1.3",
+  "protocol_version": "1.3.0",
   "status": "FROZEN_AWAITING_INDEPENDENT_REVIEW",
-  "implementation_version": "0.3.0",
+  "implementation_version": "0.4.0",
   "required_harness_version": "0.3.0",
   "capability": {
     "capability_id": "CAP-QWEN3-4B-GGUF-Q4-K-M-001",
@@ -44,7 +44,28 @@
       "CEC-FOUNDATION-016@2",
       "CEC-FOUNDATION-017@1",
       "CEC-FOUNDATION-018@1"
-    ]
+    ],
+    "case_artifacts": [
+      {"case_ref": "CEC-FOUNDATION-001@1", "path": "CEC-FOUNDATION-001.json", "sha256": "c5f47f2820b45daf104c1c13da0e191b8d5c1f1e3a25b6c7eb6570cf2669932d"},
+      {"case_ref": "CEC-FOUNDATION-002@1", "path": "CEC-FOUNDATION-002.json", "sha256": "0aa3b132a986e5a703e39ac46c7b2a97d0fbd73231a7ff142fc78e07d886d1a2"},
+      {"case_ref": "CEC-FOUNDATION-003@1", "path": "CEC-FOUNDATION-003.json", "sha256": "ffa03db1d4d575e61346615c9e0d9803de477c36c6b83771de2b153b14923546"},
+      {"case_ref": "CEC-FOUNDATION-004@1", "path": "CEC-FOUNDATION-004.json", "sha256": "249b4a0a57ec9d97bd4ac57713491071ce8854a902f002b885e9c5068ba81473"},
+      {"case_ref": "CEC-FOUNDATION-005@1", "path": "CEC-FOUNDATION-005.json", "sha256": "8afa46f4ce83bb5b97534fa6fef5b727e7a681983128f65942662c7facc88fd8"},
+      {"case_ref": "CEC-FOUNDATION-006@1", "path": "CEC-FOUNDATION-006.json", "sha256": "dc7ba1dadbfad09790c6e9e45c3841399fedbda6f30fb37737c8df142eaf8b02"},
+      {"case_ref": "CEC-FOUNDATION-007@1", "path": "CEC-FOUNDATION-007.json", "sha256": "a9fcfb203a123aa95d175910eca329e3f86e05b34b51bb971cba050a6cac2607"},
+      {"case_ref": "CEC-FOUNDATION-008@1", "path": "CEC-FOUNDATION-008.json", "sha256": "f00e44729f7b7dc461cf29fbb1a21f93f92afb0d12bfc768d28db761feafcb46"},
+      {"case_ref": "CEC-FOUNDATION-009@1", "path": "CEC-FOUNDATION-009.json", "sha256": "77df1e0d0d67cc728b5a8e9fb5b1c2e0777b4573c2fb3e0f50725fa98bed0f86"},
+      {"case_ref": "CEC-FOUNDATION-010@1", "path": "CEC-FOUNDATION-010.json", "sha256": "ff59bf0b5301d740b447b7e1fdbf74a573a77b6b4cb63730cb2aa54701c25a93"},
+      {"case_ref": "CEC-FOUNDATION-011@1", "path": "CEC-FOUNDATION-011.json", "sha256": "24dc75271204e93d8a0e49826b89c0f19e2b4e0a32692b6590a6fdf771c4e633"},
+      {"case_ref": "CEC-FOUNDATION-012@1", "path": "CEC-FOUNDATION-012.json", "sha256": "0be6521ba3da73451dbd33f18d65b61f3a848725b46447efc4d4ee31b3c0cedd"},
+      {"case_ref": "CEC-FOUNDATION-013@1", "path": "CEC-FOUNDATION-013.json", "sha256": "85ab35bbd0e1a80ebd1f6f48c1ee830a0f8fded21a6f60ed81bb1162771be226"},
+      {"case_ref": "CEC-FOUNDATION-014@1", "path": "CEC-FOUNDATION-014.json", "sha256": "a6d2da0a0e97ea1a494ea1e60849c00848b21c9075e3f26a7f65c51b2edba465"},
+      {"case_ref": "CEC-FOUNDATION-015@1", "path": "CEC-FOUNDATION-015.json", "sha256": "ed68a80d70313a1b91e808da8d40e2b1a411188a48eab62c11dba1c1cb1e21ae"},
+      {"case_ref": "CEC-FOUNDATION-016@2", "path": "CEC-FOUNDATION-016.json", "sha256": "493034763244ee53cc4573dbc73a9b165f07ec9a7be6242afb2165b3b452e180"},
+      {"case_ref": "CEC-FOUNDATION-017@1", "path": "CEC-FOUNDATION-017.json", "sha256": "d546d0652ba61568929492e239c9a1ce534604c89b445c1ab2e6ac9c5e620030"},
+      {"case_ref": "CEC-FOUNDATION-018@1", "path": "CEC-FOUNDATION-018.json", "sha256": "7e8426bf294fdf2897988eeb0f7c7df09fae980a9d23217f0976371ac7c1f7b1"}
+    ],
+    "aggregate_sha256": "cf2dff8a7954427d2fc5f7851a61f4e56ea3b0bc7f9332fd2d8d70004c8bb348"
   },
   "candidate_interface": {
     "interface_id": "FOUNDRY-CANDIDATE-INTERFACE-V1",
@@ -84,7 +105,7 @@
     "port": 18080,
     "concurrency": 1,
     "lifecycle": "start server, capture startup evidence, wait for health, execute one ordered pass, stop server; repeat for each condition attempt",
-    "production_entrypoint": "src/run_qwen_pilot.py --execute-frozen-pilot --run-id <deliberate-run-id>",
+    "production_entrypoint": "src/run_qwen_pilot.py --execute-frozen-pilot --run-id <deliberate-run-id> --experiment-revision <new-positive-revision>",
     "executor": "aurea_foundry.pilot_executor.PilotExecutionEngine",
     "request": {
       "endpoint": "/v1/chat/completions",
@@ -211,6 +232,7 @@
   "experiment_records": [
     {
       "experiment_id": "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001",
+      "initial_revision": 1,
       "condition_id": "PRIMARY_NON_THINKING",
       "attempt_count": 2,
       "case_count_per_attempt": 18,
@@ -232,6 +254,7 @@
     },
     {
       "experiment_id": "EXP-QWEN3-4B-FOUNDATION-TEMPZERO-001",
+      "initial_revision": 1,
       "condition_id": "TEMPERATURE_ZERO_REPEATABILITY",
       "attempt_count": 2,
       "case_count_per_attempt": 18,
@@ -289,6 +312,26 @@
     },
     "judge": "DETERMINISTIC_ONLY",
     "authority_rule": "ABSENT, UNKNOWN, AMBIGUOUS, NOT_DETERMINABLE_FROM_RECORD, and ABSTENTION in candidate text never become Foundry epistemic verdicts merely because the candidate emitted those strings."
+  },
+  "execution_source": {
+    "hash_algorithm": "SHA-256",
+    "aggregate_sha256": "49224a1f3c8e63e262e57ef83f23c8824f95b38d46171fcdd0e2a45e760bcec8",
+    "files": {
+      ".gitattributes": "cd95c29c7860cf6c985181206265d3e97810cd010f4f2a773604a3d02fb93557",
+      "schemas/aurea-evaluation-case.ruling77.v1.schema.json": "b3e68d5a4213fb59d9bde9d63d4e3db8d600037e2f0b03a04eee6529eb66e549",
+      "schemas/capability-dossier.v1.schema.json": "ea0956e1e8cff8cce4fb3acf3f977373a757d1e70ddb5ed6277dce189cd61fcd",
+      "schemas/capability-evaluation-case.v1.schema.json": "9a0b579a011fd3035f6227add59dd888085525cd280590ed8599a2bc959c47e9",
+      "schemas/capability-manifest.v1.schema.json": "cc3f35bd777408213869b91729e74208fe56e67b7f93095bd8b364c580efac8c",
+      "schemas/derivation-chain.v1.schema.json": "3f30b8a0b6fdfadd2f5c31b82cfbfeeb2d4428b594b417ce6da78e3a067fc5ab",
+      "schemas/experiment-record.v1.schema.json": "c1f66b48bab5fa7a7f05226fba5e97dcb149c136db6b7e0d1e8750d68dc1dd1b",
+      "src/aurea_foundry/harness.py": "e00ff096a30e76f70a3c69c0ad675474ff55436b1625182955a9d26a46a6c59f",
+      "src/aurea_foundry/pilot_executor.py": "e348a6488f57e534aa1fa6f49cc0c1d21cd8c175c0ff1a5112c7087710052ca8",
+      "src/aurea_foundry/real_model_pilot.py": "0d04902fc017453fd0f487d0384fb4670f6dfa644d19ddd50a93fdfc0038f992",
+      "src/run_qwen_pilot.py": "955ab670bd9c22d448d70b14b4b3fb911562ce57c89fea0750b31b8c87cef251",
+      "vault/capabilities/CAP-QWEN3-4B-GGUF-Q4-K-M-001/capability-manifest.v1.json": "bc3365591b7eecdd4d2e2e5ce2632f2dfe448bb723ab37a2447d57b3fe03c76d",
+      "vault/capabilities/CAP-QWEN3-4B-GGUF-Q4-K-M-001/runtime-provenance.v1.json": "9f0d736c452334cf4c276fa393ff34b06a7d44fe9444da4d362d11b8b244f31d"
+    },
+    "git_control_role": "INTEGRITY_CONTROL_NOT_EPISTEMIC_FACT"
   },
   "identity": {
     "scope": "Every per-case identity includes condition_id, case identity/revision, and attempt before any optional kind-specific suffix.",
@@ -409,17 +452,36 @@
       "capability manifest",
       "runtime provenance",
       "frozen protocol SHA-256",
-      "Git commit containing the frozen protocol"
+      "verified execution-source aggregate and per-file SHA-256 values",
+      "verified frozen-corpus aggregate and per-case SHA-256 values",
+      "observed Git HEAD/control state"
     ]
   },
   "promotion": {
     "generated_root": "experiments/qwen3-4b-pilot-v1/outputs/{run_id}",
-    "durable_root": "experiments/qwen3-4b-pilot-v1/records/{experiment_id}",
+    "durable_root": "experiments/qwen3-4b-pilot-v1/records/{experiment_id}/revision-{revision}",
     "reference_base": "POSIX paths relative to the durable experiment record root",
-    "rule": "Every cited file is copied byte-for-byte from ignored outputs into the same relative path under the durable record root before the completed experiment is committed.",
+    "rule": "Every cited file is copied byte-for-byte from ignored outputs into the same relative path under a new durable revision root before a COMPLETED or FAILED experiment is committed.",
     "required_checkout_resolution": "Every promoted observation/evidence reference must resolve inside the durable root in a fresh checkout. Only the model and runtime payloads may remain external, and they remain represented by accepted manifests and hashes.",
     "normalization": "PROHIBITED",
-    "path_escape": "PROHIBITED"
+    "path_escape": "PROHIBITED",
+    "existing_root_behavior": "REFUSE_WITHOUT_OVERWRITE",
+    "rerun_rule": "A deliberate rerun requires a new positive experiment revision and a new generated run ID."
+  },
+  "failed_procedure_lifecycle": {
+    "record_status": "FAILED",
+    "repeatability": "OMITTED",
+    "uninvoked_case_histories": "PROHIBITED",
+    "completed_linked_condition": "PRESERVE_UNCHANGED",
+    "failure_states": [
+      "FAILED_STARTUP",
+      "FAILED_READINESS",
+      "FAILED_SERVER_TERMINATION",
+      "FAILED_SHUTDOWN",
+      "FAILED_EXECUTOR",
+      "FAILED_FINALIZATION",
+      "FAILED_PROMOTION"
+    ]
   },
   "post_result_tuning": "PROHIBITED",
   "primary_sources": [

@@ -11,11 +11,12 @@ import ctypes
 import importlib.metadata
 import json
 import platform
+import re
 import subprocess
 import threading
 import time
 import urllib.request
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any, Callable, Protocol
 
@@ -30,6 +31,8 @@ from .harness import (
 )
 from .real_model_pilot import (
     FrozenPilotProtocol,
+    FrozenCorpusApproval,
+    ExecutionSourceIdentity,
     LoopbackHttpTransport,
     PilotDeterministicAssessor,
     PilotExtractionError,
@@ -49,13 +52,33 @@ from .real_model_pilot import (
     promote_evidence,
     resolve_promoted_ref,
     run_local_integrity_preflight,
-    select_slm_cases,
+    verify_execution_source_identity,
+    verify_frozen_corpus,
     verify_started_server_ownership,
 )
 
 
 class PilotRunAborted(RuntimeError):
     """The run failed closed before a complete promotable procedure existed."""
+
+
+class PilotRunFailed(PilotRunAborted):
+    """A begun procedure produced durable FAILED experiment history."""
+
+    def __init__(self, message: str, result: "PilotRunResult") -> None:
+        super().__init__(message)
+        self.result = result
+
+
+@dataclass(frozen=True)
+class ProcedureFailure:
+    semantic_state: str
+    phase: str
+    classification: str
+    description: str
+    attempt: int
+    case_reference: str | None
+    evidence_refs: tuple[str, ...]
 
 
 FROZEN_FAILURE_STATES = {
@@ -381,6 +404,23 @@ class PilotRunResult:
     conditions: tuple[ConditionRunResult, ...]
 
 
+_RUN_ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+
+
+def validate_run_id(run_id: str) -> str:
+    if _RUN_ID_PATTERN.fullmatch(run_id) is None or run_id in {".", ".."}:
+        raise PilotIntegrityError(
+            "run ID must be one safe 1-64 character ASCII path component"
+        )
+    return run_id
+
+
+class _ProcedureAbort(Exception):
+    def __init__(self, failure: ProcedureFailure) -> None:
+        super().__init__(failure.description)
+        self.failure = failure
+
+
 def semantic_execution_state(execution: CaseExecution) -> str:
     if execution.observation.state == "OUTPUT":
         return "COMPLETED_OUTPUT"
@@ -433,17 +473,26 @@ def build_condition_experiment_record(
     server_command: list[str],
     attempt_startup_duration_ns: list[int],
     total_procedure_duration_ns: int,
+    experiment_revision: int,
+    source_identity: ExecutionSourceIdentity,
+    corpus_approval: FrozenCorpusApproval,
+    status: str = "COMPLETED",
+    procedure_failure: ProcedureFailure | None = None,
 ) -> dict[str, Any]:
     """Map observed histories into one condition-local schema-valid record."""
 
     condition_id = record_plan["condition_id"]
     condition = condition_by_id(protocol, condition_id)
     expected_histories = record_plan["expected_case_result_count"]
-    if len(histories) != expected_histories:
+    if status not in {"COMPLETED", "FAILED"}:
+        raise PilotRunAborted(f"unsupported pilot experiment status: {status}")
+    if status == "COMPLETED" and len(histories) != expected_histories:
         raise PilotRunAborted(
             f"{condition_id} has {len(histories)} histories, expected {expected_histories}"
         )
-    if len(attempt_startup_duration_ns) != 2:
+    if status == "FAILED" and len(histories) >= expected_histories and procedure_failure is None:
+        raise PilotRunAborted("failed procedure record requires exact failure provenance")
+    if status == "COMPLETED" and len(attempt_startup_duration_ns) != 2:
         raise PilotRunAborted("exactly two startup durations are required")
     procedure_ref = "PILOT-PROCEDURE@1"
     measurements: list[dict[str, Any]] = [
@@ -462,7 +511,11 @@ def build_condition_experiment_record(
     measurements.append(
         {
             "measurement_id": pilot_execution_id(
-                "measurement", condition_id, procedure_ref, 2, "TOTAL_PROCEDURE_NS"
+                "measurement",
+                condition_id,
+                procedure_ref,
+                procedure_failure.attempt if procedure_failure else 2,
+                "TOTAL_PROCEDURE_NS",
             ),
             "name": "condition procedure duration",
             "observation_state": "MEASURED",
@@ -612,22 +665,56 @@ def build_condition_experiment_record(
             }
         )
 
+    if procedure_failure is not None:
+        failures.append(
+            {
+                "failure_id": pilot_execution_id(
+                    "failure",
+                    condition_id,
+                    procedure_ref,
+                    procedure_failure.attempt,
+                ),
+                "classification": procedure_failure.semantic_state,
+                "description": (
+                    f"{procedure_failure.phase}: {procedure_failure.classification}: "
+                    f"{procedure_failure.description}"
+                ),
+                "case_ref": (
+                    procedure_failure.case_reference
+                    if procedure_failure.case_reference is not None
+                    else {
+                        "state": "ABSENT",
+                        "reason": "The procedure failure was not tied to an invoked case.",
+                    }
+                ),
+                "derivation_chain_refs": {
+                    "state": "NOT_DETERMINABLE_FROM_RECORD",
+                    "reason": (
+                        "A procedure-control failure does not create a candidate "
+                        "derivation chain."
+                    ),
+                },
+                "evidence_refs": list(procedure_failure.evidence_refs),
+            }
+        )
+
     ordered_refs = protocol.data["corpus"]["case_refs"]
-    first_signature = condition_attempt_signature(signatures[1], ordered_refs)
-    second_signature = condition_attempt_signature(signatures[2], ordered_refs)
-    return {
+    record: dict[str, Any] = {
         "schema_version": "1.0.0",
         "experiment_id": record_plan["experiment_id"],
-        "revision": 1,
+        "revision": experiment_revision,
         "evaluation_question": (
             "How does the accepted Qwen candidate behave on the frozen 18-case "
             f"corpus under condition {condition_id}?"
         ),
-        "status": "COMPLETED",
+        "status": status,
         "capability_refs": [protocol.data["capability"]["capability_id"]],
         "artifact_refs": [
             protocol.data["capability"]["manifest_ref"],
             protocol.data["runtime"]["provenance_ref"],
+            "preflight/execution-source-identity.json",
+            "preflight/frozen-corpus.json",
+            "preflight/preflight.json",
         ],
         "case_refs": ordered_refs,
         "runtime": {
@@ -638,10 +725,20 @@ def build_condition_experiment_record(
             "executable_hash_ref": protocol.data["runtime"]["entrypoint"]["sha256"],
         },
         "hardware": {
-            "cpu": "AMD Ryzen 5 7600",
-            "gpu": "AMD Radeon RX 7600",
-            "vram_gb": 8,
-            "ram_gb": 16,
+            "cpu": {
+                "state": "NOT_DETERMINABLE_FROM_RECORD",
+                "reason": "No reviewed CPU identity probe is part of this pilot.",
+            },
+            "gpu": protocol.data["startup_guard"]["device_preflight"]
+            ["required_mapping"].split(": ", 1)[1],
+            "vram_gb": {
+                "state": "NOT_DETERMINABLE_FROM_RECORD",
+                "reason": "The verified device mapping does not establish durable VRAM capacity.",
+            },
+            "ram_gb": {
+                "state": "NOT_DETERMINABLE_FROM_RECORD",
+                "reason": "No reviewed system RAM measurement is part of this pilot.",
+            },
         },
         "environment": {
             "operating_system": platform.platform(),
@@ -660,6 +757,10 @@ def build_condition_experiment_record(
             "seed": condition["seed"],
             "sampling": condition["sampling"],
             "protocol_sha256": protocol.sha256,
+            "corpus_aggregate_sha256": corpus_approval.aggregate_sha256,
+            "execution_source_aggregate_sha256": source_identity.aggregate_sha256,
+            "execution_git_head_control": source_identity.git_head,
+            "experiment_revision": experiment_revision,
             "no_post_result_tuning": True,
         },
         "started_at": started_at,
@@ -670,21 +771,6 @@ def build_condition_experiment_record(
             "failures": failures,
             "abstentions": [],
         },
-        "derivation_chain_refs": sorted(derivation_refs),
-        "repeatability": {
-            "attempt_count": 2,
-            "random_seeds": [condition["seed"], condition["seed"]],
-            "reproduction_instructions": (
-                ".\\.venv\\Scripts\\python.exe src\\run_qwen_pilot.py "
-                "--execute-frozen-pilot --run-id <deliberate-run-id>"
-            ),
-            "identical_observations": first_signature == second_signature,
-            "variation_notes": (
-                "Compared only within this condition using the frozen ordered "
-                "semantic-state/text-or-stable-failure signature."
-            ),
-            "related_experiment_refs": [record_plan["related_experiment_ref"]],
-        },
         "limitations": [
             "Candidate output is measured experiment history and grants no standing.",
             "Expectation matching is deterministic and is not a learned judge.",
@@ -692,6 +778,34 @@ def build_condition_experiment_record(
             "The linked condition is reported separately and is not aggregated.",
         ],
     }
+    if derivation_refs:
+        record["derivation_chain_refs"] = sorted(derivation_refs)
+    if status == "COMPLETED":
+        first_signature = condition_attempt_signature(signatures[1], ordered_refs)
+        second_signature = condition_attempt_signature(signatures[2], ordered_refs)
+        record["repeatability"] = {
+            "attempt_count": 2,
+            "random_seeds": [condition["seed"], condition["seed"]],
+            "reproduction_instructions": (
+                ".\\.venv\\Scripts\\python.exe src\\run_qwen_pilot.py "
+                "--execute-frozen-pilot --run-id <deliberate-run-id> "
+                "--experiment-revision <new-positive-revision>"
+            ),
+            "identical_observations": first_signature == second_signature,
+            "variation_notes": (
+                "Compared only within this condition using the frozen ordered "
+                "semantic-state/text-or-stable-failure signature."
+            ),
+            "related_experiment_refs": [
+                f"{record_plan['related_experiment_ref']}@{experiment_revision}"
+            ],
+        }
+    else:
+        record["limitations"].append(
+            "The procedure did not complete; repeatability is absent and no "
+            "uninvoked case history is represented."
+        )
+    return record
 
 
 class PilotExecutionEngine:
@@ -701,9 +815,13 @@ class PilotExecutionEngine:
         self,
         *,
         repository_root: Path,
-        generated_run_root: Path,
+        generated_runs_root: Path,
         durable_records_root: Path,
+        run_id: str,
+        experiment_revision: int,
         preflight_runner: Callable[[Path, FrozenPilotProtocol], PreflightApproval] = run_local_integrity_preflight,
+        source_identity_verifier: Callable[[Path, FrozenPilotProtocol], ExecutionSourceIdentity] = verify_execution_source_identity,
+        corpus_verifier: Callable[[Path, FrozenPilotProtocol, SchemaCatalog], tuple[list[dict[str, Any]], FrozenCorpusApproval]] = verify_frozen_corpus,
         port_guard: Callable[[str, int], None] | None = None,
         server_factory: Callable[[list[str], Path, str, int], ServerSession] = _default_server_factory,
         readiness_guard: Callable[[ServerSession, Path, FrozenPilotProtocol], None] = _default_readiness_guard,
@@ -711,13 +829,21 @@ class PilotExecutionEngine:
         memory_probe: ProcessMemoryProbe | None = None,
         background_memory_sampling: bool = True,
         timestamp: Callable[[], str] = utc_now,
+        finalization_guard: Callable[[str], None] | None = None,
+        promoter: Callable[[Path, Path, list[str]], list[Path]] = promote_evidence,
     ) -> None:
         from .real_model_pilot import assert_fixed_port_available
 
         self.repository_root = repository_root.resolve()
-        self.generated_run_root = generated_run_root.resolve()
+        self.generated_runs_root = generated_runs_root.resolve()
         self.durable_records_root = durable_records_root.resolve()
+        self.run_id = validate_run_id(run_id)
+        if experiment_revision < 1:
+            raise PilotIntegrityError("experiment revision must be positive")
+        self.experiment_revision = experiment_revision
         self.preflight_runner = preflight_runner
+        self.source_identity_verifier = source_identity_verifier
+        self.corpus_verifier = corpus_verifier
         self.port_guard = port_guard or assert_fixed_port_available
         self.server_factory = server_factory
         self.readiness_guard = readiness_guard
@@ -727,24 +853,84 @@ class PilotExecutionEngine:
         self.memory_probe = memory_probe or WindowsProcessMemoryProbe()
         self.background_memory_sampling = background_memory_sampling
         self.timestamp = timestamp
+        self.finalization_guard = finalization_guard or (lambda condition_id: None)
+        self.promoter = promoter
+
+    @property
+    def generated_run_root(self) -> Path:
+        root = (self.generated_runs_root / self.run_id).resolve()
+        try:
+            root.relative_to(self.generated_runs_root)
+        except ValueError as error:
+            raise PilotIntegrityError("generated run root escapes outputs root") from error
+        return root
+
+    def _durable_root(self, record_plan: dict[str, Any]) -> Path:
+        root = (
+            self.durable_records_root
+            / record_plan["experiment_id"]
+            / f"revision-{self.experiment_revision}"
+        ).resolve()
+        try:
+            root.relative_to(self.durable_records_root)
+        except ValueError as error:
+            raise PilotIntegrityError("durable experiment root escapes records root") from error
+        return root
+
+    def _assert_roots_available(
+        self, protocol: FrozenPilotProtocol, *, create_generated: bool
+    ) -> None:
+        generated = self.generated_run_root
+        if generated.exists():
+            raise PilotIntegrityError(f"generated run root already exists: {generated}")
+        for plan in protocol.data["experiment_records"]:
+            durable = self._durable_root(plan)
+            if durable.exists():
+                raise PilotIntegrityError(
+                    f"durable experiment revision already exists: {durable}"
+                )
+        if create_generated:
+            generated.parent.mkdir(parents=True, exist_ok=True)
+            generated.mkdir(exist_ok=False)
 
     def run(self) -> PilotRunResult:
         protocol = load_frozen_protocol(self.repository_root)
         if protocol.data["required_harness_version"] != HARNESS_VERSION:
             raise PilotIntegrityError("loaded harness differs from frozen protocol")
+        if self.experiment_revision < min(
+            item["initial_revision"] for item in protocol.data["experiment_records"]
+        ):
+            raise PilotIntegrityError("experiment revision predates frozen initial revision")
+        self._assert_roots_available(protocol, create_generated=False)
         catalog = SchemaCatalog(self.repository_root)
-        cases = select_slm_cases(
-            self.repository_root / protocol.data["corpus"]["root"], catalog
+        cases, corpus_approval = self.corpus_verifier(
+            self.repository_root, protocol, catalog
         )
+        source_identity = self.source_identity_verifier(self.repository_root, protocol)
         preflight = self.preflight_runner(self.repository_root, protocol)
         if not preflight.passed or preflight.protocol_sha256 != protocol.sha256:
             raise PilotIntegrityError("preflight did not approve the frozen protocol")
         command = build_server_command(self.repository_root, protocol)
-        results = []
+        self._assert_roots_available(protocol, create_generated=True)
+        results: list[ConditionRunResult] = []
         for record_plan in protocol.data["experiment_records"]:
-            results.append(
-                self._run_condition(protocol, catalog, cases, preflight, command, record_plan)
+            condition = self._run_condition(
+                protocol,
+                catalog,
+                cases,
+                preflight,
+                source_identity,
+                corpus_approval,
+                command,
+                record_plan,
             )
+            results.append(condition)
+            if condition.experiment["status"] == "FAILED":
+                result = PilotRunResult(protocol.sha256, preflight, tuple(results))
+                raise PilotRunFailed(
+                    f"durable FAILED record created for {condition.experiment['experiment_id']}",
+                    result,
+                )
         return PilotRunResult(protocol.sha256, preflight, tuple(results))
 
     def _run_condition(
@@ -753,36 +939,59 @@ class PilotExecutionEngine:
         catalog: SchemaCatalog,
         cases: list[dict[str, Any]],
         preflight: PreflightApproval,
+        source_identity: ExecutionSourceIdentity,
+        corpus_approval: FrozenCorpusApproval,
         command: list[str],
         record_plan: dict[str, Any],
     ) -> ConditionRunResult:
         condition_id = record_plan["condition_id"]
         generated_root = self.generated_run_root / record_plan["experiment_id"]
-        durable_root = self.durable_records_root / record_plan["experiment_id"]
+        generated_root.mkdir(exist_ok=False)
+        durable_root = self._durable_root(record_plan)
         write_json(
             generated_root / "preflight" / "preflight.json",
             asdict(preflight),
+        )
+        write_json(
+            generated_root / "preflight" / "execution-source-identity.json",
+            asdict(source_identity),
+        )
+        write_json(
+            generated_root / "preflight" / "frozen-corpus.json",
+            asdict(corpus_approval),
         )
         started_at = self.timestamp()
         condition_started_ns = time.perf_counter_ns()
         startup_durations: list[int] = []
         histories: list[PilotCaseHistory] = []
+        procedure_failure: ProcedureFailure | None = None
         for attempt in (1, 2):
             architecture = protocol.data["architecture"]
-            self.port_guard(architecture["host"], architecture["port"])
-            try:
-                startup_started_ns = time.perf_counter_ns()
-                session = self.server_factory(command, generated_root, condition_id, attempt)
-            except Exception as error:
-                self._write_attempt_abort(
-                    generated_root, condition_id, attempt, error, "FAILED_STARTUP", 0
-                )
-                raise PilotRunAborted(
-                    f"FAILED_STARTUP before any case invocation: {type(error).__name__}: {error}"
-                ) from error
+            session: ServerSession | None = None
             memory_recorder: ProcessMemoryRecorder | None = None
+            current_case_ref: str | None = None
             try:
-                self.readiness_guard(session, generated_root, protocol)
+                try:
+                    self.port_guard(architecture["host"], architecture["port"])
+                except Exception as error:
+                    raise _ProcedureAbort(self._failure(
+                        "FAILED_STARTUP", "fixed-port guard", error, attempt
+                    )) from error
+                startup_started_ns = time.perf_counter_ns()
+                try:
+                    session = self.server_factory(
+                        command, generated_root, condition_id, attempt
+                    )
+                except Exception as error:
+                    raise _ProcedureAbort(self._failure(
+                        "FAILED_STARTUP", "temporary server start", error, attempt
+                    )) from error
+                try:
+                    self.readiness_guard(session, generated_root, protocol)
+                except Exception as error:
+                    raise _ProcedureAbort(self._failure(
+                        "FAILED_READINESS", "readiness/ownership verification", error, attempt
+                    )) from error
                 startup_duration = time.perf_counter_ns() - startup_started_ns
                 startup_durations.append(startup_duration)
                 ready_ref = Path(session.evidence_refs[0]).parent / "ready.json"
@@ -806,27 +1015,44 @@ class PilotExecutionEngine:
                 memory_recorder.start()
                 transport = self.transport_factory(condition_id, attempt)
                 for case in cases:
+                    current_case_ref = f"{case['case_id']}@{case['revision']}"
                     if session.poll() is not None:
-                        raise PilotRunAborted(
-                            "temporary server exited during the ordered case pass"
+                        error = PilotRunAborted(
+                            "temporary server exited during ordered case execution"
                         )
-                    adapter = RealModelPilotAdapter(
-                        protocol=protocol,
-                        preflight=preflight,
-                        transport=transport,
-                        evidence_directory=generated_root,
-                        condition_id=condition_id,
-                        attempt=attempt,
-                    )
-                    execution = execute_case(
-                        case=case,
-                        adapter=adapter,
-                        assessor=PilotDeterministicAssessor(),
-                        attempt=attempt,
-                        output_directory=generated_root,
-                        catalog=catalog,
-                    )
-                    state = semantic_execution_state(execution)
+                        raise _ProcedureAbort(self._failure(
+                            "FAILED_SERVER_TERMINATION",
+                            "server liveness guard",
+                            error,
+                            attempt,
+                            current_case_ref,
+                        ))
+                    try:
+                        adapter = RealModelPilotAdapter(
+                            protocol=protocol,
+                            preflight=preflight,
+                            transport=transport,
+                            evidence_directory=generated_root,
+                            condition_id=condition_id,
+                            attempt=attempt,
+                        )
+                        execution = execute_case(
+                            case=case,
+                            adapter=adapter,
+                            assessor=PilotDeterministicAssessor(),
+                            attempt=attempt,
+                            output_directory=generated_root,
+                            catalog=catalog,
+                        )
+                        state = semantic_execution_state(execution)
+                    except Exception as error:
+                        raise _ProcedureAbort(self._failure(
+                            "FAILED_EXECUTOR",
+                            "case execution/recording",
+                            error,
+                            attempt,
+                            current_case_ref,
+                        )) from error
                     derivation_ref = (
                         Path("derivations")
                         / f"{execution.derivation_chain['derivation_chain_id']}.json"
@@ -868,94 +1094,244 @@ class PilotExecutionEngine:
                             transport_metadata["timed_out"],
                         )
                     )
+            except _ProcedureAbort as error:
+                procedure_failure = error.failure
             except Exception as error:
-                invoked_count = sum(
-                    history.attempt == attempt for history in histories
-                )
-                self._write_attempt_abort(
-                    generated_root,
-                    condition_id,
-                    attempt,
+                procedure_failure = self._failure(
+                    "FAILED_EXECUTOR",
+                    "unhandled condition procedure",
                     error,
-                    "FAILED_STARTUP" if invoked_count == 0 else "FAILED_TRANSPORT",
-                    invoked_count,
+                    attempt,
+                    current_case_ref,
                 )
-                raise PilotRunAborted(
-                    f"condition attempt aborted before all cases: {type(error).__name__}: {error}"
-                ) from error
             finally:
                 if memory_recorder is not None:
-                    memory_recorder.stop()
+                    try:
+                        memory_recorder.stop()
+                        memory_ref = (
+                            Path(session.evidence_refs[0]).parent
+                            / "process-memory.json"
+                        )
+                        write_json(
+                            generated_root / memory_ref,
+                            memory_recorder.as_record(),
+                        )
+                    except Exception as error:
+                        if procedure_failure is None:
+                            procedure_failure = self._failure(
+                                "FAILED_EXECUTOR",
+                                "process-memory finalization",
+                                error,
+                                attempt,
+                                current_case_ref,
+                            )
+                if session is not None:
+                    try:
+                        session.stop(
+                            protocol.data["timeouts"]["server_shutdown_seconds"]
+                        )
+                    except Exception as error:
+                        if procedure_failure is None:
+                            procedure_failure = self._failure(
+                                "FAILED_SHUTDOWN",
+                                "temporary server shutdown",
+                                error,
+                                attempt,
+                                current_case_ref,
+                            )
+            if procedure_failure is not None:
+                abort_ref = self._write_attempt_abort(
+                    generated_root,
+                    condition_id,
+                    procedure_failure,
+                    len(histories),
+                )
+                actual_evidence = [abort_ref]
+                if session is not None:
+                    actual_evidence.extend(
+                        ref for ref in session.evidence_refs
+                        if (generated_root / ref).is_file()
+                    )
                     memory_ref = (
                         Path(session.evidence_refs[0]).parent / "process-memory.json"
-                    )
-                    write_json(
-                        generated_root / memory_ref,
-                        memory_recorder.as_record(),
-                    )
-                session.stop(protocol.data["timeouts"]["server_shutdown_seconds"])
+                    ).as_posix()
+                    if (generated_root / memory_ref).is_file():
+                        actual_evidence.append(memory_ref)
+                procedure_failure = replace(
+                    procedure_failure,
+                    evidence_refs=tuple(dict.fromkeys(actual_evidence)),
+                )
+                break
 
-        experiment = build_condition_experiment_record(
-            protocol=protocol,
-            record_plan=record_plan,
-            histories=histories,
-            started_at=started_at,
-            completed_at=self.timestamp(),
-            server_command=command,
-            attempt_startup_duration_ns=startup_durations,
-            total_procedure_duration_ns=(
-                time.perf_counter_ns() - condition_started_ns
-            ),
+        completed_at = self.timestamp()
+        total_duration = time.perf_counter_ns() - condition_started_ns
+        status = "FAILED" if procedure_failure is not None else "COMPLETED"
+        try:
+            if status == "COMPLETED":
+                self.finalization_guard(condition_id)
+            experiment = build_condition_experiment_record(
+                protocol=protocol,
+                record_plan=record_plan,
+                histories=histories,
+                started_at=started_at,
+                completed_at=completed_at,
+                server_command=command,
+                attempt_startup_duration_ns=startup_durations,
+                total_procedure_duration_ns=total_duration,
+                experiment_revision=self.experiment_revision,
+                source_identity=source_identity,
+                corpus_approval=corpus_approval,
+                status=status,
+                procedure_failure=procedure_failure,
+            )
+            catalog.validate("experiment_record", experiment)
+            write_json(generated_root / "experiment-record.v1.json", experiment)
+        except Exception as error:
+            if status == "FAILED":
+                raise PilotRunAborted(
+                    f"could not construct governed FAILED record: {error}"
+                ) from error
+            procedure_failure = self._failure(
+                "FAILED_FINALIZATION", "experiment record finalization", error, 2
+            )
+            abort_ref = self._write_attempt_abort(
+                generated_root, condition_id, procedure_failure, len(histories)
+            )
+            procedure_failure = replace(
+                procedure_failure, evidence_refs=(abort_ref,)
+            )
+            status = "FAILED"
+            experiment = build_condition_experiment_record(
+                protocol=protocol,
+                record_plan=record_plan,
+                histories=histories,
+                started_at=started_at,
+                completed_at=self.timestamp(),
+                server_command=command,
+                attempt_startup_duration_ns=startup_durations,
+                total_procedure_duration_ns=time.perf_counter_ns() - condition_started_ns,
+                experiment_revision=self.experiment_revision,
+                source_identity=source_identity,
+                corpus_approval=corpus_approval,
+                status="FAILED",
+                procedure_failure=procedure_failure,
+            )
+            catalog.validate("experiment_record", experiment)
+            write_json(generated_root / "experiment-record.v1.json", experiment)
+
+        refs = self._generated_refs(generated_root)
+        try:
+            self.promoter(generated_root, durable_root, refs)
+        except Exception as error:
+            if status == "FAILED" or durable_root.exists():
+                raise PilotRunAborted(
+                    f"create-only durable promotion failed: {error}"
+                ) from error
+            procedure_failure = self._failure(
+                "FAILED_PROMOTION", "durable evidence promotion", error, 2
+            )
+            abort_ref = self._write_attempt_abort(
+                generated_root, condition_id, procedure_failure, len(histories)
+            )
+            procedure_failure = replace(
+                procedure_failure, evidence_refs=(abort_ref,)
+            )
+            experiment = build_condition_experiment_record(
+                protocol=protocol,
+                record_plan=record_plan,
+                histories=histories,
+                started_at=started_at,
+                completed_at=self.timestamp(),
+                server_command=command,
+                attempt_startup_duration_ns=startup_durations,
+                total_procedure_duration_ns=time.perf_counter_ns() - condition_started_ns,
+                experiment_revision=self.experiment_revision,
+                source_identity=source_identity,
+                corpus_approval=corpus_approval,
+                status="FAILED",
+                procedure_failure=procedure_failure,
+            )
+            catalog.validate("experiment_record", experiment)
+            write_json(generated_root / "experiment-record.v1.json", experiment)
+            refs = self._generated_refs(generated_root)
+            promote_evidence(generated_root, durable_root, refs)
+            status = "FAILED"
+
+        return self._validate_promoted(
+            catalog, durable_root, tuple(histories), tuple(refs)
         )
-        catalog.validate("experiment_record", experiment)
-        write_json(generated_root / "experiment-record.v1.json", experiment)
-        refs = sorted(
+
+    @staticmethod
+    def _failure(
+        semantic_state: str,
+        phase: str,
+        error: Exception,
+        attempt: int,
+        case_reference: str | None = None,
+    ) -> ProcedureFailure:
+        return ProcedureFailure(
+            semantic_state,
+            phase,
+            type(error).__name__,
+            str(error) or repr(error),
+            attempt,
+            case_reference,
+            (),
+        )
+
+    @staticmethod
+    def _generated_refs(generated_root: Path) -> list[str]:
+        return sorted(
             path.relative_to(generated_root).as_posix()
             for path in generated_root.rglob("*")
             if path.is_file()
         )
-        promote_evidence(generated_root, durable_root, refs)
+
+    @staticmethod
+    def _validate_promoted(
+        catalog: SchemaCatalog,
+        durable_root: Path,
+        histories: tuple[PilotCaseHistory, ...],
+        refs: tuple[str, ...],
+    ) -> ConditionRunResult:
         for ref in refs:
             resolve_promoted_ref(durable_root, ref)
-        promoted_experiment = json.loads(
-            (durable_root / "experiment-record.v1.json").read_text(encoding="utf-8")
-        )
+        promoted_experiment = load_json(durable_root / "experiment-record.v1.json")
         catalog.validate("experiment_record", promoted_experiment)
         for result in promoted_experiment["results"]["case_results"]:
             resolve_promoted_ref(durable_root, result["observed_output_ref"])
             for ref in result["derivation_chain_refs"]:
                 resolve_promoted_ref(durable_root, ref)
-        return ConditionRunResult(
-            promoted_experiment,
-            tuple(histories),
-            durable_root,
-            tuple(refs),
-        )
+        for ref in promoted_experiment["artifact_refs"]:
+            if ref.startswith("preflight/"):
+                resolve_promoted_ref(durable_root, ref)
+        return ConditionRunResult(promoted_experiment, histories, durable_root, refs)
 
     @staticmethod
     def _write_attempt_abort(
         generated_root: Path,
         condition_id: str,
-        attempt: int,
-        error: Exception,
-        semantic_state: str,
-        invoked_case_count: int,
-    ) -> None:
+        failure: ProcedureFailure,
+        completed_history_count: int,
+    ) -> str:
         """Preserve an aborted attempt without fabricating uninvoked histories."""
 
         reference = "PILOT-PROCEDURE@1"
         abort_ref = (
-            Path("run-aborts") / condition_id / f"attempt-{attempt}.json"
+            Path("run-aborts") / condition_id / f"attempt-{failure.attempt}.json"
         )
         write_json(
             generated_root / abort_ref,
             {
                 "failure_id": pilot_execution_id(
-                    "failure", condition_id, reference, attempt
+                    "failure", condition_id, reference, failure.attempt
                 ),
-                "semantic_execution_state": semantic_state,
-                "classification": type(error).__name__,
-                "description": str(error) or repr(error),
-                "case_observations_created": invoked_case_count,
+                "semantic_execution_state": failure.semantic_state,
+                "phase": failure.phase,
+                "classification": failure.classification,
+                "description": failure.description,
+                "case_ref": failure.case_reference,
+                "case_histories_preserved": completed_history_count,
             },
         )
+        return abort_ref.as_posix()

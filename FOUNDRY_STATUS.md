@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 5 production execution engine complete / Independent pre-inference review required
+Phase 5 production execution engine corrective pass complete / Independent pre-inference review required
 
 ## Remote repository
 
@@ -53,8 +53,8 @@ Phase 5 production execution engine complete / Independent pre-inference review 
 - Selection research, serious alternatives, hardware/license/runtime reasoning, immutable source identities, acquisition methods, unresolved risks, and no-standing boundary are preserved with the capability records.
 - Phase 4 acquisition has passed independent review and is accepted as the first real Foundry capability acquisition. Acquisition remains an identity/provenance fact, not a capability-quality result.
 - Phase 5 protocol v1.0.0 and SHA-256 `521fe951f33e90a1112ea793727630666fd2b6558bde7fe666b66a9e9d977462` remain historical Git evidence; independent review found pre-run semantics that required correction before inference.
-- Protocol v1.1.0 remains historical Git evidence. Production-engine candidate `PILOT-QWEN3-4B-FOUNDATION-V1.2` version `1.2.0` binds pilot implementation `0.3.0` to required harness `0.3.0` and is frozen under SHA-256 `d6999a43d96c4b540f27c095e446649fe9453d7edbfe4bc9ac9e0f1d20a04405` pending independent review.
-- The future history topology is two linked but analytically separate completed experiment records: primary and temperature-zero, each containing 18 cases x two attempts and its own within-condition repeatability block. No cross-condition repeatability or aggregate is defined.
+- Protocols v1.1.0 and v1.2.0 remain historical Git evidence. Corrected production-engine candidate `PILOT-QWEN3-4B-FOUNDATION-V1.3` version `1.3.0` binds pilot implementation `0.4.0` to required harness `0.3.0` and is frozen under SHA-256 `8bef8bef91cba93dbff70db2a033e9e7c733a0e6770b6708e27de50a2674b475` pending independent review.
+- The future history topology is two linked but analytically separate experiment records: primary and temperature-zero. A completed condition contains 18 cases x two attempts and its own within-condition repeatability block; a begun incomplete condition is `FAILED`, contains only actual histories, and omits repeatability. No cross-condition repeatability or aggregate is defined.
 - Repeatability is the ordered per-case semantic execution state plus exact extracted text for valid output, or stable failure classification/timeout/HTTP status for failure. Volatile timestamps, durations, paths, and process IDs are excluded; all 18 items must match for `identical_observations: true`.
 - Observation, derivation, measurement, failure, abstention, and evidence identities are condition-aware; forcing enumeration produces 72 unique planned identities of every kind.
 - The structurally selected SLM case set is all 18 accepted corpus cases, ordered by case ID and revision; no case was selected by expected difficulty or model behavior.
@@ -73,6 +73,12 @@ Phase 5 production execution engine complete / Independent pre-inference review 
 - Startup/preflight witnesses prove changed identity, occupied port, and wrong/dead ownership abort without fabricated case observations. Process-memory probe failures remain explicit missing measurements; peak process-attributable VRAM remains `NOT_DETERMINABLE_FROM_RECORD`.
 - Resource measurement is frozen before results: startup/load, per-case and total durations; Windows process PeakWorkingSetSize and PrivateUsage sampling; exact llama.cpp timing/allocation evidence; and explicit `NOT_DETERMINABLE_FROM_RECORD` for peak process-attributable VRAM unless a later reviewed reliable surface exists.
 - No dependency was added for the protocol. Standard-library subprocess/HTTP/hash/timing/filesystem support and the existing `jsonschema` dependency are sufficient.
+- Before any server start, v1.3 verifies the exact ordered 18-case references, every raw case-file SHA-256, and a corpus aggregate. Altered identity, added/removed files, reordered frozen material, or same-ID content mutation fails closed.
+- Execution source identity binds exact SHA-256 values for the production executor, harness, real-model adapter/protocol machinery, entry point, every schema loaded by the catalog, and the accepted capability/runtime provenance records. The verified aggregate and observed Git HEAD/control state are retained as experiment evidence; Git cleanliness is an integrity control, not an epistemic fact.
+- Generated run IDs are validated safe single components and create-only. Durable records use `records/{experiment_id}/revision-{revision}/`; existing generated or durable roots are refused, promotion is create-only, and a deliberate rerun requires a new run ID and experiment revision.
+- A begun but incomplete condition becomes a durable schema-valid `FAILED` experiment containing only actual case histories and evidence. It records distinct startup, readiness/ownership, unexpected server termination, shutdown, executor, finalization, and promotion failure causes, omits repeatability, and never creates placeholder histories.
+- A completed linked condition remains independently durable when the later condition fails. No earlier failed or completed revision can be overwritten.
+- Pilot hardware records retain the verified RX 7600 mapping and use explicit `NOT_DETERMINABLE_FROM_RECORD` structures for CPU identity, RAM capacity, VRAM capacity, and peak process-attributable VRAM when the reviewed run surfaces do not establish them.
 
 ## Independent schema re-review result
 
@@ -85,7 +91,7 @@ The PLANNED lifecycle correction is structurally coherent:
 - `derivation_chain_refs` and `repeatability` remain forbidden;
 - forcing tests cover concrete timestamps and each nonempty result collection using the real Draft 2020-12 validator.
 
-`RUNNING`, `FAILED`, and `ABSTAINED` top-level experiment lifecycle semantics remain deliberately unresolved. They are carried forward until a real experiment needs a narrower ruling.
+`FAILED` is now specialized only as required for a begun Phase 5 pilot procedure: concrete timestamps, at least one preserved failure, honest missing derivation where no candidate derivation exists, and no repeatability. General `RUNNING` and `ABSTAINED` top-level lifecycle semantics remain deliberately unresolved.
 
 ## Independent corpus review result
 
@@ -173,6 +179,10 @@ Also correct evidence terminology so it claims exact HTTP **request-body/respons
 
 The corrective pass must create a new reviewed protocol identity/version/hash before inference. No Qwen model load or corpus execution is authorized by this review.
 
+## Independent Phase 5 production-engine review result
+
+Reviewed baseline `a610dd57e74e82f9f4efeaea045d7e534e2b8e81` accepted the existing treatment but withheld inference authorization. It established the experiment-history rule that a begun incomplete procedure becomes a durable `FAILED` record and identified four corrective boundaries: exact corpus/content freeze, immutable run and promotion roots, reviewed source-byte identity, and honest measured-or-missing hardware provenance. Protocol v1.3.0 and pilot implementation v0.4.0 implement those corrections without changing the accepted treatment. Independent inspection of the resulting commit is still required before inference.
+
 ## Not completed
 
 - The acquired real candidate has not yet been loaded or behaviorally evaluated.
@@ -184,8 +194,8 @@ The corrective pass must create a new reviewed protocol identity/version/hash be
 
 ## Next phase
 
-Independent pre-inference review of production protocol `PILOT-QWEN3-4B-FOUNDATION-V1.2`, harness/executor implementation `0.3.0`, and the full fake dress-rehearsal evidence.
+Independent pre-inference review of production protocol `PILOT-QWEN3-4B-FOUNDATION-V1.3`, harness `0.3.0`, pilot implementation `0.4.0`, and the full fake dress-rehearsal/corrective forcing evidence.
 
-Do not load Qwen or execute a real corpus case until protocol v1.2.0 and the production entry point pass independent review. The accepted model, runtime, case set, primary/temperature-zero sampling, context, output cap, retry policy, and candidate-visible interface remain frozen.
+Do not load Qwen or execute a real corpus case until protocol v1.3.0 and the production entry point pass independent review. The accepted model, runtime, case set, primary/temperature-zero sampling, context, output cap, retry policy, and candidate-visible interface remain frozen.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.

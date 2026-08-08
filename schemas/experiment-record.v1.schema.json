@@ -170,6 +170,42 @@
           "repeatability"
         ]
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "FAILED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "results": {
+            "properties": {
+              "failures": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        "not": {
+          "required": [
+            "repeatability"
+          ]
+        }
+      }
     }
   ],
   "$defs": {
@@ -315,7 +351,14 @@
       ],
       "properties": {
         "cpu": {
-          "$ref": "#/$defs/nonempty_string"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/nonempty_string"
+            },
+            {
+              "$ref": "#/$defs/missing_state"
+            }
+          ]
         },
         "gpu": {
           "oneOf": [
@@ -545,6 +588,16 @@
           ]
         },
         "derivation_chain_refs": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/nonempty_refs"
+            },
+            {
+              "$ref": "#/$defs/missing_state"
+            }
+          ]
+        },
+        "evidence_refs": {
           "$ref": "#/$defs/nonempty_refs"
         }
       }

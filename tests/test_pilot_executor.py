@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import copy
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,15 +15,18 @@ from src.aurea_foundry.harness import HARNESS_VERSION, SchemaCatalog, execute_ca
 from src.aurea_foundry.pilot_executor import (
     PilotExecutionEngine,
     PilotRunAborted,
+    PilotRunFailed,
     ProcessMemorySample,
     WindowsProcessMemoryProbe,
     frozen_failure_state,
+    validate_run_id,
 )
 from src.aurea_foundry.real_model_pilot import (
     INFORMATION_STATE_TOKENS,
     FrozenPilotProtocol,
     PilotDeterministicAssessor,
     PilotIntegrityError,
+    PilotProtocolError,
     PreflightApproval,
     RealModelPilotAdapter,
     TransportResult,
@@ -29,7 +34,10 @@ from src.aurea_foundry.real_model_pilot import (
     case_ref,
     load_frozen_protocol,
     pilot_execution_id,
+    promote_evidence,
     resolve_promoted_ref,
+    verify_execution_source_identity,
+    verify_frozen_corpus,
 )
 
 
@@ -155,6 +163,8 @@ class _FakeSession:
         self.pid = type(self).next_pid
         self.returncode: int | None = None
         self.stopped = False
+        self.condition_id = condition_id
+        self.attempt = attempt
         base = Path("server") / condition_id / f"attempt-{attempt}"
         self.evidence_refs = tuple(
             (base / name).as_posix()
@@ -238,6 +248,9 @@ class PilotExecutorTests(unittest.TestCase):
     def test_full_72_history_production_dress_rehearsal(self) -> None:
         sessions: list[_FakeSession] = []
         memory = _FakeMemoryProbe()
+        source_identity = verify_execution_source_identity(
+            REPOSITORY_ROOT, self.protocol
+        )
 
         def server_factory(command, root, condition_id, attempt):
             session = _FakeSession(command, root, condition_id, attempt)
@@ -255,9 +268,12 @@ class PilotExecutorTests(unittest.TestCase):
             root = Path(directory)
             engine = PilotExecutionEngine(
                 repository_root=REPOSITORY_ROOT,
-                generated_run_root=root / "outputs" / "DRESS-REHEARSAL",
+                generated_runs_root=root / "outputs",
                 durable_records_root=root / "fresh-checkout" / "records",
+                run_id="DRESS-REHEARSAL",
+                experiment_revision=1,
                 preflight_runner=lambda repository, protocol: _approval(protocol),
+                source_identity_verifier=lambda repository, protocol: source_identity,
                 port_guard=lambda host, port: None,
                 server_factory=server_factory,
                 readiness_guard=lambda session, evidence, protocol: None,
@@ -341,6 +357,18 @@ class PilotExecutorTests(unittest.TestCase):
             )
             self.assertGreaterEqual(memory_record["probe_failures_preserved"], 1)
             self.assertIsNotNone(memory_record["observed_max_private_usage_bytes"])
+            for condition in result.conditions:
+                hardware = condition.experiment["hardware"]
+                self.assertEqual("AMD Radeon RX 7600", hardware["gpu"])
+                for field in ("cpu", "vram_gb", "ram_gb"):
+                    self.assertEqual(
+                        "NOT_DETERMINABLE_FROM_RECORD", hardware[field]["state"]
+                    )
+                self.assertEqual(
+                    self.protocol.data["execution_source"]["aggregate_sha256"],
+                    condition.experiment["parameters"]
+                    ["execution_source_aggregate_sha256"],
+                )
 
     def test_preflight_and_startup_guards_abort_without_fabricated_cases(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -348,8 +376,10 @@ class PilotExecutorTests(unittest.TestCase):
             starts = []
             engine = PilotExecutionEngine(
                 repository_root=REPOSITORY_ROOT,
-                generated_run_root=root / "outputs",
+                generated_runs_root=root / "outputs",
                 durable_records_root=root / "records",
+                run_id="PREFLIGHT-FAILURE",
+                experiment_revision=1,
                 preflight_runner=lambda repository, protocol: (_ for _ in ()).throw(
                     PilotIntegrityError("changed model/runtime/device identity")
                 ),
@@ -365,18 +395,27 @@ class PilotExecutorTests(unittest.TestCase):
             starts = []
             engine = PilotExecutionEngine(
                 repository_root=REPOSITORY_ROOT,
-                generated_run_root=root / "outputs",
+                generated_runs_root=root / "outputs",
                 durable_records_root=root / "records",
+                run_id="OCCUPIED-PORT",
+                experiment_revision=1,
                 preflight_runner=lambda repository, protocol: _approval(protocol),
                 port_guard=lambda host, port: (_ for _ in ()).throw(
                     PilotIntegrityError("occupied fixed port")
                 ),
                 server_factory=lambda *args: starts.append(args),
             )
-            with self.assertRaises(PilotIntegrityError):
+            with self.assertRaises(PilotRunFailed) as raised:
                 engine.run()
             self.assertEqual([], starts)
             self.assertEqual([], list(root.rglob("raw-observations")))
+            failed = raised.exception.result.conditions[0].experiment
+            self.assertEqual("FAILED", failed["status"])
+            self.assertEqual([], failed["results"]["case_results"])
+            self.assertEqual(
+                "FAILED_STARTUP", failed["results"]["failures"][0]["classification"]
+            )
+            self.assertNotIn("repeatability", failed)
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -389,8 +428,10 @@ class PilotExecutorTests(unittest.TestCase):
 
             engine = PilotExecutionEngine(
                 repository_root=REPOSITORY_ROOT,
-                generated_run_root=root / "outputs",
+                generated_runs_root=root / "outputs",
                 durable_records_root=root / "records",
+                run_id="READINESS-FAILURE",
+                experiment_revision=1,
                 preflight_runner=lambda repository, protocol: _approval(protocol),
                 port_guard=lambda host, port: None,
                 server_factory=factory,
@@ -398,13 +439,348 @@ class PilotExecutorTests(unittest.TestCase):
                     PilotIntegrityError("wrong/dead listener process")
                 ),
             )
-            with self.assertRaises(PilotRunAborted):
+            with self.assertRaises(PilotRunFailed) as raised:
                 engine.run()
             self.assertTrue(sessions[0].stopped)
             self.assertEqual([], list(root.rglob("raw-observations")))
             abort = load_json(next(root.rglob("run-aborts/**/*.json")))
-            self.assertEqual("FAILED_STARTUP", abort["semantic_execution_state"])
-            self.assertEqual(0, abort["case_observations_created"])
+            self.assertEqual("FAILED_READINESS", abort["semantic_execution_state"])
+            self.assertEqual(0, abort["case_histories_preserved"])
+            failed = raised.exception.result.conditions[0].experiment
+            self.catalog.validate("experiment_record", failed)
+            self.assertEqual("FAILED", failed["status"])
+            self.assertNotIn("repeatability", failed)
+
+    def test_frozen_corpus_mutations_cannot_reach_server_startup(self) -> None:
+        mutations = ("altered", "added", "removed", "reordered", "content")
+        for mutation in mutations:
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                copied_root = (
+                    root / "repository" / self.protocol.data["corpus"]["root"]
+                )
+                copied_root.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copytree(CASE_ROOT, copied_root)
+                data = copy.deepcopy(self.protocol.data)
+                first = copied_root / data["corpus"]["case_artifacts"][0]["path"]
+                if mutation == "altered":
+                    case = load_json(first)
+                    case["case_id"] = "CEC-FOUNDATION-ALTERED"
+                    write_json(first, case)
+                elif mutation == "added":
+                    shutil.copyfile(first, copied_root / "CEC-FOUNDATION-ADDED.json")
+                elif mutation == "removed":
+                    first.unlink()
+                elif mutation == "reordered":
+                    data["corpus"]["case_artifacts"].reverse()
+                    data["corpus"]["case_refs"].reverse()
+                else:
+                    case = load_json(first)
+                    case["input"]["payload"]["task"] += " silently mutated"
+                    write_json(first, case)
+                mutated_protocol = FrozenPilotProtocol(data, self.protocol.sha256)
+                starts: list[Any] = []
+                engine = PilotExecutionEngine(
+                    repository_root=REPOSITORY_ROOT,
+                    generated_runs_root=root / "outputs",
+                    durable_records_root=root / "records",
+                    run_id=f"CORPUS-{mutation.upper()}",
+                    experiment_revision=1,
+                    corpus_verifier=lambda repository, protocol, catalog: verify_frozen_corpus(
+                        root / "repository", mutated_protocol, catalog
+                    ),
+                    preflight_runner=lambda repository, protocol: _approval(protocol),
+                    server_factory=lambda *args: starts.append(args),
+                )
+                with self.assertRaises(PilotIntegrityError):
+                    engine.run()
+                self.assertEqual([], starts)
+                self.assertFalse(engine.generated_run_root.exists())
+
+    def test_bound_source_mutations_cannot_reach_server_startup(self) -> None:
+        representatives = (
+            "src/aurea_foundry/pilot_executor.py",
+            "src/aurea_foundry/harness.py",
+            "src/aurea_foundry/real_model_pilot.py",
+            "schemas/experiment-record.v1.schema.json",
+        )
+        for relative in representatives:
+            with self.subTest(relative=relative), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                source_root = root / "source"
+                for bound_path in self.protocol.data["execution_source"]["files"]:
+                    destination = source_root / bound_path
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(REPOSITORY_ROOT / bound_path, destination)
+                with (source_root / relative).open("ab") as stream:
+                    stream.write(b"\nmutated source witness\n")
+                starts: list[Any] = []
+                engine = PilotExecutionEngine(
+                    repository_root=REPOSITORY_ROOT,
+                    generated_runs_root=root / "outputs",
+                    durable_records_root=root / "records",
+                    run_id="SOURCE-MUTATION",
+                    experiment_revision=1,
+                    source_identity_verifier=lambda repository, protocol: verify_execution_source_identity(
+                        source_root, protocol
+                    ),
+                    preflight_runner=lambda repository, protocol: _approval(protocol),
+                    server_factory=lambda *args: starts.append(args),
+                )
+                with self.assertRaises(PilotIntegrityError):
+                    engine.run()
+                self.assertEqual([], starts)
+                self.assertFalse(engine.generated_run_root.exists())
+
+    def test_run_and_promotion_roots_are_create_only_and_revisioned(self) -> None:
+        for unsafe in ("../escape", "..", "a/b", "a\\b", "", " space"):
+            with self.subTest(unsafe=unsafe), self.assertRaises(PilotIntegrityError):
+                validate_run_id(unsafe)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            existing_generated = root / "outputs" / "REUSED"
+            existing_generated.mkdir(parents=True)
+            engine = PilotExecutionEngine(
+                repository_root=REPOSITORY_ROOT,
+                generated_runs_root=root / "outputs",
+                durable_records_root=root / "records",
+                run_id="REUSED",
+                experiment_revision=1,
+                preflight_runner=lambda repository, protocol: _approval(protocol),
+            )
+            with self.assertRaises(PilotIntegrityError):
+                engine.run()
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            plan = self.protocol.data["experiment_records"][0]
+            collision = root / "records" / plan["experiment_id"] / "revision-1"
+            collision.mkdir(parents=True)
+            sentinel = collision / "existing.txt"
+            sentinel.write_bytes(b"existing history\r\n")
+            starts: list[Any] = []
+            engine = PilotExecutionEngine(
+                repository_root=REPOSITORY_ROOT,
+                generated_runs_root=root / "outputs",
+                durable_records_root=root / "records",
+                run_id="DURABLE-COLLISION",
+                experiment_revision=1,
+                preflight_runner=lambda repository, protocol: _approval(protocol),
+                server_factory=lambda *args: starts.append(args),
+            )
+            with self.assertRaises(PilotIntegrityError):
+                engine.run()
+            self.assertEqual(b"existing history\r\n", sentinel.read_bytes())
+            self.assertEqual([], starts)
+
+            source = root / "promotion-source"
+            write_json(source / "evidence.json", {"new": True})
+            with self.assertRaises(PilotProtocolError):
+                promote_evidence(source, collision, ["evidence.json"])
+            self.assertEqual(b"existing history\r\n", sentinel.read_bytes())
+            revision_two = collision.parent / "revision-2"
+            promote_evidence(source, revision_two, ["evidence.json"])
+            self.assertTrue((revision_two / "evidence.json").is_file())
+
+    def test_internal_failure_after_three_histories_is_durable_and_exact(self) -> None:
+        class ExplodingTransport:
+            def __init__(self) -> None:
+                self.delegate = _DressTransport(
+                    "PRIMARY_NON_THINKING", 1, self_outer.cases
+                )
+                self.calls = 0
+
+            def post(self, url, body, timeout_seconds):
+                self.calls += 1
+                if self.calls == 4:
+                    raise ValueError("injected executor failure after three histories")
+                return self.delegate.post(url, body, timeout_seconds)
+
+        self_outer = self
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sessions: list[_FakeSession] = []
+            transport = ExplodingTransport()
+            engine = PilotExecutionEngine(
+                repository_root=REPOSITORY_ROOT,
+                generated_runs_root=root / "outputs",
+                durable_records_root=root / "records",
+                run_id="FAILED-AFTER-THREE",
+                experiment_revision=1,
+                preflight_runner=lambda repository, protocol: _approval(protocol),
+                port_guard=lambda host, port: None,
+                server_factory=lambda command, evidence, condition, attempt: (
+                    sessions.append(_FakeSession(command, evidence, condition, attempt))
+                    or sessions[-1]
+                ),
+                readiness_guard=lambda session, evidence, protocol: None,
+                transport_factory=lambda condition, attempt: transport,
+                memory_probe=_FakeMemoryProbe(),
+                background_memory_sampling=False,
+            )
+            with self.assertRaises(PilotRunFailed) as raised:
+                engine.run()
+            result = raised.exception.result.conditions[0]
+            failed = result.experiment
+            self.catalog.validate("experiment_record", failed)
+            self.assertEqual("FAILED", failed["status"])
+            self.assertEqual(3, len(result.histories))
+            self.assertEqual(3, len(failed["results"]["case_results"]))
+            self.assertEqual(3, len(failed["derivation_chain_refs"]))
+            self.assertNotIn("repeatability", failed)
+            procedure = next(
+                item for item in failed["results"]["failures"]
+                if item["classification"] == "FAILED_EXECUTOR"
+            )
+            self.assertEqual("CEC-FOUNDATION-004@1", procedure["case_ref"])
+            self.assertTrue(procedure["evidence_refs"])
+            for ref in procedure["evidence_refs"]:
+                resolve_promoted_ref(result.durable_root, ref)
+
+    def test_unexpected_server_termination_is_not_mislabeled_as_transport(self) -> None:
+        class DiesAfterThree(_FakeSession):
+            def __init__(self, *args):
+                super().__init__(*args)
+                self.poll_calls = 0
+
+            def poll(self):
+                self.poll_calls += 1
+                if self.poll_calls == 4:
+                    self.returncode = 17
+                return self.returncode
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            engine = PilotExecutionEngine(
+                repository_root=REPOSITORY_ROOT,
+                generated_runs_root=root / "outputs",
+                durable_records_root=root / "records",
+                run_id="SERVER-TERMINATION",
+                experiment_revision=1,
+                preflight_runner=lambda repository, protocol: _approval(protocol),
+                port_guard=lambda host, port: None,
+                server_factory=lambda *args: DiesAfterThree(*args),
+                readiness_guard=lambda session, evidence, protocol: None,
+                transport_factory=lambda condition, attempt: _DressTransport(
+                    condition, attempt, self.cases
+                ),
+                memory_probe=_FakeMemoryProbe(),
+                background_memory_sampling=False,
+            )
+            with self.assertRaises(PilotRunFailed) as raised:
+                engine.run()
+            condition = raised.exception.result.conditions[0]
+            self.assertEqual(3, len(condition.histories))
+            classifications = {
+                item["classification"]
+                for item in condition.experiment["results"]["failures"]
+            }
+            self.assertIn("FAILED_SERVER_TERMINATION", classifications)
+            self.assertNotIn("FAILED_TRANSPORT", classifications)
+
+    def test_completed_linked_condition_survives_second_condition_failure(self) -> None:
+        sessions: list[_FakeSession] = []
+
+        def factory(command, evidence, condition, attempt):
+            session = _FakeSession(command, evidence, condition, attempt)
+            sessions.append(session)
+            return session
+
+        def readiness(session, evidence, protocol):
+            if session.condition_id == "TEMPERATURE_ZERO_REPEATABILITY":
+                raise PilotIntegrityError("injected second-condition readiness failure")
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            engine = PilotExecutionEngine(
+                repository_root=REPOSITORY_ROOT,
+                generated_runs_root=root / "outputs",
+                durable_records_root=root / "records",
+                run_id="LINKED-FAILURE",
+                experiment_revision=1,
+                preflight_runner=lambda repository, protocol: _approval(protocol),
+                port_guard=lambda host, port: None,
+                server_factory=factory,
+                readiness_guard=readiness,
+                transport_factory=lambda condition, attempt: _DressTransport(
+                    condition, attempt, self.cases
+                ),
+                memory_probe=_FakeMemoryProbe(),
+                background_memory_sampling=False,
+            )
+            with self.assertRaises(PilotRunFailed) as raised:
+                engine.run()
+            conditions = raised.exception.result.conditions
+            self.assertEqual(2, len(conditions))
+            self.assertEqual("COMPLETED", conditions[0].experiment["status"])
+            self.assertEqual("FAILED", conditions[1].experiment["status"])
+            self.assertEqual(36, len(conditions[0].histories))
+            self.assertEqual(0, len(conditions[1].histories))
+            completed_bytes = (
+                conditions[0].durable_root / "experiment-record.v1.json"
+            ).read_bytes()
+            self.assertEqual(
+                completed_bytes,
+                (conditions[0].durable_root / "experiment-record.v1.json").read_bytes(),
+            )
+            self.assertNotIn("repeatability", conditions[1].experiment)
+
+    def test_finalization_and_promotion_failures_become_durable_failed_records(self) -> None:
+        for phase in ("finalization", "promotion"):
+            with self.subTest(phase=phase), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                sessions: list[_FakeSession] = []
+                promotion_calls = 0
+
+                def factory(command, evidence, condition, attempt):
+                    session = _FakeSession(command, evidence, condition, attempt)
+                    sessions.append(session)
+                    return session
+
+                def fail_once(generated, durable, refs):
+                    nonlocal promotion_calls
+                    promotion_calls += 1
+                    if promotion_calls == 1:
+                        raise OSError("injected promotion finalization failure")
+                    return promote_evidence(generated, durable, refs)
+
+                engine = PilotExecutionEngine(
+                    repository_root=REPOSITORY_ROOT,
+                    generated_runs_root=root / "outputs",
+                    durable_records_root=root / "records",
+                    run_id=f"{phase.upper()}-FAILURE",
+                    experiment_revision=1,
+                    preflight_runner=lambda repository, protocol: _approval(protocol),
+                    port_guard=lambda host, port: None,
+                    server_factory=factory,
+                    readiness_guard=lambda session, evidence, protocol: None,
+                    transport_factory=lambda condition, attempt: _DressTransport(
+                        condition, attempt, self.cases
+                    ),
+                    memory_probe=_FakeMemoryProbe(),
+                    background_memory_sampling=False,
+                    finalization_guard=(
+                        (lambda condition: (_ for _ in ()).throw(
+                            ValueError("injected finalization failure")
+                        )) if phase == "finalization" else None
+                    ),
+                    promoter=fail_once if phase == "promotion" else promote_evidence,
+                )
+                with self.assertRaises(PilotRunFailed) as raised:
+                    engine.run()
+                failed = raised.exception.result.conditions[0].experiment
+                self.catalog.validate("experiment_record", failed)
+                self.assertEqual("FAILED", failed["status"])
+                expected = (
+                    "FAILED_FINALIZATION" if phase == "finalization"
+                    else "FAILED_PROMOTION"
+                )
+                self.assertTrue(any(
+                    item["classification"] == expected
+                    for item in failed["results"]["failures"]
+                ))
+                self.assertNotIn("repeatability", failed)
 
     def test_all_frozen_failure_classifications_are_deterministic(self) -> None:
         expected = {
