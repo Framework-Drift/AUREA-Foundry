@@ -27,6 +27,8 @@ This repository must never contain:
 
 Small text artifacts may be stored directly.
 
+External artifacts require recorded provenance.
+
 Large artifacts such as:
 
 - Model weights.
@@ -36,9 +38,9 @@ Large artifacts such as:
 
 should normally be represented through manifests containing:
 
-- Name.
+- Exact artifact identity.
 - Source.
-- Version.
+- Revision or version.
 - Hash.
 - License.
 - Acquisition date.
@@ -54,10 +56,10 @@ Experiments should preserve:
 - Hypothesis or evaluation question.
 - Environment.
 - Hardware.
-- Software versions.
-- Parameters.
+- Runtime and software versions.
+- Exact arguments and parameters.
 - Measured results.
-- Failures.
+- Failure cases.
 - Limitations.
 - Derivation chain where applicable.
 
