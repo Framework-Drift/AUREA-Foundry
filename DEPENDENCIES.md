@@ -18,7 +18,7 @@ Do not add a package merely because it is convenient. Add a dependency when the 
 
 Pinned in `requirements-dev.txt`:
 
-- `jsonschema==4.26.0` — validates the versioned JSON Schemas against JSON Schema Draft 2020-12 and validates synthetic/example records without relying only on the repository's dependency-free subset checker.
+- `jsonschema==4.26.0` — validates every versioned JSON Schema against JSON Schema Draft 2020-12 and validates the synthetic/example records with the same real validator. Semantic fires-controls remain separate where schema validation cannot compare cross-record values.
 
 ## Capability-specific dependencies
 

@@ -20,9 +20,7 @@
     "parameters",
     "started_at",
     "completed_at",
-    "results",
-    "derivation_chain_refs",
-    "repeatability"
+    "results"
   ],
   "properties": {
     "schema_version": {
@@ -90,6 +88,54 @@
       }
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "PLANNED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "derivation_chain_refs"
+              ]
+            },
+            {
+              "required": [
+                "repeatability"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "COMPLETED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "derivation_chain_refs",
+          "repeatability"
+        ]
+      }
+    }
+  ],
   "$defs": {
     "nonempty_string": {
       "type": "string",

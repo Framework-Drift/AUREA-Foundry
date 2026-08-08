@@ -1,4 +1,4 @@
-"""Dependency-free structural tests for the Foundry schema foundation."""
+"""Draft 2020-12 and semantic tests for the Foundry schema foundation."""
 
 from __future__ import annotations
 
@@ -7,6 +7,9 @@ import json
 import unittest
 from pathlib import Path
 from typing import Any
+
+from jsonschema import Draft202012Validator
+from jsonschema.exceptions import ValidationError
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -43,148 +46,17 @@ AEC_FIELDS = {
 AEC_REQUIRED_FIELDS = {"case_id", "revision", "category", "input"}
 
 
-class SchemaValidationError(AssertionError):
-    """A synthetic record violates the schema subset used in this repository."""
+class DerivationSemanticError(AssertionError):
+    """A derivation chain violates a cross-step inheritance requirement."""
 
 
-def _json_type_matches(value: Any, expected: str) -> bool:
-    if expected == "object":
-        return isinstance(value, dict)
-    if expected == "array":
-        return isinstance(value, list)
-    if expected == "string":
-        return isinstance(value, str)
-    if expected == "boolean":
-        return isinstance(value, bool)
-    if expected == "integer":
-        return isinstance(value, int) and not isinstance(value, bool)
-    if expected == "number":
-        return isinstance(value, (int, float)) and not isinstance(value, bool)
-    if expected == "null":
-        return value is None
-    raise SchemaValidationError(f"unsupported JSON type in test validator: {expected}")
+def _validate(schema: dict[str, Any], value: Any) -> None:
+    """Validate a record with the declared Draft 2020-12 implementation."""
 
-
-def _resolve_local_ref(root: dict[str, Any], reference: str) -> Any:
-    if not reference.startswith("#/"):
-        raise SchemaValidationError(f"test validator only resolves local refs: {reference}")
-    resolved: Any = root
-    for segment in reference[2:].split("/"):
-        resolved = resolved[segment.replace("~1", "/").replace("~0", "~")]
-    return resolved
-
-
-def _passes(schema: Any, value: Any, root: dict[str, Any]) -> bool:
-    try:
-        _validate(schema, value, root)
-    except SchemaValidationError:
-        return False
-    return True
-
-
-def _validate(
-    schema: Any,
-    value: Any,
-    root: dict[str, Any] | None = None,
-    path: str = "$",
-) -> None:
-    """Validate the JSON Schema features exercised by the synthetic records.
-
-    This is intentionally a test helper, not a runtime validator. Foundry does
-    not add a JSON Schema dependency in this pass.
-    """
-
-    if schema is True:
-        return
-    if schema is False:
-        raise SchemaValidationError(f"{path}: false schema")
-    if not isinstance(schema, dict):
-        raise SchemaValidationError(f"{path}: schema is not an object or boolean")
-    root = schema if root is None else root
-
-    if "$ref" in schema:
-        _validate(_resolve_local_ref(root, schema["$ref"]), value, root, path)
-        return
-
-    expected_type = schema.get("type")
-    if expected_type is not None:
-        expected_types = (
-            expected_type if isinstance(expected_type, list) else [expected_type]
-        )
-        if not any(_json_type_matches(value, item) for item in expected_types):
-            raise SchemaValidationError(
-                f"{path}: expected type {expected_types}, got {type(value).__name__}"
-            )
-
-    if "const" in schema and value != schema["const"]:
-        raise SchemaValidationError(
-            f"{path}: expected const {schema['const']!r}, got {value!r}"
-        )
-    if "enum" in schema and value not in schema["enum"]:
-        raise SchemaValidationError(f"{path}: {value!r} is not in enum")
-
-    if isinstance(value, str) and len(value) < schema.get("minLength", 0):
-        raise SchemaValidationError(f"{path}: string is shorter than minLength")
-    if isinstance(value, (int, float)) and not isinstance(value, bool):
-        if "minimum" in schema and value < schema["minimum"]:
-            raise SchemaValidationError(f"{path}: value is below minimum")
-        if "exclusiveMinimum" in schema and value <= schema["exclusiveMinimum"]:
-            raise SchemaValidationError(f"{path}: value is not above exclusiveMinimum")
-
-    if isinstance(value, list):
-        if len(value) < schema.get("minItems", 0):
-            raise SchemaValidationError(f"{path}: array is shorter than minItems")
-        if "maxItems" in schema and len(value) > schema["maxItems"]:
-            raise SchemaValidationError(f"{path}: array is longer than maxItems")
-        if schema.get("uniqueItems"):
-            canonical = [json.dumps(item, sort_keys=True) for item in value]
-            if len(canonical) != len(set(canonical)):
-                raise SchemaValidationError(f"{path}: array items are not unique")
-        if "items" in schema:
-            for index, item in enumerate(value):
-                _validate(schema["items"], item, root, f"{path}[{index}]")
-
-    if isinstance(value, dict):
-        required = set(schema.get("required", []))
-        missing = required - set(value)
-        if missing:
-            raise SchemaValidationError(f"{path}: missing required {sorted(missing)}")
-        if len(value) < schema.get("minProperties", 0):
-            raise SchemaValidationError(f"{path}: object has too few properties")
-
-        properties = schema.get("properties", {})
-        for name, property_schema in properties.items():
-            if name in value:
-                _validate(property_schema, value[name], root, f"{path}.{name}")
-
-        extras = set(value) - set(properties)
-        additional = schema.get("additionalProperties", True)
-        if additional is False and extras:
-            raise SchemaValidationError(
-                f"{path}: additional properties are closed: {sorted(extras)}"
-            )
-        if isinstance(additional, dict):
-            for name in extras:
-                _validate(additional, value[name], root, f"{path}.{name}")
-        if "propertyNames" in schema:
-            for name in value:
-                _validate(schema["propertyNames"], name, root, f"{path}.<name>")
-
-    for subschema in schema.get("allOf", []):
-        _validate(subschema, value, root, path)
-    if "anyOf" in schema:
-        if not any(_passes(item, value, root) for item in schema["anyOf"]):
-            raise SchemaValidationError(f"{path}: no anyOf branch matched")
-    if "oneOf" in schema:
-        matches = sum(_passes(item, value, root) for item in schema["oneOf"])
-        if matches != 1:
-            raise SchemaValidationError(f"{path}: expected one oneOf match, got {matches}")
-    if "not" in schema and _passes(schema["not"], value, root):
-        raise SchemaValidationError(f"{path}: forbidden by not schema")
-    if "if" in schema:
-        branch = "then" if _passes(schema["if"], value, root) else "else"
-        if branch in schema:
-            _validate(schema[branch], value, root, path)
+    Draft202012Validator(
+        schema,
+        format_checker=Draft202012Validator.FORMAT_CHECKER,
+    ).validate(value)
 
 
 def _walk_schema(node: Any, path: tuple[str, ...] = ()):
@@ -219,15 +91,15 @@ def _assert_derivation_preserves_upstream(chain: dict[str, Any]) -> None:
             for item in step["preserved_upstream_statuses"]
         }
         if upstream != set(preserved):
-            raise SchemaValidationError(
+            raise DerivationSemanticError(
                 f"{step['step_id']} does not preserve every upstream step status"
             )
         for upstream_id, preserved_status in preserved.items():
             if upstream_id not in steps:
-                raise SchemaValidationError(f"unknown upstream step {upstream_id}")
+                raise DerivationSemanticError(f"unknown upstream step {upstream_id}")
             actual_status = steps[upstream_id]["output_epistemic_status"]
             if preserved_status != actual_status:
-                raise SchemaValidationError(
+                raise DerivationSemanticError(
                     f"{step['step_id']} changed {upstream_id} from "
                     f"{actual_status} to {preserved_status}"
                 )
@@ -494,8 +366,6 @@ class SchemaFoundationTests(unittest.TestCase):
                 "environment",
                 "parameters",
                 "results",
-                "derivation_chain_refs",
-                "repeatability",
             },
             "derivation_chain": {
                 "schema_version",
@@ -538,6 +408,11 @@ class SchemaFoundationTests(unittest.TestCase):
                 self.assertIs(schema["additionalProperties"], False)
                 self.assertTrue(expected_required[name].issubset(set(schema["required"])))
 
+    def test_all_schemas_pass_draft_2020_12_check_schema(self) -> None:
+        for name, schema in self.schemas.items():
+            with self.subTest(schema=name):
+                Draft202012Validator.check_schema(schema)
+
     def test_every_declared_object_vocabulary_states_its_closure_policy(self) -> None:
         for schema_name, schema in self.schemas.items():
             for path, node in _walk_schema(schema):
@@ -552,8 +427,90 @@ class SchemaFoundationTests(unittest.TestCase):
 
                 closed_control = copy.deepcopy(self.records[name])
                 closed_control["unexpected_schema_field"] = True
-                with self.assertRaises(SchemaValidationError):
+                with self.assertRaises(ValidationError):
                     _validate(schema, closed_control)
+
+    def test_not_acquired_manifest_accepts_only_explicit_unresolved_hash(self) -> None:
+        schema = self.schemas["capability_manifest"]
+        manifest = copy.deepcopy(self.records["capability_manifest"])
+        artifact = manifest["artifacts"][0]
+        artifact["hash"] = {
+            "state": "UNKNOWN",
+            "reason": "artifact has not been acquired, so no bytes are available",
+        }
+        artifact["acquisition"] = {
+            "status": "NOT_ACQUIRED",
+            "acquired_at": {
+                "state": "ABSENT",
+                "reason": "acquisition has not occurred",
+            },
+            "method": {
+                "state": "ABSENT",
+                "reason": "acquisition has not occurred",
+            },
+            "storage_location": {
+                "state": "ABSENT",
+                "reason": "artifact is not stored locally",
+            },
+        }
+        _validate(schema, manifest)
+
+        omitted_hash = copy.deepcopy(manifest)
+        del omitted_hash["artifacts"][0]["hash"]
+        with self.assertRaises(ValidationError):
+            _validate(schema, omitted_hash)
+
+        falsely_acquired = copy.deepcopy(manifest)
+        falsely_acquired["artifacts"][0]["acquisition"]["status"] = "ACQUIRED"
+        with self.assertRaises(ValidationError):
+            _validate(schema, falsely_acquired)
+
+    def test_planned_experiment_has_no_unperformed_provenance_claims(self) -> None:
+        schema = self.schemas["experiment_record"]
+        planned = copy.deepcopy(self.records["experiment_record"])
+        planned["status"] = "PLANNED"
+        planned["started_at"] = {
+            "state": "ABSENT",
+            "reason": "the planned experiment has not started",
+        }
+        planned["completed_at"] = {
+            "state": "ABSENT",
+            "reason": "the planned experiment has not completed",
+        }
+        planned["results"] = {
+            "measurements": [],
+            "case_results": [],
+            "failures": [],
+            "abstentions": [],
+        }
+        claimed_derivation = planned.pop("derivation_chain_refs")
+        claimed_repeatability = planned.pop("repeatability")
+        _validate(schema, planned)
+
+        with_derivation_claim = copy.deepcopy(planned)
+        with_derivation_claim["derivation_chain_refs"] = claimed_derivation
+        with self.assertRaises(ValidationError):
+            _validate(schema, with_derivation_claim)
+
+        with_attempt_claim = copy.deepcopy(planned)
+        with_attempt_claim["repeatability"] = claimed_repeatability
+        with self.assertRaises(ValidationError):
+            _validate(schema, with_attempt_claim)
+
+    def test_completed_experiment_requires_observed_provenance(self) -> None:
+        schema = self.schemas["experiment_record"]
+        completed = self.records["experiment_record"]
+        _validate(schema, completed)
+
+        without_derivation = copy.deepcopy(completed)
+        del without_derivation["derivation_chain_refs"]
+        with self.assertRaises(ValidationError):
+            _validate(schema, without_derivation)
+
+        without_repeatability = copy.deepcopy(completed)
+        del without_repeatability["repeatability"]
+        with self.assertRaises(ValidationError):
+            _validate(schema, without_repeatability)
 
     def test_dossier_standing_and_export_flags_cannot_be_true(self) -> None:
         schema = self.schemas["capability_dossier"]
@@ -570,7 +527,7 @@ class SchemaFoundationTests(unittest.TestCase):
 
             fires_control = copy.deepcopy(self.records["capability_dossier"])
             fires_control["standing"][flag] = True
-            with self.assertRaises(SchemaValidationError):
+            with self.assertRaises(ValidationError):
                 _validate(schema, fires_control)
 
     def test_capability_and_experiment_records_reject_authority_fields(self) -> None:
@@ -580,17 +537,17 @@ class SchemaFoundationTests(unittest.TestCase):
 
             fires_control = copy.deepcopy(self.records[name])
             fires_control["trust_weight"] = 0.9
-            with self.assertRaises(SchemaValidationError):
+            with self.assertRaises(ValidationError):
                 _validate(schema, fires_control)
 
         parameter_control = copy.deepcopy(self.records["experiment_record"])
         parameter_control["parameters"]["arbitration_weight"] = 1
-        with self.assertRaises(SchemaValidationError):
+        with self.assertRaises(ValidationError):
             _validate(self.schemas["experiment_record"], parameter_control)
 
         nested_parameter_control = copy.deepcopy(self.records["experiment_record"])
         nested_parameter_control["parameters"]["nested"] = {"trust_weight": 0.9}
-        with self.assertRaises(SchemaValidationError):
+        with self.assertRaises(ValidationError):
             _validate(self.schemas["experiment_record"], nested_parameter_control)
 
     def test_derivation_preserves_upstream_status_through_deterministic_work(self) -> None:
@@ -600,14 +557,14 @@ class SchemaFoundationTests(unittest.TestCase):
 
         flattened = copy.deepcopy(chain)
         flattened["steps"][-1]["preserved_upstream_statuses"] = []
-        with self.assertRaises(SchemaValidationError):
+        with self.assertRaises(ValidationError):
             _validate(self.schemas["derivation_chain"], flattened)
 
         upgraded = copy.deepcopy(chain)
         upgraded["steps"][-1]["preserved_upstream_statuses"][0][
             "epistemic_status"
         ] = "OBSERVED"
-        with self.assertRaises(SchemaValidationError):
+        with self.assertRaises(DerivationSemanticError):
             _assert_derivation_preserves_upstream(upgraded)
 
     def test_capability_and_aurea_cases_are_structurally_distinct(self) -> None:
@@ -620,9 +577,9 @@ class SchemaFoundationTests(unittest.TestCase):
         self.assertEqual(capability_schema["properties"]["input"]["$ref"], "#/$defs/case_material")
         self.assertEqual(aurea_schema["properties"]["input"]["type"], "string")
 
-        with self.assertRaises(SchemaValidationError):
+        with self.assertRaises(ValidationError):
             _validate(aurea_schema, self.records["capability_case"])
-        with self.assertRaises(SchemaValidationError):
+        with self.assertRaises(ValidationError):
             _validate(capability_schema, self.records["aurea_case"])
 
     def test_aurea_case_surface_matches_live_ruling77_without_copied_enums(self) -> None:

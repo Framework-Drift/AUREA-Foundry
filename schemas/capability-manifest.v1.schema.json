@@ -269,7 +269,14 @@
           "$ref": "#/$defs/revision"
         },
         "hash": {
-          "$ref": "#/$defs/hash"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/hash"
+            },
+            {
+              "$ref": "#/$defs/missing_state"
+            }
+          ]
         },
         "license": {
           "$ref": "#/$defs/license"
@@ -277,7 +284,35 @@
         "acquisition": {
           "$ref": "#/$defs/acquisition"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "acquisition": {
+                "properties": {
+                  "status": {
+                    "const": "ACQUIRED"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              }
+            },
+            "required": [
+              "acquisition"
+            ]
+          },
+          "then": {
+            "properties": {
+              "hash": {
+                "$ref": "#/$defs/hash"
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

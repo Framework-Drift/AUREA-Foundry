@@ -13,4 +13,6 @@ These JSON Schemas use JSON Schema Draft 2020-12 and carry independent `v1` file
 
 The two case schemas are deliberately distinct. Capability-evaluation cases use Foundry-owned expectation and fabrication-trap structures. AUREA evaluation cases retain the exact Ruling 77 field surface. Their path names and fact keys remain validated by AUREA's governed runner; Foundry does not copy those live vocabularies or define a parallel disposition vocabulary.
 
+Artifact hashes remain explicit: an acquired artifact requires a concrete algorithm and digest, while a not-yet-acquired artifact may record an honest missing-information state. Experiment lifecycle requirements are also status-aware: planned experiments cannot claim derivation or repeatability work that has not occurred, while completed experiments require both records.
+
 No schema grants standing, trust, arbitration weight, corroboration weight, goal authority, or architectural authority. Unsupported or missing information remains explicit rather than fabricated.

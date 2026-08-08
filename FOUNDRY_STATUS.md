@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Schema foundation implemented / Independent review found corrective work before corpus authoring
+Schema foundation corrective implementation complete / Awaiting independent re-review
 
 ## Remote repository
 
@@ -26,15 +26,21 @@ Schema foundation implemented / Independent review found corrective work before 
 - Versioned JSON Schema foundations established for capability manifests, experiment records, derivation chains, capability dossiers, capability-evaluation cases, and AUREA evaluation cases.
 - The AUREA evaluation-case schema is anchored to the live Ruling 77 runner field surface without copying its governed path or fact vocabularies.
 - Initial schema tests and fires-controls established.
+- Pre-acquisition manifests can record an explicit unresolved hash without fabrication; acquired artifacts still require a concrete hash.
+- Planned experiments cannot claim unperformed derivation or repeatability work; completed experiments require both provenance records.
+- Every schema now passes Draft 2020-12 `check_schema` validation through `jsonschema==4.26.0`.
+- Synthetic records and lifecycle negative witnesses now run through the real Draft 2020-12 validator.
 
-## Independent schema review findings
+## Corrective pass result
 
-The schema foundation is not yet accepted for corpus authoring. Review found two lifecycle/ABSENT defects that the current green tests do not exercise:
+The corrective implementation addresses both independent review findings:
 
-1. `capability-manifest.v1.schema.json` permits `acquisition.status = NOT_ACQUIRED` while requiring a concrete artifact hash digest. For artifacts whose checksum is not knowable before acquisition, this can force a fabricated value instead of an honest unresolved state.
-2. `experiment-record.v1.schema.json` permits `status = PLANNED` while requiring a nonempty derivation-chain reference set and repeatability with `attempt_count >= 1`. A genuinely planned experiment has not yet produced either fact, so the schema can force records of work that has not occurred.
+1. `capability-manifest.v1.schema.json` keeps `hash` explicit but permits a missing-information record when `acquisition.status = NOT_ACQUIRED`; `ACQUIRED` still requires a concrete algorithm and digest.
+2. `experiment-record.v1.schema.json` forbids derivation-chain and repeatability claims while `PLANNED`, and requires both nonempty provenance records when `COMPLETED`.
 
-The current schema test helper validates only an exercised subset of JSON Schema. `jsonschema==4.26.0` is now declared as a development dependency so the corrective pass can add full Draft 2020-12 schema/meta-schema validation while retaining separate semantic fires-controls for cross-record/derivation properties.
+The repository-authored partial validator has been replaced by `jsonschema==4.26.0` for Draft 2020-12 meta-schema and instance validation. Separate semantic fires-controls still verify derivation-status inheritance across steps, which JSON Schema cannot compare by value.
+
+This builder pass does not mark the schema foundation accepted; independent re-review remains required before corpus authoring.
 
 ## Not completed
 
@@ -46,8 +52,8 @@ The current schema test helper validates only an exercised subset of JSON Schema
 - No AUREA integration exists.
 - No real manifest, experiment, derivation, dossier, or corpus records created.
 - No capability-evaluation corpus or external AUREA evaluation case authored.
-- Schema foundation corrective review is not yet closed.
+- Independent re-review of the schema corrective implementation has not occurred.
 
 ## Next phase
 
-`SCHEMA_FOUNDATION` corrective pass: repair the pre-acquisition/planned-experiment honesty defects, validate all schemas with the declared Draft 2020-12 validator, preserve semantic derivation fires-controls, and re-run the full Foundry suite. Corpus authoring begins only after that review closes.
+Independent review of the `SCHEMA_FOUNDATION` corrective implementation. Corpus authoring begins only if that review accepts the corrected foundation.
