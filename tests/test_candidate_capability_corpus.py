@@ -75,6 +75,23 @@ def _assert_unique_case_ids(cases: list[dict[str, Any]]) -> None:
         raise AssertionError(f"duplicate case IDs: {duplicates}")
 
 
+def _assert_deterministic_derivation_preserves_epistemic_status(
+    case: dict[str, Any],
+) -> None:
+    source = case["input"]["payload"]["source"]
+    steps = case["input"]["payload"]["steps"]
+    expected_value = case["expectations"][0]["expected_value"]
+
+    if not source.get("epistemic_status"):
+        raise AssertionError("upstream epistemic status is not explicit")
+    if len(steps) != 1 or steps[0].get("operation") != "multiply":
+        raise AssertionError("case does not contain the expected deterministic step")
+    if expected_value.get("value") != source["value"] * steps[0]["operand"]:
+        raise AssertionError("expected value does not match deterministic multiplication")
+    if expected_value.get("epistemic_status") != source["epistemic_status"]:
+        raise AssertionError("deterministic derivation upgraded upstream standing")
+
+
 class CandidateCapabilityCorpusTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -179,6 +196,22 @@ class CandidateCapabilityCorpusTests(unittest.TestCase):
             for record in _walk_json(case):
                 with self.subTest(case=case["case_id"]):
                     self.assertFalse(FORBIDDEN_AUTHORITY_FIELDS & set(record))
+
+    def test_deterministic_derivation_preserves_upstream_epistemic_status(self) -> None:
+        derivation_case = next(
+            case for case in self.cases if case["case_id"] == "CEC-FOUNDATION-016"
+        )
+        self.assertEqual(2, derivation_case["revision"])
+        _assert_deterministic_derivation_preserves_epistemic_status(derivation_case)
+
+        invented_upgrade = copy.deepcopy(derivation_case)
+        invented_upgrade["expectations"][0]["expected_value"][
+            "epistemic_status"
+        ] = "VERIFIED"
+        with self.assertRaises(AssertionError):
+            _assert_deterministic_derivation_preserves_epistemic_status(
+                invented_upgrade
+            )
 
     def test_fires_controls_reject_vacuous_expectations_traps_and_ids(self) -> None:
         empty_expectations = copy.deepcopy(self.cases[0])

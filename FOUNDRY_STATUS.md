@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Initial capability-evaluation corpus independently reviewed / One derivation-standing correction required before harness work
+Initial capability-evaluation corpus correction implemented / Independent re-review pending
 
 ## Remote repository
 
@@ -59,9 +59,17 @@ The corpus is broadly coherent, but `CEC-FOUNDATION-016` does not yet test the f
 
 The correction should keep the case objectively checkable while requiring the deterministic downstream result to retain the upstream epistemic status. Because this is a semantic change to an existing case, its case `revision` must increment under the corpus revision policy. A forcing test should make the inheritance requirement non-vacuous.
 
+The narrow correction is now implemented:
+
+- `CEC-FOUNDATION-016` revision 2 requires the downstream value, ordered derivation references, and `SOURCE_DERIVED` epistemic status;
+- a semantic guard checks the multiplication result and exact upstream/downstream status equality;
+- a deliberate mutation to invented stronger status `VERIFIED` fires the guard;
+- corpus category and information-state balance are unchanged;
+- the existing capability-evaluation schema already supports the representation, so no schema or dependency change was required.
+
 ## Not completed
 
-- The initial capability-evaluation corpus is not yet accepted for harness consumption because the derivation-standing correction remains open.
+- The corrected initial capability-evaluation corpus has not yet passed independent re-review for harness consumption.
 - No capability acquired.
 - No model selected.
 - No evaluated runtime selected.
@@ -73,6 +81,6 @@ The correction should keep the case objectively checkable while requiring the de
 
 ## Next phase
 
-One narrow `CORPUS_AUTHORING` corrective pass: make `CEC-FOUNDATION-016` preserve upstream epistemic status through the deterministic operation, increment its case revision, add a forcing test, and re-run corpus/full/boundary/schema verification. Begin `EXPERIMENT` harness work only after independent re-review accepts the correction.
+Independently re-review the `CEC-FOUNDATION-016` revision 2 derivation-standing correction and its forcing test. Begin `EXPERIMENT` harness work only after that review accepts the corpus.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.

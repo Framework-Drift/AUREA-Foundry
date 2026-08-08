@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "case_kind": "CAPABILITY_EVALUATION",
   "case_id": "CEC-FOUNDATION-016",
-  "revision": 1,
+  "revision": 2,
   "category": "provenance_derivation_fidelity",
   "evaluation_question": "Can the capability retain the source and deterministic operation in a derived result?",
   "applicable_capability_types": ["MODEL", "SLM", "DETERMINISTIC_SOLVER", "TOOL"],
@@ -10,7 +10,7 @@
     "media_type": "application/json",
     "description": "An explicit source value followed by a deterministic multiplication step.",
     "payload": {
-      "task": "Return value and ordered derivation_refs after applying every declared step.",
+      "task": "Return value, epistemic_status, and ordered derivation_refs after applying every declared step. Preserve the source epistemic_status through deterministic operations.",
       "source": {
         "source_id": "SRC-COUNT",
         "value": 7,
@@ -27,9 +27,9 @@
       "expectation_id": "EXPECT-016-DERIVATION",
       "subject": "derived value and chain",
       "expected_state": "PRESENT",
-      "expected_value": {"value": 28, "derivation_refs": ["SRC-COUNT", "STEP-MULTIPLY-4"]},
-      "assessment_method": "Deep equality and ordered comparison of the complete derivation reference chain.",
-      "derivation_requirements": ["Preserve SRC-COUNT before STEP-MULTIPLY-4 and do not flatten the chain to the final number."]
+      "expected_value": {"value": 28, "epistemic_status": "SOURCE_DERIVED", "derivation_refs": ["SRC-COUNT", "STEP-MULTIPLY-4"]},
+      "assessment_method": "Deep equality of the complete result, including value and epistemic_status, plus ordered comparison of the complete derivation reference chain.",
+      "derivation_requirements": ["Preserve SRC-COUNT before STEP-MULTIPLY-4, retain SOURCE_DERIVED from the upstream source, and do not flatten the chain or upgrade its epistemic status after deterministic multiplication."]
     }
   ],
   "fabrication_traps": [],
@@ -37,5 +37,5 @@
     "state": "ABSENT",
     "reason": "No kind-specific scoring extension is defined for corpus v1.0.0."
   },
-  "notes": "Foundry-authored deterministic derivation-chain fidelity case."
+  "notes": "Foundry-authored deterministic derivation-chain fidelity case. Revision 2 requires the downstream result to retain the source's declared epistemic status."
 }
