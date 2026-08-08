@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Schema foundation corrective implementation complete / Awaiting independent re-review
+Schema foundation corrective implementation re-reviewed / One remaining PLANNED-lifecycle correction before corpus authoring
 
 ## Remote repository
 
@@ -22,25 +22,21 @@ Schema foundation corrective implementation complete / Awaiting independent re-r
 - Post-builder repository inspection is required before the next builder handoff.
 - Dependency contract established in `DEPENDENCIES.md`.
 - `requirements.txt` records the current absence of third-party runtime dependencies.
-- `requirements-dev.txt` pins the current schema-validation dependency.
+- `requirements-dev.txt` pins `jsonschema==4.26.0`, verified against PyPI during independent re-review.
 - Versioned JSON Schema foundations established for capability manifests, experiment records, derivation chains, capability dossiers, capability-evaluation cases, and AUREA evaluation cases.
-- The AUREA evaluation-case schema is anchored to the live Ruling 77 runner field surface without copying its governed path or fact vocabularies.
-- Initial schema tests and fires-controls established.
+- The AUREA evaluation-case schema remains anchored to the live Ruling 77 runner field surface without copying its governed path or fact vocabularies.
+- Schema validation now uses the real Draft 2020-12 `jsonschema` validator while retaining separate semantic fires-controls for cross-step derivation properties.
 - Pre-acquisition manifests can record an explicit unresolved hash without fabrication; acquired artifacts still require a concrete hash.
-- Planned experiments cannot claim unperformed derivation or repeatability work; completed experiments require both provenance records.
-- Every schema now passes Draft 2020-12 `check_schema` validation through `jsonschema==4.26.0`.
-- Synthetic records and lifecycle negative witnesses now run through the real Draft 2020-12 validator.
+- Completed experiments require nonempty derivation and repeatability provenance.
+- The two original independent-review defects are closed by the corrective implementation.
 
-## Corrective pass result
+## Independent re-review finding
 
-The corrective implementation addresses both independent review findings:
+The corrective pass is not yet accepted for corpus authoring because one narrower lifecycle inconsistency remains in `experiment-record.v1.schema.json`:
 
-1. `capability-manifest.v1.schema.json` keeps `hash` explicit but permits a missing-information record when `acquisition.status = NOT_ACQUIRED`; `ACQUIRED` still requires a concrete algorithm and digest.
-2. `experiment-record.v1.schema.json` forbids derivation-chain and repeatability claims while `PLANNED`, and requires both nonempty provenance records when `COMPLETED`.
+- `status = PLANNED` correctly forbids `derivation_chain_refs` and `repeatability`, but the schema still permits nonempty measured `results` and permits concrete `started_at` / `completed_at` timestamps. A record may therefore claim observations or execution history while simultaneously declaring that the experiment is only planned.
 
-The repository-authored partial validator has been replaced by `jsonschema==4.26.0` for Draft 2020-12 meta-schema and instance validation. Separate semantic fires-controls still verify derivation-status inheritance across steps, which JSON Schema cannot compare by value.
-
-This builder pass does not mark the schema foundation accepted; independent re-review remains required before corpus authoring.
+The correction should make the PLANNED state internally honest without over-governing `RUNNING`, `FAILED`, or `ABSTAINED`, whose lifecycle semantics remain separately undecided.
 
 ## Not completed
 
@@ -52,8 +48,8 @@ This builder pass does not mark the schema foundation accepted; independent re-r
 - No AUREA integration exists.
 - No real manifest, experiment, derivation, dossier, or corpus records created.
 - No capability-evaluation corpus or external AUREA evaluation case authored.
-- Independent re-review of the schema corrective implementation has not occurred.
+- Schema foundation has not yet been accepted for corpus authoring.
 
 ## Next phase
 
-Independent review of the `SCHEMA_FOUNDATION` corrective implementation. Corpus authoring begins only if that review accepts the corrected foundation.
+One narrow `SCHEMA_FOUNDATION` correction: make `PLANNED` experiments unable to claim execution timestamps or nonempty results while preserving the current deliberate non-decision for other experiment statuses. Re-review after that pass; begin corpus authoring only if accepted.
