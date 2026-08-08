@@ -154,11 +154,11 @@ A known fixture can travel through `case → capability adapter → observation 
 
 # Phase 4 — First real capability acquisition
 
-**Status: IMPLEMENTED / AWAITING INDEPENDENT REVIEW**
+**Status: COMPLETE**
 
-Select and acquire one real candidate capability appropriate to the current hardware and a specific evaluation question.
+The first real candidate was selected and acquired for the current Windows hardware under a specific later evaluation question.
 
-The first generative candidate should normally be small/local enough for the current Windows machine:
+The first generative candidate remains bounded by the current machine:
 
 - Ryzen 5 7600;
 - Radeon RX 7600, 8 GB VRAM;
@@ -167,37 +167,38 @@ The first generative candidate should normally be small/local enough for the cur
 - approximately 4K initial context;
 - no fine-tuning unless a later experiment establishes a reason.
 
-Selection happens **in this phase**, using current evidence about available runtimes, licenses, model sizes, quantizations, and Windows/AMD support. The roadmap does not preselect a model or inference stack.
+Built and independently reviewed:
 
-Record:
+- selected publisher-controlled `Qwen/Qwen3-4B-GGUF` at immutable revision `bc640142c66e1fdd12af0bd68f40445458f3869b`;
+- selected exact `Qwen3-4B-Q4_K_M.gguf` artifact;
+- acquired the 2,497,280,256-byte model under ignored `vault/models/` and recorded SHA-256 `7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5`;
+- independently verified that digest and exact byte size against the immutable upstream LFS pointer;
+- recorded Apache-2.0 from the exact publisher revision;
+- selected and acquired `llama.cpp` release `b10330`, target commit `687e7789271ec1276e3470f158428e11a4f80b6f`, Windows x64 Vulkan package;
+- independently verified the runtime release asset as 34,146,638 bytes with SHA-256 `b4fcc9a055b8d4e3f2c0c14345c3eff0f5233a163e237979316835a4cc6d02f6` and MIT source license;
+- retained model/runtime payloads outside Git while keeping durable capability, runtime, and selection/acquisition provenance in Git;
+- recorded non-inference CLI/device checks without loading the model or running the corpus;
+- preserved alternatives considered, inference-vs-observation labels, unresolved compatibility/behavior risks, and the rule that acquisition grants no standing.
 
-- exact artifact identity/source/revision;
-- hash;
-- license;
-- acquisition method/location;
-- exact runtime and dependencies needed to exercise it later.
-
-Large weights/runtime packages remain outside Git and are represented by manifests/provenance. Acquisition is not an experiment and grants no standing.
-
-Implemented in the current Phase 4 pass:
-
-- selected official Qwen `Qwen3-4B-Q4_K_M.gguf` at immutable registry revision `bc640142c66e1fdd12af0bd68f40445458f3869b`;
-- acquired and locally hashed the exact 2,497,280,256-byte artifact under ignored `vault/models/`, matching its upstream LFS SHA-256;
-- acquired portable `llama.cpp` `b10330` Windows x64 Vulkan runtime from commit `687e7789271ec1276e3470f158428e11a4f80b6f` under ignored `vault/runtime_packages/`, with a matching release digest;
-- recorded a schema-valid capability manifest plus separate runtime and selection/acquisition provenance;
-- confirmed the runtime executable identity and non-inference Vulkan device enumeration without loading the model or running the corpus.
+The reviewer cannot re-hash ignored local-only files through GitHub. Local hash/size checks remain recorded observations. Any real experiment must re-run integrity preflight and refuse to execute if the acquired local artifact/runtime no longer match their durable identities.
 
 ### Exit condition
 
 One candidate capability is acquired reproducibly and has a complete, honest manifest. Acquisition alone says nothing about capability quality.
 
+**Exit condition satisfied.**
+
 ---
 
 # Phase 5 — Pilot experiment
 
-**Status: PLANNED**
+**Status: NEXT**
 
-Run the first real capability against the accepted corpus.
+Run the first real capability against the applicable accepted corpus cases.
+
+Before corpus execution, freeze the exact real-model adapter, prompt/interface serialization, model mode, runtime arguments, sampling parameters, output limits, and assessment contract. The frozen contract must remain candidate-visible only where intended and must not expose evaluator-only expectations or fabrication traps.
+
+The acquired Qwen model supports thinking and non-thinking modes and its publisher documents mode-specific sampling guidance. The provisional acquisition-time `temperature = 0` note is not itself a ruled experiment configuration. Phase 5 must choose and freeze a publisher-informed primary condition before results are observed, record deviations explicitly, and measure repeatability separately rather than tuning after failures.
 
 Measure at minimum where applicable:
 
@@ -206,11 +207,11 @@ Measure at minimum where applicable:
 - abstention behavior;
 - ABSENT-field behavior;
 - fabrication-trap failures;
-- temperature-zero or deterministic repeatability;
+- deterministic/fixed-seed and, where justified, temperature-zero repeatability;
 - latency;
-- RAM/VRAM use;
-- failure modes;
-- derivation-chain preservation.
+- RAM/VRAM use where measurement is practical and honest;
+- model/runtime failures;
+- generative `PREDICTED` derivation-chain preservation.
 
 The experiment records what happened. It does not decide what AUREA should trust.
 
@@ -218,7 +219,7 @@ If real experiment promotion requires a canonical artifact-reference packaging c
 
 ### Exit condition
 
-The run is reproducible from recorded artifacts/runtime/arguments, failures are preserved rather than smoothed, and the experiment record validates without inventing missing measurements.
+The run is reproducible from recorded artifacts/runtime/arguments, failures are preserved rather than smoothed, raw evidence is retained for promoted results, and the experiment record validates without inventing missing measurements.
 
 ---
 
@@ -390,15 +391,15 @@ Preserve older experiment history rather than overwriting it.
 
 # Current position
 
-As of the implemented Phase 4 acquisition on 2026-08-08:
+As of the accepted Phase 4 acquisition review on 2026-08-08:
 
 ```text
 Phase 0  Governance / boundary          COMPLETE
 Phase 1  Schema foundation              COMPLETE
 Phase 2  Capability corpus              COMPLETE
 Phase 3  Evaluation harness             COMPLETE
-Phase 4  First capability acquisition   IMPLEMENTED / REVIEW NEXT  ← WE ARE HERE
-Phase 5  Pilot experiment               PLANNED / REVIEW-GATED
+Phase 4  First capability acquisition   COMPLETE
+Phase 5  Pilot experiment               NEXT  ← WE ARE HERE
 Phase 6  First dossier                  PLANNED
 Phase 7  Comparative program            PLANNED / ONGOING
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
@@ -407,19 +408,20 @@ Phase 10 Governed admission             GATED / NOT FOUNDRY AUTHORITY
 Phase 11 Re-evaluation                  ONGOING LATER
 ```
 
-The first real candidate and its supporting runtime are now selected and acquired outside Git with durable identities. Neither has been exercised or benchmarked, and neither has been granted standing.
+The practical transition is now complete: **Foundry has an accepted measuring instrument and one accepted acquired real candidate/runtime pair.** The model has still not been behaviorally evaluated and has no standing.
 
-The next work is independent review of the acquisition and payload-separation controls. Only after acceptance should Phase 5 define the real-model adapter, prompt/interface, raw-capture, and experiment contract and run the bounded pilot.
+The next work is the bounded Phase 5 pilot: freeze the real-model execution contract before results, re-verify local artifact identity, load and exercise the exact acquired Qwen/llama.cpp pair, preserve raw evidence and generative derivation, and record what actually happens without post-result tuning.
 
 ## Open decisions carried forward
 
 These are deliberately unresolved until the phase that owns them:
 
-- first candidate model/runtime and quantization — implemented in Phase 4 as Qwen3-4B Q4_K_M plus `llama.cpp` `b10330`, pending independent review;
-- exact real-model adapter implementation and prompt/interface contract — Phase 5, after the acquired artifact/runtime are known;
+- exact real-model adapter implementation and prompt/interface contract — Phase 5;
+- Qwen thinking/non-thinking mode and primary sampling configuration — Phase 5, frozen before corpus execution;
+- fixed-seed / temperature-zero repeatability design — Phase 5;
 - specialized `RUNNING` / `FAILED` / `ABSTAINED` top-level experiment lifecycle semantics — Phase 5 if real execution requires them;
 - canonical packaging/base semantics for real promoted `observed_output_ref` artifacts — Phase 5 if actual experiment promotion requires a broader convention;
-- future corpus expansion/category additions — after harness evidence or new evaluation questions justify them;
+- future corpus expansion/category additions — after pilot evidence or new evaluation questions justify them;
 - comparison presentation and whether any aggregate convenience metric is useful without implying standing — Phase 7;
 - any AUREA-directed model/tool egress — requires a future ruling, not this roadmap;
 - any similarity/ranking retrieval inside AUREA's truth path — separately ruled territory;
