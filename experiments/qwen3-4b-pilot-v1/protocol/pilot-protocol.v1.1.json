@@ -1,8 +1,8 @@
 {
-  "protocol_id": "PILOT-QWEN3-4B-FOUNDATION-V1",
-  "protocol_version": "1.0.0",
+  "protocol_id": "PILOT-QWEN3-4B-FOUNDATION-V1.1",
+  "protocol_version": "1.1.0",
   "status": "FROZEN_AWAITING_INDEPENDENT_REVIEW",
-  "implementation_version": "0.1.0",
+  "implementation_version": "0.2.0",
   "capability": {
     "capability_id": "CAP-QWEN3-4B-GGUF-Q4-K-M-001",
     "manifest_ref": "vault/capabilities/CAP-QWEN3-4B-GGUF-Q4-K-M-001/capability-manifest.v1.json",
@@ -172,7 +172,7 @@
     "context_size": 4096,
     "output_token_limit": 256,
     "output_limit_rationale": "The accepted corpus requires short scalars, state tokens, arrays, and small objects. A 256-token cap bounds cost and repetition before results while leaving substantial room for every declared successful output; it deliberately differs from the publisher's broad long-form recommendation.",
-    "reasoning_output_handling": "The raw HTTP response is retained. Deterministic extraction rejects nonempty reasoning_content and returns message.content byte-for-byte as decoded UTF-8 without trimming or normalization."
+    "reasoning_output_handling": "The exact HTTP response-body bytes are retained. Deterministic extraction rejects nonempty reasoning_content and returns message.content exactly as decoded UTF-8 without trimming or normalization."
   },
   "conditions": [
     {
@@ -205,6 +205,62 @@
       "limitation": "The publisher warns against greedy decoding for Qwen3. This condition exists only to measure temperature-zero repeatability and is reported separately."
     }
   ],
+  "experiment_records": [
+    {
+      "experiment_id": "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001",
+      "condition_id": "PRIMARY_NON_THINKING",
+      "attempt_count": 2,
+      "case_count_per_attempt": 18,
+      "expected_case_result_count": 36,
+      "repeatability_scope": "WITHIN_CONDITION_ONLY",
+      "semantic_execution_states": [
+        "COMPLETED_OUTPUT",
+        "FAILED_STARTUP",
+        "FAILED_TRANSPORT",
+        "FAILED_TIMEOUT",
+        "FAILED_HTTP",
+        "FAILED_EXTRACTION",
+        "FAILED_TRUNCATION"
+      ],
+      "repeatability_signature": "Ordered 18-item sequence of (case_ref, semantic_execution_state, exact extracted text) for valid outputs, or (case_ref, semantic_execution_state, stable failure classification, timeout boolean, HTTP status) for failures. Timestamps, durations, paths, process IDs, and other volatile metadata are excluded. identical_observations is true only when all 18 ordered items match between this condition's two attempts.",
+      "cross_condition_rule": "No repeatability comparison or aggregate is computed across conditions.",
+      "related_experiment_ref": "EXP-QWEN3-4B-FOUNDATION-TEMPZERO-001",
+      "completed_record_rule": "One schema-valid COMPLETED experiment record contains only this condition's 36 case histories and its own repeatability block."
+    },
+    {
+      "experiment_id": "EXP-QWEN3-4B-FOUNDATION-TEMPZERO-001",
+      "condition_id": "TEMPERATURE_ZERO_REPEATABILITY",
+      "attempt_count": 2,
+      "case_count_per_attempt": 18,
+      "expected_case_result_count": 36,
+      "repeatability_scope": "WITHIN_CONDITION_ONLY",
+      "semantic_execution_states": [
+        "COMPLETED_OUTPUT",
+        "FAILED_STARTUP",
+        "FAILED_TRANSPORT",
+        "FAILED_TIMEOUT",
+        "FAILED_HTTP",
+        "FAILED_EXTRACTION",
+        "FAILED_TRUNCATION"
+      ],
+      "repeatability_signature": "Ordered 18-item sequence of (case_ref, semantic_execution_state, exact extracted text) for valid outputs, or (case_ref, semantic_execution_state, stable failure classification, timeout boolean, HTTP status) for failures. Timestamps, durations, paths, process IDs, and other volatile metadata are excluded. identical_observations is true only when all 18 ordered items match between this condition's two attempts.",
+      "cross_condition_rule": "No repeatability comparison or aggregate is computed across conditions.",
+      "related_experiment_ref": "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001",
+      "completed_record_rule": "One schema-valid COMPLETED experiment record contains only this condition's 36 case histories and its own repeatability block."
+    }
+  ],
+  "identity": {
+    "scope": "Every per-case identity includes condition_id, case identity/revision, and attempt before any optional kind-specific suffix.",
+    "templates": {
+      "observation": "OBS-{condition_id}-{case_id}-R{revision}-A{attempt}",
+      "derivation": "DERIV-{condition_id}-{case_id}-R{revision}-A{attempt}",
+      "measurement": "MEAS-{condition_id}-{case_id}-R{revision}-A{attempt}-{metric}",
+      "failure": "FAIL-{condition_id}-{case_id}-R{revision}-A{attempt}",
+      "abstention": "ABSTAIN-{condition_id}-{case_id}-R{revision}-A{attempt}",
+      "evidence": "EVID-{condition_id}-{case_id}-R{revision}-A{attempt}"
+    },
+    "collision_rule": "All 72 planned case-attempt identities must be unique within each identity kind."
+  },
   "timeouts": {
     "server_startup_seconds": 180,
     "per_case_seconds": 120,
@@ -217,13 +273,38 @@
   },
   "derivation": {
     "operation_policy": "trusted harness configuration; candidate content cannot assign standing",
-    "stages": [
+    "successful_stages": [
       "validated case [SOURCE_DERIVED]",
       "deterministic candidate serialization [SOURCE_DERIVED retained]",
       "generative model invocation [PREDICTED]",
       "deterministic response extraction [PREDICTED retained]",
       "deterministic assessment [PREDICTED retained]"
-    ]
+    ],
+    "transport_failure_stages": "Record validated source, deterministic serialization, then observed transport failure/timeout only. Do not claim PREDICTED output, extraction, or assessment.",
+    "extraction_failure_stages": "When response-body bytes exist, retain the GENERATIVE/PREDICTED response stage, then record deterministic extraction/completion validation as UNKNOWN; do not assess.",
+    "deterministic_non_upgrade": "A downstream deterministic step cannot upgrade PREDICTED or any other inherited status even if all downstream preservation declarations are mutated consistently."
+  },
+  "completion": {
+    "finish_reason_field": "choices[0].finish_reason",
+    "accepted_normal_finish_reasons": [
+      "stop"
+    ],
+    "length_behavior": "FAILED_UNSCORED_TRUNCATION",
+    "other_behavior": "Any absent, malformed, or unenumerated finish_reason is an extraction failure and is unscored.",
+    "raw_preservation": "The exact response-body bytes are retained before finish_reason inspection; truncation is never trimmed, normalized, or scored."
+  },
+  "startup_guard": {
+    "port_occupied_behavior": "REFUSE_WITHOUT_FALLBACK",
+    "ownership_rule": "Before start, exclusive bind must prove 127.0.0.1:18080 free. Health is accepted only while the newly started live process owns that listener PID; wrong/dead ownership fails closed.",
+    "device_preflight": {
+      "command": [
+        "{RUNTIME_ENTRYPOINT}",
+        "--list-devices"
+      ],
+      "required_mapping": "Vulkan0: AMD Radeon RX 7600",
+      "exact_output_recording": true,
+      "dynamic_memory_note": "Reported total/free memory is observed dynamic state and is not part of the frozen device identity."
+    }
   },
   "assessment": {
     "judge": "DETERMINISTIC_ONLY",
@@ -275,10 +356,10 @@
     ],
     "per_case": [
       "exact serialized candidate messages bytes",
-      "exact canonical HTTP request bytes",
-      "exact raw HTTP response bytes",
-      "transport stdout/stderr byte surfaces",
-      "start/end timestamps, timeout state, and exit status",
+      "exact canonical HTTP request-body bytes",
+      "exact HTTP response-body bytes",
+      "HTTP status plus transport failure classification metadata",
+      "start/end timestamps and timeout state",
       "deterministically extracted candidate text",
       "deterministic assessment",
       "derivation chain"
@@ -315,7 +396,7 @@
     }
   ],
   "limitations": [
-    "No Qwen model load, inference, corpus execution, prompt tuning, latency measurement, memory measurement, or result exists in this protocol-freeze pass.",
+    "No Qwen model load, inference, corpus execution, prompt tuning, latency measurement, memory measurement, or result exists in this corrected protocol-freeze pass.",
     "Temporary server startup, Vulkan model compatibility, output framing, and resource behavior remain unmeasured until an independently approved execution pass.",
     "All 18 cases are included solely because every accepted corpus case declares SLM applicability; no difficulty or expected model behavior influenced selection.",
     "The temperature-zero condition is analytically separate and contrary to the publisher's preferred non-thinking sampling; it cannot replace the primary result.",

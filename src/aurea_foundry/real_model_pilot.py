@@ -9,7 +9,9 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 import shutil
+import socket
 import subprocess
 import urllib.error
 import urllib.request
@@ -35,12 +37,12 @@ from .harness import (
 )
 
 
-PILOT_IMPLEMENTATION_VERSION = "0.1.0"
+PILOT_IMPLEMENTATION_VERSION = "0.2.0"
 PROTOCOL_RELATIVE_PATH = Path(
-    "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.json"
+    "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.1.json"
 )
 PROTOCOL_DIGEST_RELATIVE_PATH = Path(
-    "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.sha256"
+    "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.1.sha256"
 )
 INFORMATION_STATE_TOKENS = {
     "ABSENT",
@@ -69,9 +71,26 @@ class PilotIntegrityError(RuntimeError):
 class PilotInvocationError(RuntimeError):
     """The frozen runtime invocation did not produce a usable response."""
 
+    def __init__(
+        self,
+        message: str,
+        *,
+        evidence: PilotInvocationEvidence | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.evidence = evidence
+
 
 class PilotTimeoutError(PilotInvocationError):
     """The frozen per-case timeout elapsed."""
+
+
+class PilotExtractionError(PilotInvocationError):
+    """Response-body bytes exist but no valid candidate text can be extracted."""
+
+
+class PilotTruncationError(PilotExtractionError):
+    """The runtime reported token-limit truncation rather than normal completion."""
 
 
 @dataclass(frozen=True)
@@ -87,33 +106,39 @@ class PreflightApproval:
     checked_at: str
     observed_files: dict[str, dict[str, Any]]
     runtime_version_output: str
+    device_enumeration_output: str
 
 
 @dataclass(frozen=True)
 class TransportResult:
-    raw_response_bytes: bytes
-    raw_stdout_bytes: bytes
-    raw_stderr_bytes: bytes
-    exit_code: int
+    raw_response_body_bytes: bytes
+    http_status: int | None
     started_at: str
     ended_at: str
     timed_out: bool = False
+    failure_classification: str | None = None
+    failure_description: str | None = None
 
 
 @dataclass(frozen=True)
 class PilotInvocationEvidence:
-    prompt_ref: str
-    request_ref: str
-    response_ref: str
-    stdout_ref: str
-    stderr_ref: str
-    metadata_ref: str
+    candidate_messages_ref: str
+    request_body_ref: str
+    response_body_ref: str
+    transport_metadata_ref: str
 
 
 @dataclass(frozen=True)
 class PilotAdapterOutcome:
     response: AdapterResponse
     evidence: PilotInvocationEvidence
+    finish_reason: str
+
+
+@dataclass(frozen=True)
+class ExtractedCompletion:
+    text: str
+    finish_reason: str
 
 
 class PilotTransport(Protocol):
@@ -157,9 +182,13 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
             "architecture",
             "runtime",
             "conditions",
+            "experiment_records",
+            "identity",
             "timeouts",
             "retry_policy",
             "derivation",
+            "completion",
+            "startup_guard",
             "assessment",
             "resource_measurement",
             "evidence",
@@ -170,7 +199,7 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
         },
         "pilot protocol",
     )
-    if protocol["protocol_version"] != "1.0.0":
+    if protocol["protocol_version"] != "1.1.0":
         raise PilotProtocolError("unsupported pilot protocol version")
     if protocol["status"] != "FROZEN_AWAITING_INDEPENDENT_REVIEW":
         raise PilotProtocolError("protocol is not frozen for pre-run review")
@@ -188,6 +217,8 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
         raise PilotProtocolError("pilot server must bind only to IPv4 loopback")
     if protocol["architecture"]["concurrency"] != 1:
         raise PilotProtocolError("pilot concurrency must be one")
+    if protocol["architecture"]["port"] != 18080:
+        raise PilotProtocolError("fixed pilot port changed")
     if protocol["post_result_tuning"] != "PROHIBITED":
         raise PilotProtocolError("post-result tuning must remain prohibited")
 
@@ -207,6 +238,52 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
         raise PilotProtocolError("primary temperature changed")
     if conditions["TEMPERATURE_ZERO_REPEATABILITY"]["sampling"]["temperature"] != 0.0:
         raise PilotProtocolError("temperature-zero condition changed")
+
+    records = protocol["experiment_records"]
+    if len(records) != 2:
+        raise PilotProtocolError("exactly two condition-specific experiment records are required")
+    record_conditions = {item["condition_id"] for item in records}
+    if record_conditions != set(conditions):
+        raise PilotProtocolError("experiment records must map one-to-one to conditions")
+    record_ids = {item["experiment_id"] for item in records}
+    if len(record_ids) != 2:
+        raise PilotProtocolError("condition experiment IDs must be distinct")
+    for record in records:
+        if record["attempt_count"] != 2 or record["case_count_per_attempt"] != 18:
+            raise PilotProtocolError("each condition record requires 18 cases times two attempts")
+        if record["expected_case_result_count"] != 36:
+            raise PilotProtocolError("each condition record must contain 36 case histories")
+        if record["related_experiment_ref"] not in record_ids - {record["experiment_id"]}:
+            raise PilotProtocolError("condition experiment records must link to each other")
+        if record["repeatability_scope"] != "WITHIN_CONDITION_ONLY":
+            raise PilotProtocolError("repeatability cannot aggregate across conditions")
+        if set(record["semantic_execution_states"]) != {
+            "COMPLETED_OUTPUT", "FAILED_STARTUP", "FAILED_TRANSPORT",
+            "FAILED_TIMEOUT", "FAILED_HTTP", "FAILED_EXTRACTION", "FAILED_TRUNCATION",
+        }:
+            raise PilotProtocolError("repeatability execution-state vocabulary changed")
+
+    identity = protocol["identity"]
+    required_identity_kinds = {
+        "observation", "derivation", "measurement", "failure", "abstention", "evidence"
+    }
+    if set(identity["templates"]) != required_identity_kinds:
+        raise PilotProtocolError("condition-aware identity vocabulary changed")
+    for template in identity["templates"].values():
+        if "{condition_id}" not in template:
+            raise PilotProtocolError("every execution identity must contain condition_id")
+
+    if protocol["completion"]["accepted_normal_finish_reasons"] != ["stop"]:
+        raise PilotProtocolError("accepted normal completion states changed")
+    if protocol["completion"]["length_behavior"] != "FAILED_UNSCORED_TRUNCATION":
+        raise PilotProtocolError("length truncation must remain failed and unscored")
+    if protocol["startup_guard"]["port_occupied_behavior"] != "REFUSE_WITHOUT_FALLBACK":
+        raise PilotProtocolError("fixed-port fail-closed behavior changed")
+    device = protocol["startup_guard"]["device_preflight"]
+    if device["command"] != ["{RUNTIME_ENTRYPOINT}", "--list-devices"]:
+        raise PilotProtocolError("device enumeration command changed")
+    if device["required_mapping"] != "Vulkan0: AMD Radeon RX 7600":
+        raise PilotProtocolError("accepted Vulkan device mapping changed")
 
 
 def load_frozen_protocol(repository_root: Path) -> FrozenPilotProtocol:
@@ -240,6 +317,98 @@ def select_slm_cases(
 
 def case_ref(case: dict[str, Any]) -> str:
     return f"{case['case_id']}@{case['revision']}"
+
+
+def pilot_execution_id(
+    kind: str, condition_id: str, case_reference: str, attempt: int, suffix: str | None = None
+) -> str:
+    """Build a condition-scoped governed execution identity."""
+
+    prefixes = {
+        "observation": "OBS",
+        "derivation": "DERIV",
+        "measurement": "MEAS",
+        "failure": "FAIL",
+        "abstention": "ABSTAIN",
+        "evidence": "EVID",
+    }
+    if kind not in prefixes:
+        raise PilotProtocolError(f"unknown execution identity kind: {kind}")
+    if attempt < 1 or not condition_id:
+        raise PilotProtocolError("condition and positive attempt are required")
+    try:
+        case_id, revision = case_reference.rsplit("@", 1)
+        if not case_id or int(revision) < 1:
+            raise ValueError
+    except ValueError as error:
+        raise PilotProtocolError(f"invalid case reference: {case_reference}") from error
+    value = f"{prefixes[kind]}-{condition_id}-{case_id}-R{revision}-A{attempt}"
+    if suffix:
+        value += f"-{suffix}"
+    return value
+
+
+def planned_execution_identities(
+    protocol: FrozenPilotProtocol,
+) -> dict[str, set[str]]:
+    """Enumerate and reject collisions across the frozen 2 x 2 x 18 topology."""
+
+    identities = {kind: set() for kind in protocol.data["identity"]["templates"]}
+    for condition in protocol.data["conditions"]:
+        for attempt in range(1, condition["attempts"] + 1):
+            for reference in protocol.data["corpus"]["case_refs"]:
+                for kind in identities:
+                    suffix = "RESULT" if kind == "measurement" else None
+                    value = pilot_execution_id(
+                        kind, condition["condition_id"], reference, attempt, suffix
+                    )
+                    if value in identities[kind]:
+                        raise PilotProtocolError(f"duplicate {kind} identity: {value}")
+                    identities[kind].add(value)
+    return identities
+
+
+def repeatability_signature_item(observation: dict[str, Any]) -> tuple[Any, ...]:
+    """Return the frozen stable per-case signature, excluding volatile metadata."""
+
+    state = observation["semantic_execution_state"]
+    allowed_states = {
+        "COMPLETED_OUTPUT",
+        "FAILED_STARTUP",
+        "FAILED_TRANSPORT",
+        "FAILED_TIMEOUT",
+        "FAILED_HTTP",
+        "FAILED_EXTRACTION",
+        "FAILED_TRUNCATION",
+    }
+    if state not in allowed_states:
+        raise PilotProtocolError(f"unsupported repeatability execution state: {state}")
+    reference = observation["case_ref"]
+    if state == "COMPLETED_OUTPUT":
+        text = observation.get("extracted_text")
+        if not isinstance(text, str):
+            raise PilotProtocolError("completed output signature requires exact extracted text")
+        return (reference, state, text)
+    if "extracted_text" in observation:
+        raise PilotProtocolError("failed signature cannot carry extracted candidate text")
+    classification = observation.get("failure_classification")
+    if not isinstance(classification, str) or not classification:
+        raise PilotProtocolError("failed signature requires stable failure classification")
+    return (
+        reference,
+        state,
+        classification,
+        bool(observation.get("timed_out", False)),
+        observation.get("http_status"),
+    )
+
+
+def condition_attempt_signature(
+    observations: list[dict[str, Any]], ordered_case_refs: list[str]
+) -> tuple[tuple[Any, ...], ...]:
+    if [item.get("case_ref") for item in observations] != ordered_case_refs:
+        raise PilotProtocolError("repeatability observations are not the frozen case order")
+    return tuple(repeatability_signature_item(item) for item in observations)
 
 
 def condition_by_id(protocol: FrozenPilotProtocol, condition_id: str) -> dict[str, Any]:
@@ -353,11 +522,31 @@ def _default_version_runner(command: list[str]) -> subprocess.CompletedProcess[b
     return subprocess.run(command, check=False, capture_output=True)
 
 
+def _decode_completed_process(
+    result: subprocess.CompletedProcess[bytes], label: str, *, preserve_exact: bool = False
+) -> str:
+    output = (result.stdout + result.stderr).decode("utf-8", errors="strict")
+    if result.returncode != 0:
+        raise PilotIntegrityError(f"{label} command failed: {result.returncode}")
+    return output if preserve_exact else output.strip()
+
+
+def assert_expected_vulkan_device(output: str, expected_mapping: str) -> None:
+    """Require the stable adapter/name mapping while leaving memory figures dynamic."""
+
+    pattern = rf"(?m)^\s*{re.escape(expected_mapping)}(?:\s+\(|\s*$)"
+    if re.search(pattern, output) is None:
+        raise PilotIntegrityError(
+            f"device enumeration lacks accepted mapping {expected_mapping!r}"
+        )
+
+
 def run_local_integrity_preflight(
     repository_root: Path,
     protocol: FrozenPilotProtocol,
     *,
     version_runner: Callable[[list[str]], subprocess.CompletedProcess[bytes]] = _default_version_runner,
+    device_runner: Callable[[list[str]], subprocess.CompletedProcess[bytes]] = _default_version_runner,
     verify_git_boundary: bool = True,
 ) -> PreflightApproval:
     """Verify actual local payloads and refuse approval on any mismatch."""
@@ -406,17 +595,23 @@ def run_local_integrity_preflight(
     version_result = version_runner(
         [str(_repository_path(root, runtime["entrypoint"]["path"])), "--version"]
     )
-    version_bytes = version_result.stdout + version_result.stderr
-    version_output = version_bytes.decode("utf-8", errors="strict").strip()
-    if version_result.returncode != 0:
-        raise PilotIntegrityError(
-            f"runtime version command failed: {version_result.returncode}"
-        )
+    version_output = _decode_completed_process(version_result, "runtime version")
     for required_fragment in runtime["entrypoint"]["required_version_fragments"]:
         if required_fragment not in version_output:
             raise PilotIntegrityError(
                 f"runtime version output lacks {required_fragment!r}"
             )
+
+    device_result = device_runner(
+        [str(_repository_path(root, runtime["entrypoint"]["path"])), "--list-devices"]
+    )
+    device_output = _decode_completed_process(
+        device_result, "runtime device enumeration", preserve_exact=True
+    )
+    assert_expected_vulkan_device(
+        device_output,
+        data["startup_guard"]["device_preflight"]["required_mapping"],
+    )
 
     if verify_git_boundary:
         for identity in identities.values():
@@ -443,11 +638,73 @@ def run_local_integrity_preflight(
         checked_at=utc_now(),
         observed_files=identities,
         runtime_version_output=version_output,
+        device_enumeration_output=device_output,
     )
 
 
+def assert_fixed_port_available(host: str, port: int) -> None:
+    """Refuse an occupied fixed port; this function never selects a fallback."""
+
+    if host != "127.0.0.1" or port != 18080:
+        raise PilotIntegrityError("only the frozen IPv4 loopback endpoint is permitted")
+    probe = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        probe.bind((host, port))
+    except OSError as error:
+        raise PilotIntegrityError(
+            f"fixed loopback port {host}:{port} is already occupied"
+        ) from error
+    finally:
+        probe.close()
+
+
+def _default_listener_pid_resolver(host: str, port: int) -> int:
+    command = (
+        "$owners = Get-NetTCPConnection -State Listen "
+        f"-LocalAddress '{host}' -LocalPort {port} -ErrorAction Stop | "
+        "Select-Object -ExpandProperty OwningProcess -Unique; "
+        "if (@($owners).Count -ne 1) { exit 2 }; $owners"
+    )
+    result = subprocess.run(
+        ["powershell", "-NoProfile", "-NonInteractive", "-Command", command],
+        check=False,
+        capture_output=True,
+    )
+    if result.returncode != 0:
+        raise PilotIntegrityError("could not resolve the fixed port's owning process")
+    try:
+        return int(result.stdout.decode("ascii", errors="strict").strip())
+    except ValueError as error:
+        raise PilotIntegrityError("fixed port ownership output is not one PID") from error
+
+
+def verify_started_server_ownership(
+    process: Any,
+    *,
+    host: str,
+    port: int,
+    health_probe: Callable[[], bool],
+    listener_pid_resolver: Callable[[str, int], int] = _default_listener_pid_resolver,
+) -> None:
+    """Accept health only when the live started process owns the frozen listener."""
+
+    if process.poll() is not None:
+        raise PilotIntegrityError("started server process exited before health verification")
+    owner_pid = listener_pid_resolver(host, port)
+    if owner_pid != process.pid:
+        raise PilotIntegrityError(
+            f"health listener belongs to PID {owner_pid}, not started PID {process.pid}"
+        )
+    if not health_probe():
+        raise PilotIntegrityError("started server did not report healthy")
+    if process.poll() is not None or listener_pid_resolver(host, port) != process.pid:
+        raise PilotIntegrityError("server process/port ownership changed during health check")
+
+
 class LoopbackHttpTransport:
-    """Production HTTP transport restricted to the frozen loopback endpoint."""
+    """Loopback transport preserving HTTP body bytes and status metadata."""
 
     def post(self, url: str, body: bytes, timeout_seconds: int) -> TransportResult:
         parsed = urlparse(url)
@@ -463,71 +720,85 @@ class LoopbackHttpTransport:
         try:
             with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
                 raw_response = response.read()
-                exit_code = 0 if response.status == 200 else response.status
             return TransportResult(
-                raw_response_bytes=raw_response,
-                raw_stdout_bytes=b"",
-                raw_stderr_bytes=b"",
-                exit_code=exit_code,
+                raw_response_body_bytes=raw_response,
+                http_status=response.status,
                 started_at=started_at,
                 ended_at=utc_now(),
             )
         except urllib.error.HTTPError as error:
             return TransportResult(
-                raw_response_bytes=error.read(),
-                raw_stdout_bytes=b"",
-                raw_stderr_bytes=str(error).encode("utf-8"),
-                exit_code=error.code,
+                raw_response_body_bytes=error.read(),
+                http_status=error.code,
                 started_at=started_at,
                 ended_at=utc_now(),
+                failure_classification="HTTP_ERROR",
+                failure_description=str(error),
             )
         except urllib.error.URLError as error:
             timed_out = isinstance(error.reason, TimeoutError)
             return TransportResult(
-                raw_response_bytes=b"",
-                raw_stdout_bytes=b"",
-                raw_stderr_bytes=repr(error).encode("utf-8"),
-                exit_code=-1,
+                raw_response_body_bytes=b"",
+                http_status=None,
                 started_at=started_at,
                 ended_at=utc_now(),
                 timed_out=timed_out,
+                failure_classification=(
+                    "TRANSPORT_TIMEOUT" if timed_out else "TRANSPORT_ERROR"
+                ),
+                failure_description=repr(error),
             )
         except TimeoutError:
             return TransportResult(
-                raw_response_bytes=b"",
-                raw_stdout_bytes=b"",
-                raw_stderr_bytes=b"",
-                exit_code=-1,
+                raw_response_body_bytes=b"",
+                http_status=None,
                 started_at=started_at,
                 ended_at=utc_now(),
                 timed_out=True,
+                failure_classification="TRANSPORT_TIMEOUT",
+                failure_description="transport timeout",
             )
 
 
-def extract_candidate_text(raw_response_bytes: bytes) -> str:
-    """Extract only the API content field; never trim or normalize candidate text."""
+def extract_candidate_completion(
+    raw_response_body_bytes: bytes,
+    *,
+    accepted_normal_finish_reasons: tuple[str, ...] = ("stop",),
+) -> ExtractedCompletion:
+    """Extract exact content only from an explicitly normal completion."""
 
     try:
-        payload = json.loads(raw_response_bytes.decode("utf-8", errors="strict"))
+        payload = json.loads(raw_response_body_bytes.decode("utf-8", errors="strict"))
         choices = payload["choices"]
         if len(choices) != 1:
-            raise PilotInvocationError("response must contain exactly one choice")
+            raise PilotExtractionError("response must contain exactly one choice")
+        finish_reason = choices[0]["finish_reason"]
+        if not isinstance(finish_reason, str):
+            raise PilotExtractionError("finish_reason is not a string")
+        if finish_reason == "length":
+            raise PilotTruncationError("completion ended at the output-token limit")
+        if finish_reason not in accepted_normal_finish_reasons:
+            raise PilotExtractionError(
+                f"finish_reason is not an accepted normal state: {finish_reason!r}"
+            )
         message = choices[0]["message"]
         content = message["content"]
         if not isinstance(content, str):
-            raise PilotInvocationError("assistant content is not a string")
+            raise PilotExtractionError("assistant content is not a string")
         reasoning = message.get("reasoning_content")
         if reasoning not in (None, ""):
-            raise PilotInvocationError("non-thinking response carried reasoning content")
-        return content
+            raise PilotExtractionError("non-thinking response carried reasoning content")
+        return ExtractedCompletion(content, finish_reason)
+    except PilotExtractionError:
+        raise
     except (KeyError, TypeError, UnicodeDecodeError, json.JSONDecodeError) as error:
-        raise PilotInvocationError("invalid llama-server response envelope") from error
+        raise PilotExtractionError("invalid llama-server response envelope") from error
 
 
 class RealModelPilotAdapter:
     """Generative adapter whose trusted policy candidate text cannot override."""
 
-    adapter_id = "ADAPTER-QWEN3-4B-LLAMA-SERVER-V1"
+    adapter_id = "ADAPTER-QWEN3-4B-LLAMA-SERVER-V1.1"
     derivation_policy = AdapterDerivationPolicy.generative()
 
     def __init__(
@@ -549,17 +820,19 @@ class RealModelPilotAdapter:
         self.transport = transport
         self.evidence_directory = evidence_directory
         self.condition_id = condition_id
+        self.identity_scope = condition_id
         self.attempt = attempt
         self.last_outcome: PilotAdapterOutcome | None = None
+        self.last_failure: PilotInvocationError | None = None
 
     def invoke(self, request: CandidateRequest) -> AdapterResponse:
-        evidence_id = f"{request.case_ref.replace('@', '-R')}-A{self.attempt}-{self.condition_id}"
+        evidence_id = pilot_execution_id(
+            "evidence", self.condition_id, request.case_ref, self.attempt
+        )
         base = Path("raw-evidence") / self.condition_id / f"attempt-{self.attempt}"
-        prompt_ref = (base / "prompts" / f"{evidence_id}.json").as_posix()
-        request_ref = (base / "requests" / f"{evidence_id}.json").as_posix()
-        response_ref = (base / "responses" / f"{evidence_id}.bin").as_posix()
-        stdout_ref = (base / "transport-stdout" / f"{evidence_id}.bin").as_posix()
-        stderr_ref = (base / "transport-stderr" / f"{evidence_id}.bin").as_posix()
+        prompt_ref = (base / "candidate-messages" / f"{evidence_id}.json").as_posix()
+        request_ref = (base / "request-bodies" / f"{evidence_id}.json").as_posix()
+        response_ref = (base / "response-bodies" / f"{evidence_id}.bin").as_posix()
         metadata_ref = (base / "metadata" / f"{evidence_id}.json").as_posix()
 
         prompt_bytes = serialize_candidate_prompt(request, self.protocol)
@@ -580,36 +853,95 @@ class RealModelPilotAdapter:
             self.protocol.data["timeouts"]["per_case_seconds"],
         )
 
-        # Persist every raw byte surface before decoding or extraction.
-        _write_exact_bytes(self.evidence_directory / response_ref, result.raw_response_bytes)
-        _write_exact_bytes(self.evidence_directory / stdout_ref, result.raw_stdout_bytes)
-        _write_exact_bytes(self.evidence_directory / stderr_ref, result.raw_stderr_bytes)
+        # Persist exact HTTP body bytes before decoding or extraction.
+        _write_exact_bytes(
+            self.evidence_directory / response_ref, result.raw_response_body_bytes
+        )
         write_json(
             self.evidence_directory / metadata_ref,
             {
                 "condition_id": self.condition_id,
                 "attempt": self.attempt,
                 "case_ref": request.case_ref,
-                "exit_code": result.exit_code,
+                "http_status": result.http_status,
                 "started_at": result.started_at,
                 "ended_at": result.ended_at,
                 "timed_out": result.timed_out,
+                "transport_failure_classification": result.failure_classification,
+                "transport_failure_description": result.failure_description,
                 "protocol_sha256": self.protocol.sha256,
             },
         )
         evidence = PilotInvocationEvidence(
-            prompt_ref, request_ref, response_ref, stdout_ref, stderr_ref, metadata_ref
+            prompt_ref, request_ref, response_ref, metadata_ref
         )
         if result.timed_out:
-            raise PilotTimeoutError("per-case model request timed out")
-        if result.exit_code != 0:
-            raise PilotInvocationError(
-                f"model transport failed with exit code {result.exit_code}"
+            error = PilotTimeoutError(
+                "per-case model request timed out", evidence=evidence
             )
-        candidate_text = extract_candidate_text(result.raw_response_bytes)
-        response = AdapterResponse(state="OUTPUT", raw_output=candidate_text)
-        self.last_outcome = PilotAdapterOutcome(response=response, evidence=evidence)
+            self.last_failure = error
+            raise error
+        if result.http_status != 200:
+            error = PilotInvocationError(
+                f"model transport failed with HTTP status {result.http_status}",
+                evidence=evidence,
+            )
+            self.last_failure = error
+            raise error
+        try:
+            completion = extract_candidate_completion(
+                result.raw_response_body_bytes,
+                accepted_normal_finish_reasons=tuple(
+                    self.protocol.data["completion"]["accepted_normal_finish_reasons"]
+                ),
+            )
+        except PilotExtractionError as error:
+            error.evidence = evidence
+            self.last_failure = error
+            raise
+        response = AdapterResponse(state="OUTPUT", raw_output=completion.text)
+        self.last_outcome = PilotAdapterOutcome(
+            response=response,
+            evidence=evidence,
+            finish_reason=completion.finish_reason,
+        )
         return response
+
+    def build_derivation_chain(
+        self,
+        case: dict[str, Any],
+        observation: RawObservation,
+        assessment: Assessment,
+    ) -> dict[str, Any]:
+        """Select the trusted stage topology from the recorded adapter outcome."""
+
+        if observation.state == "OUTPUT" and self.last_outcome is not None:
+            return build_real_model_derivation_chain(
+                case,
+                observation,
+                assessment,
+                self.last_outcome.evidence,
+                condition_id=self.condition_id,
+                outcome_kind="SUCCESS",
+            )
+        if self.last_failure is None or self.last_failure.evidence is None:
+            raise PilotProtocolError("failed real-model observation lacks durable evidence")
+        if isinstance(self.last_failure, PilotTruncationError):
+            outcome_kind = "TRUNCATED"
+        elif isinstance(self.last_failure, PilotExtractionError):
+            outcome_kind = "EXTRACTION_FAILURE"
+        elif isinstance(self.last_failure, PilotTimeoutError):
+            outcome_kind = "TRANSPORT_TIMEOUT"
+        else:
+            outcome_kind = "TRANSPORT_FAILURE"
+        return build_real_model_derivation_chain(
+            case,
+            observation,
+            None,
+            self.last_failure.evidence,
+            condition_id=self.condition_id,
+            outcome_kind=outcome_kind,
+        )
 
 
 def _write_exact_bytes(path: Path, value: bytes) -> None:
@@ -687,108 +1019,177 @@ def deterministic_assessor_kind(case: dict[str, Any]) -> str:
 def build_real_model_derivation_chain(
     case: dict[str, Any],
     observation: RawObservation,
-    assessment: Assessment,
+    assessment: Assessment | None,
     evidence: PilotInvocationEvidence,
+    *,
+    condition_id: str,
+    outcome_kind: str = "SUCCESS",
 ) -> dict[str, Any]:
-    """Represent serialization, generation, extraction, and assessment explicitly."""
+    """Represent only stages that occurred for the declared outcome."""
 
-    base = f"{case['case_id']}:A{observation.attempt}"
+    allowed_outcomes = {
+        "SUCCESS", "TRANSPORT_FAILURE", "TRANSPORT_TIMEOUT",
+        "EXTRACTION_FAILURE", "TRUNCATED",
+    }
+    if outcome_kind not in allowed_outcomes:
+        raise PilotProtocolError(f"unsupported derivation outcome: {outcome_kind}")
+    base = f"{condition_id}:{case['case_id']}:A{observation.attempt}"
     source = f"{base}:VALIDATED_CASE"
     serialization = f"{base}:SERIALIZATION"
     invocation = f"{base}:GENERATION"
     extraction = f"{base}:EXTRACTION"
     assessment_step = f"{base}:ASSESSMENT"
-    chain = {
-        "schema_version": "1.0.0",
-        "derivation_chain_id": f"DERIV-REAL-{case['case_id']}-A{observation.attempt}",
-        "steps": [
-            {
-                "step_id": source,
-                "sequence": 0,
-                "operation_kind": "SOURCE",
-                "method": "load and Draft 2020-12 validate the accepted corpus case",
-                "input_refs": [f"case:{case_ref(case)}"],
-                "output_ref": f"validated-case:{case_ref(case)}",
-                "output_epistemic_status": "SOURCE_DERIVED",
-                "upstream_step_refs": [],
-                "preserved_upstream_statuses": [],
-            },
-            {
-                "step_id": serialization,
-                "sequence": 1,
-                "operation_kind": "DETERMINISTIC",
-                "method": "project candidate fields and serialize canonical UTF-8 JSON",
-                "input_refs": [f"validated-case:{case_ref(case)}"],
-                "output_ref": evidence.prompt_ref,
-                "output_epistemic_status": "SOURCE_DERIVED",
-                "upstream_step_refs": [source],
-                "preserved_upstream_statuses": [{
-                    "step_ref": source,
-                    "epistemic_status": "SOURCE_DERIVED",
-                    "preservation": "PRESERVED",
-                }],
-            },
-            {
-                "step_id": invocation,
-                "sequence": 2,
-                "operation_kind": "GENERATIVE",
-                "method": "invoke accepted Qwen capability through frozen llama-server protocol",
-                "input_refs": [evidence.request_ref],
-                "output_ref": evidence.response_ref,
-                "output_epistemic_status": "PREDICTED",
-                "upstream_step_refs": [serialization],
-                "preserved_upstream_statuses": [{
-                    "step_ref": serialization,
-                    "epistemic_status": "SOURCE_DERIVED",
-                    "preservation": "PRESERVED",
-                }],
-            },
-            {
+    steps: list[dict[str, Any]] = [
+        {
+            "step_id": source,
+            "sequence": 0,
+            "operation_kind": "SOURCE",
+            "method": "load and Draft 2020-12 validate the accepted corpus case",
+            "input_refs": [f"case:{case_ref(case)}"],
+            "output_ref": f"validated-case:{condition_id}:{case_ref(case)}",
+            "output_epistemic_status": "SOURCE_DERIVED",
+            "upstream_step_refs": [],
+            "preserved_upstream_statuses": [],
+        },
+        {
+            "step_id": serialization,
+            "sequence": 1,
+            "operation_kind": "DETERMINISTIC",
+            "method": "project candidate fields and serialize canonical UTF-8 JSON",
+            "input_refs": [f"validated-case:{condition_id}:{case_ref(case)}"],
+            "output_ref": evidence.request_body_ref,
+            "output_epistemic_status": "SOURCE_DERIVED",
+            "upstream_step_refs": [source],
+            "preserved_upstream_statuses": [{
+                "step_ref": source,
+                "epistemic_status": "SOURCE_DERIVED",
+                "preservation": "PRESERVED",
+            }],
+        },
+    ]
+    if outcome_kind in {"TRANSPORT_FAILURE", "TRANSPORT_TIMEOUT"}:
+        steps.append({
+            "step_id": f"{base}:TRANSPORT_FAILURE",
+            "sequence": 2,
+            "operation_kind": "OBSERVATIONAL",
+            "method": "observe failed or timed-out transport after attempted invocation",
+            "input_refs": [evidence.request_body_ref],
+            "output_ref": evidence.transport_metadata_ref,
+            "output_epistemic_status": "UNKNOWN",
+            "upstream_step_refs": [serialization],
+            "preserved_upstream_statuses": [{
+                "step_ref": serialization,
+                "epistemic_status": "SOURCE_DERIVED",
+                "preservation": "PRESERVED",
+            }],
+            "notes": "No valid model completion is claimed; no PREDICTED output exists.",
+        })
+    else:
+        steps.append({
+            "step_id": invocation,
+            "sequence": 2,
+            "operation_kind": "GENERATIVE",
+            "method": "invoke accepted Qwen capability through frozen llama-server protocol",
+            "input_refs": [evidence.request_body_ref],
+            "output_ref": evidence.response_body_ref,
+            "output_epistemic_status": "PREDICTED",
+            "upstream_step_refs": [serialization],
+            "preserved_upstream_statuses": [{
+                "step_ref": serialization,
+                "epistemic_status": "SOURCE_DERIVED",
+                "preservation": "PRESERVED",
+            }],
+        })
+        if outcome_kind in {"EXTRACTION_FAILURE", "TRUNCATED"}:
+            steps.append({
                 "step_id": extraction,
                 "sequence": 3,
                 "operation_kind": "DETERMINISTIC",
-                "method": "strict UTF-8/JSON envelope parsing and exact assistant content extraction",
-                "input_refs": [evidence.response_ref],
-                "output_ref": observation.artifact_ref,
-                "output_epistemic_status": "PREDICTED",
+                "method": "validate normal finish_reason and extract exact assistant content",
+                "input_refs": [evidence.response_body_ref],
+                "output_ref": evidence.transport_metadata_ref,
+                "output_epistemic_status": "UNKNOWN",
                 "upstream_step_refs": [invocation],
                 "preserved_upstream_statuses": [{
                     "step_ref": invocation,
                     "epistemic_status": "PREDICTED",
                     "preservation": "PRESERVED",
                 }],
-            },
-            {
-                "step_id": assessment_step,
-                "sequence": 4,
-                "operation_kind": "DETERMINISTIC",
-                "method": assessment.method,
-                "input_refs": [observation.artifact_ref],
-                "output_ref": f"assessment:{observation.case_ref}",
-                "output_epistemic_status": "PREDICTED",
-                "upstream_step_refs": [extraction],
-                "preserved_upstream_statuses": [{
-                    "step_ref": extraction,
-                    "epistemic_status": "PREDICTED",
-                    "preservation": "PRESERVED",
-                }],
-            },
-        ],
+                "notes": "Response-body bytes exist, but no scoreable candidate text exists.",
+            })
+        else:
+            if assessment is None:
+                raise PilotProtocolError("successful derivation requires assessment")
+            steps.extend([
+                {
+                    "step_id": extraction,
+                    "sequence": 3,
+                    "operation_kind": "DETERMINISTIC",
+                    "method": "validate normal finish_reason and extract exact assistant content",
+                    "input_refs": [evidence.response_body_ref],
+                    "output_ref": observation.artifact_ref,
+                    "output_epistemic_status": "PREDICTED",
+                    "upstream_step_refs": [invocation],
+                    "preserved_upstream_statuses": [{
+                        "step_ref": invocation,
+                        "epistemic_status": "PREDICTED",
+                        "preservation": "PRESERVED",
+                    }],
+                },
+                {
+                    "step_id": assessment_step,
+                    "sequence": 4,
+                    "operation_kind": "DETERMINISTIC",
+                    "method": assessment.method,
+                    "input_refs": [observation.artifact_ref],
+                    "output_ref": f"assessment:{condition_id}:{observation.case_ref}",
+                    "output_epistemic_status": "PREDICTED",
+                    "upstream_step_refs": [extraction],
+                    "preserved_upstream_statuses": [{
+                        "step_ref": extraction,
+                        "epistemic_status": "PREDICTED",
+                        "preservation": "PRESERVED",
+                    }],
+                },
+            ])
+    chain = {
+        "schema_version": "1.0.0",
+        "derivation_chain_id": pilot_execution_id(
+            "derivation", condition_id, case_ref(case), observation.attempt
+        ),
+        "steps": steps,
     }
-    assert_real_model_derivation(chain)
+    assert_real_model_derivation(chain, outcome_kind=outcome_kind)
     return chain
 
 
-def assert_real_model_derivation(chain: dict[str, Any]) -> None:
-    """Enforce the trusted five-stage real-pilot classification."""
+def assert_real_model_derivation(
+    chain: dict[str, Any], *, outcome_kind: str = "SUCCESS"
+) -> None:
+    """Enforce trusted classifications for success and failure paths."""
 
-    expected = [
-        ("SOURCE", "SOURCE_DERIVED"),
-        ("DETERMINISTIC", "SOURCE_DERIVED"),
-        ("GENERATIVE", "PREDICTED"),
-        ("DETERMINISTIC", "PREDICTED"),
-        ("DETERMINISTIC", "PREDICTED"),
-    ]
+    expected_by_outcome = {
+        "SUCCESS": [("SOURCE", "SOURCE_DERIVED"), ("DETERMINISTIC", "SOURCE_DERIVED"),
+                    ("GENERATIVE", "PREDICTED"), ("DETERMINISTIC", "PREDICTED"),
+                    ("DETERMINISTIC", "PREDICTED")],
+        "TRANSPORT_FAILURE": [("SOURCE", "SOURCE_DERIVED"),
+                              ("DETERMINISTIC", "SOURCE_DERIVED"),
+                              ("OBSERVATIONAL", "UNKNOWN")],
+        "TRANSPORT_TIMEOUT": [("SOURCE", "SOURCE_DERIVED"),
+                              ("DETERMINISTIC", "SOURCE_DERIVED"),
+                              ("OBSERVATIONAL", "UNKNOWN")],
+        "EXTRACTION_FAILURE": [("SOURCE", "SOURCE_DERIVED"),
+                               ("DETERMINISTIC", "SOURCE_DERIVED"),
+                               ("GENERATIVE", "PREDICTED"),
+                               ("DETERMINISTIC", "UNKNOWN")],
+        "TRUNCATED": [("SOURCE", "SOURCE_DERIVED"),
+                      ("DETERMINISTIC", "SOURCE_DERIVED"),
+                      ("GENERATIVE", "PREDICTED"),
+                      ("DETERMINISTIC", "UNKNOWN")],
+    }
+    if outcome_kind not in expected_by_outcome:
+        raise PilotProtocolError(f"unknown derivation outcome: {outcome_kind}")
+    expected = expected_by_outcome[outcome_kind]
     actual = [
         (step["operation_kind"], step["output_epistemic_status"])
         for step in chain["steps"]

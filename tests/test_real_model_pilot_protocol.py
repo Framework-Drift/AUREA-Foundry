@@ -16,8 +16,10 @@ from unittest.mock import patch
 from src.aurea_foundry.harness import (
     AdapterResponse,
     CandidateRequest,
+    DerivationSemanticError,
     RawObservation,
     SchemaCatalog,
+    assert_derivation_status_inheritance,
     execute_case,
     load_json,
     write_json,
@@ -27,27 +29,37 @@ from src.aurea_foundry.real_model_pilot import (
     INFORMATION_STATE_TOKENS,
     PILOT_IMPLEMENTATION_VERSION,
     FrozenPilotProtocol,
+    PilotExtractionError,
     PilotDeterministicAssessor,
     PilotIntegrityError,
+    PilotInvocationEvidence,
     PilotProtocolError,
+    PilotTruncationError,
     PreflightApproval,
     RealModelPilotAdapter,
     TransportResult,
+    assert_expected_vulkan_device,
+    assert_fixed_port_available,
+    assert_real_model_derivation,
     build_http_request_body,
     build_real_model_derivation_chain,
     build_server_command,
-    assert_real_model_derivation,
     candidate_messages,
     canonical_json_bytes,
     case_ref,
+    condition_attempt_signature,
     deterministic_assessor_kind,
+    extract_candidate_completion,
     load_frozen_protocol,
+    pilot_execution_id,
+    planned_execution_identities,
     promote_evidence,
     resolve_promoted_ref,
     run_local_integrity_preflight,
     select_slm_cases,
     serialize_candidate_prompt,
     validate_protocol_structure,
+    verify_started_server_ownership,
 )
 
 
@@ -74,6 +86,7 @@ def _transport_result(content: str) -> TransportResult:
     response = {
         "choices": [
             {
+                "finish_reason": "stop",
                 "message": {
                     "role": "assistant",
                     "content": content,
@@ -84,10 +97,8 @@ def _transport_result(content: str) -> TransportResult:
         "timings": {"prompt_ms": 1.25, "predicted_ms": 2.5},
     }
     return TransportResult(
-        raw_response_bytes=canonical_json_bytes(response),
-        raw_stdout_bytes=b" server stdout\r\n",
-        raw_stderr_bytes=b"server stderr\n\x00tail",
-        exit_code=0,
+        raw_response_body_bytes=canonical_json_bytes(response),
+        http_status=200,
         started_at="2026-08-08T20:00:00Z",
         ended_at="2026-08-08T20:00:01Z",
     )
@@ -100,6 +111,7 @@ def _approval(protocol: FrozenPilotProtocol) -> PreflightApproval:
         checked_at="2026-08-08T19:59:00Z",
         observed_files={},
         runtime_version_output="fixture",
+        device_enumeration_output="Vulkan0: AMD Radeon RX 7600 (fixture memory)",
     )
 
 
@@ -154,6 +166,69 @@ class RealModelPilotProtocolTests(unittest.TestCase):
             selected = select_slm_cases(case_root, self.catalog)
             self.assertEqual([case_ref(selected_control)], [case_ref(item) for item in selected])
 
+    def test_condition_specific_record_topology_and_all_execution_ids_are_unique(self) -> None:
+        records = self.protocol.data["experiment_records"]
+        self.assertEqual(2, len(records))
+        self.assertEqual(
+            {"PRIMARY_NON_THINKING", "TEMPERATURE_ZERO_REPEATABILITY"},
+            {item["condition_id"] for item in records},
+        )
+        for record in records:
+            self.assertEqual(2, record["attempt_count"])
+            self.assertEqual(18, record["case_count_per_attempt"])
+            self.assertEqual(36, record["expected_case_result_count"])
+            self.assertEqual("WITHIN_CONDITION_ONLY", record["repeatability_scope"])
+            self.assertIn("No repeatability comparison", record["cross_condition_rule"])
+
+        identities = planned_execution_identities(self.protocol)
+        self.assertEqual(
+            {"observation", "derivation", "measurement", "failure", "abstention", "evidence"},
+            set(identities),
+        )
+        for kind, values in identities.items():
+            with self.subTest(kind=kind):
+                self.assertEqual(72, len(values))
+                self.assertTrue(any("PRIMARY_NON_THINKING" in value for value in values))
+                self.assertTrue(any("TEMPERATURE_ZERO_REPEATABILITY" in value for value in values))
+
+    def test_repeatability_signature_is_exact_ordered_and_condition_local(self) -> None:
+        refs = self.protocol.data["corpus"]["case_refs"]
+        first = [
+            {
+                "case_ref": reference,
+                "semantic_execution_state": "COMPLETED_OUTPUT",
+                "extracted_text": f"  exact {index}\r\n",
+                "timestamp": f"volatile-{index}",
+                "duration_ns": index,
+            }
+            for index, reference in enumerate(refs)
+        ]
+        second = copy.deepcopy(first)
+        for item in second:
+            item["timestamp"] = "changed volatile value"
+            item["duration_ns"] = 999999
+        first_signature = condition_attempt_signature(first, refs)
+        self.assertEqual(first_signature, condition_attempt_signature(second, refs))
+        second[-1]["extracted_text"] += "changed"
+        self.assertNotEqual(first_signature, condition_attempt_signature(second, refs))
+
+        failed = copy.deepcopy(first)
+        failed[0] = {
+            "case_ref": refs[0],
+            "semantic_execution_state": "FAILED_TIMEOUT",
+            "failure_classification": "PilotTimeoutError",
+            "timed_out": True,
+            "http_status": None,
+            "started_at": "volatile",
+        }
+        signature = condition_attempt_signature(failed, refs)
+        self.assertEqual(
+            (refs[0], "FAILED_TIMEOUT", "PilotTimeoutError", True, None),
+            signature[0],
+        )
+        with self.assertRaises(PilotProtocolError):
+            condition_attempt_signature(list(reversed(failed)), refs)
+
     def test_evaluator_mutations_do_not_change_candidate_prompt_or_request(self) -> None:
         case = self.cases_by_id["CEC-FOUNDATION-016"]
         mutated = copy.deepcopy(case)
@@ -206,6 +281,7 @@ class RealModelPilotProtocolTests(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertEqual("127.0.0.1", first[first.index("--host") + 1])
         self.assertEqual("1", first[first.index("--parallel") + 1])
+        self.assertEqual("4096", first[first.index("--ctx-size") + 1])
         self.assertIn("--no-cache-prompt", first)
         self.assertIn("--reasoning", first)
         self.assertEqual("off", first[first.index("--reasoning") + 1])
@@ -220,6 +296,8 @@ class RealModelPilotProtocolTests(unittest.TestCase):
         self.assertEqual(20, body["top_k"])
         self.assertEqual(0.0, body["min_p"])
         self.assertEqual(1.5, body["presence_penalty"])
+        self.assertEqual(424242, body["seed"])
+        self.assertEqual(256, body["max_tokens"])
         self.assertFalse(body["cache_prompt"])
         self.assertEqual("none", body["reasoning_effort"])
 
@@ -230,6 +308,7 @@ class RealModelPilotProtocolTests(unittest.TestCase):
         )
         changed_fields = {key for key in body if body[key] != zero[key]}
         self.assertEqual({"temperature"}, changed_fields)
+        self.assertEqual(0, self.protocol.data["retry_policy"]["automatic_retries_per_case"])
 
     def test_local_preflight_accepts_exact_fixture_and_rejects_identity_changes(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -288,13 +367,24 @@ class RealModelPilotProtocolTests(unittest.TestCase):
                 stdout=b"version: 10330 (687e77892)\n",
                 stderr=b"built with Clang 20.1.8 for Windows x86_64\n",
             )
+            devices = subprocess.CompletedProcess(
+                args=[],
+                returncode=0,
+                stdout=b"Vulkan0: AMD Radeon RX 7600 (8176 MiB, 7000 MiB free)\n",
+                stderr=b"",
+            )
             approval = run_local_integrity_preflight(
                 root,
                 fixture_protocol,
                 version_runner=lambda command: version,
+                device_runner=lambda command: devices,
                 verify_git_boundary=False,
             )
             self.assertTrue(approval.passed)
+            self.assertEqual(
+                "Vulkan0: AMD Radeon RX 7600 (8176 MiB, 7000 MiB free)\n",
+                approval.device_enumeration_output,
+            )
 
             (root / paths["model"]).write_bytes(model_bytes + b"changed")
             with self.assertRaises(PilotIntegrityError):
@@ -302,6 +392,7 @@ class RealModelPilotProtocolTests(unittest.TestCase):
                     root,
                     fixture_protocol,
                     version_runner=lambda command: version,
+                    device_runner=lambda command: devices,
                     verify_git_boundary=False,
                 )
             (root / paths["model"]).write_bytes(model_bytes)
@@ -311,6 +402,7 @@ class RealModelPilotProtocolTests(unittest.TestCase):
                     root,
                     fixture_protocol,
                     version_runner=lambda command: version,
+                    device_runner=lambda command: devices,
                     verify_git_boundary=False,
                 )
 
@@ -347,7 +439,11 @@ class RealModelPilotProtocolTests(unittest.TestCase):
             )
             assessment = PilotDeterministicAssessor().assess(case, observation)
             chain = build_real_model_derivation_chain(
-                case, observation, assessment, adapter.last_outcome.evidence
+                case,
+                observation,
+                assessment,
+                adapter.last_outcome.evidence,
+                condition_id="PRIMARY_NON_THINKING",
             )
             self.catalog.validate("derivation_chain", chain)
             assert_real_model_derivation(chain)
@@ -373,6 +469,156 @@ class RealModelPilotProtocolTests(unittest.TestCase):
                         preserved["epistemic_status"] = "OBSERVED"
             with self.assertRaises(PilotProtocolError):
                 assert_real_model_derivation(upgraded)
+            with self.assertRaises(DerivationSemanticError):
+                assert_derivation_status_inheritance(upgraded)
+
+    def test_failure_derivations_include_only_stages_that_occurred(self) -> None:
+        case = self.cases_by_id["CEC-FOUNDATION-001"]
+        reference = case_ref(case)
+        evidence = PilotInvocationEvidence(
+            "messages.json", "request-body.json", "response-body.bin", "transport.json"
+        )
+        observation = RawObservation(
+            observation_id=pilot_execution_id(
+                "observation", "PRIMARY_NON_THINKING", reference, 1
+            ),
+            case_ref=reference,
+            attempt=1,
+            state="FAILED",
+            raw_output=None,
+            artifact_ref="failure.json",
+            failure_classification="PilotTimeoutError",
+            failure_description="timed out",
+        )
+        timeout_chain = build_real_model_derivation_chain(
+            case,
+            observation,
+            None,
+            evidence,
+            condition_id="PRIMARY_NON_THINKING",
+            outcome_kind="TRANSPORT_TIMEOUT",
+        )
+        self.catalog.validate("derivation_chain", timeout_chain)
+        self.assertEqual(3, len(timeout_chain["steps"]))
+        self.assertNotIn("GENERATIVE", {
+            step["operation_kind"] for step in timeout_chain["steps"]
+        })
+        self.assertNotIn("PREDICTED", {
+            step["output_epistemic_status"] for step in timeout_chain["steps"]
+        })
+
+        extraction_chain = build_real_model_derivation_chain(
+            case,
+            observation,
+            None,
+            evidence,
+            condition_id="PRIMARY_NON_THINKING",
+            outcome_kind="EXTRACTION_FAILURE",
+        )
+        self.catalog.validate("derivation_chain", extraction_chain)
+        self.assertEqual(
+            [("GENERATIVE", "PREDICTED"), ("DETERMINISTIC", "UNKNOWN")],
+            [
+                (step["operation_kind"], step["output_epistemic_status"])
+                for step in extraction_chain["steps"][-2:]
+            ],
+        )
+        self.assertEqual("response-body.bin", extraction_chain["steps"][2]["output_ref"])
+        self.assertFalse(any("ASSESSMENT" in step["step_id"] for step in extraction_chain["steps"]))
+
+    def test_finish_reason_stop_passes_and_length_or_unknown_is_unscored(self) -> None:
+        normal = _transport_result("  exact\r\n")
+        extracted = extract_candidate_completion(normal.raw_response_body_bytes)
+        self.assertEqual("  exact\r\n", extracted.text)
+        self.assertEqual("stop", extracted.finish_reason)
+
+        payload = json.loads(normal.raw_response_body_bytes)
+        payload["choices"][0]["finish_reason"] = "length"
+        with self.assertRaises(PilotTruncationError):
+            extract_candidate_completion(canonical_json_bytes(payload))
+        payload["choices"][0]["finish_reason"] = "tool_calls"
+        with self.assertRaises(PilotExtractionError):
+            extract_candidate_completion(canonical_json_bytes(payload))
+        del payload["choices"][0]["finish_reason"]
+        with self.assertRaises(PilotExtractionError):
+            extract_candidate_completion(canonical_json_bytes(payload))
+
+    def test_fixed_port_and_started_process_ownership_fail_closed(self) -> None:
+        class _Socket:
+            def __init__(self, *, occupied: bool) -> None:
+                self.occupied = occupied
+                self.closed = False
+
+            def setsockopt(self, *args: Any) -> None:
+                return None
+
+            def bind(self, endpoint: tuple[str, int]) -> None:
+                if self.occupied:
+                    raise OSError("occupied fixture")
+
+            def close(self) -> None:
+                self.closed = True
+
+        free = _Socket(occupied=False)
+        with patch("src.aurea_foundry.real_model_pilot.socket.socket", return_value=free):
+            assert_fixed_port_available("127.0.0.1", 18080)
+        self.assertTrue(free.closed)
+        with patch(
+            "src.aurea_foundry.real_model_pilot.socket.socket",
+            return_value=_Socket(occupied=True),
+        ):
+            with self.assertRaises(PilotIntegrityError):
+                assert_fixed_port_available("127.0.0.1", 18080)
+        with self.assertRaises(PilotIntegrityError):
+            assert_fixed_port_available("127.0.0.1", 18081)
+
+        class _Process:
+            pid = 4100
+
+            def __init__(self, returncode: int | None = None) -> None:
+                self.returncode = returncode
+
+            def poll(self) -> int | None:
+                return self.returncode
+
+        verify_started_server_ownership(
+            _Process(),
+            host="127.0.0.1",
+            port=18080,
+            health_probe=lambda: True,
+            listener_pid_resolver=lambda host, port: 4100,
+        )
+        with self.assertRaises(PilotIntegrityError):
+            verify_started_server_ownership(
+                _Process(), host="127.0.0.1", port=18080,
+                health_probe=lambda: True,
+                listener_pid_resolver=lambda host, port: 9999,
+            )
+        with self.assertRaises(PilotIntegrityError):
+            verify_started_server_ownership(
+                _Process(returncode=1), host="127.0.0.1", port=18080,
+                health_probe=lambda: True,
+                listener_pid_resolver=lambda host, port: 4100,
+            )
+
+    def test_device_preflight_requires_exact_stable_mapping_not_memory_values(self) -> None:
+        assert_expected_vulkan_device(
+            "Available devices:\n  Vulkan0: AMD Radeon RX 7600 (8176 MiB, 1234 MiB free)",
+            "Vulkan0: AMD Radeon RX 7600",
+        )
+        assert_expected_vulkan_device(
+            "Vulkan0: AMD Radeon RX 7600 (8176 MiB, 7777 MiB free)",
+            "Vulkan0: AMD Radeon RX 7600",
+        )
+        with self.assertRaises(PilotIntegrityError):
+            assert_expected_vulkan_device(
+                "Vulkan1: AMD Radeon RX 7600 (8176 MiB, 7777 MiB free)",
+                "Vulkan0: AMD Radeon RX 7600",
+            )
+        with self.assertRaises(PilotIntegrityError):
+            assert_expected_vulkan_device(
+                "Vulkan0: Different GPU", "Vulkan0: AMD Radeon RX 7600"
+            )
 
     def test_raw_bytes_are_persisted_before_extraction_and_never_normalized(self) -> None:
         case = self.cases_by_id["CEC-FOUNDATION-001"]
@@ -393,12 +639,31 @@ class RealModelPilotProtocolTests(unittest.TestCase):
             response = adapter.invoke(request)
             evidence = adapter.last_outcome.evidence
             self.assertEqual(content, response.raw_output)
-            self.assertEqual(result.raw_response_bytes, (root / evidence.response_ref).read_bytes())
-            self.assertEqual(result.raw_stdout_bytes, (root / evidence.stdout_ref).read_bytes())
-            self.assertEqual(result.raw_stderr_bytes, (root / evidence.stderr_ref).read_bytes())
+            self.assertEqual(
+                result.raw_response_body_bytes,
+                (root / evidence.response_body_ref).read_bytes(),
+            )
             self.assertEqual(
                 serialize_candidate_prompt(request, self.protocol),
-                (root / evidence.prompt_ref).read_bytes(),
+                (root / evidence.candidate_messages_ref).read_bytes(),
+            )
+            self.assertEqual(
+                build_http_request_body(
+                    request, self.protocol, "PRIMARY_NON_THINKING"
+                ),
+                (root / evidence.request_body_ref).read_bytes(),
+            )
+            metadata = load_json(root / evidence.transport_metadata_ref)
+            self.assertEqual(200, metadata["http_status"])
+            self.assertNotIn("exit_code", metadata)
+            self.assertEqual(
+                {
+                    "candidate_messages_ref",
+                    "request_body_ref",
+                    "response_body_ref",
+                    "transport_metadata_ref",
+                },
+                set(PilotInvocationEvidence.__dataclass_fields__),
             )
 
     def test_timeout_is_durable_failure_not_success(self) -> None:
@@ -406,9 +671,10 @@ class RealModelPilotProtocolTests(unittest.TestCase):
         request = CandidateRequest(case_ref(case), case["input"], case["context"])
         timeout = replace(
             _transport_result("never assessed"),
-            raw_response_bytes=b"partial-response\x00",
+            raw_response_body_bytes=b"partial-response\x00",
             timed_out=True,
-            exit_code=-1,
+            http_status=None,
+            failure_classification="TRANSPORT_TIMEOUT",
         )
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -434,7 +700,7 @@ class RealModelPilotProtocolTests(unittest.TestCase):
             )
             self.assertIsNone(execution.assessment.expectation_matched)
             self.assertIsNone(adapter.last_outcome)
-            response_files = list(root.glob("raw-evidence/**/responses/*.bin"))
+            response_files = list(root.glob("raw-evidence/**/response-bodies/*.bin"))
             metadata_files = list(root.glob("raw-evidence/**/metadata/*.json"))
             self.assertEqual(1, len(response_files))
             self.assertEqual(b"partial-response\x00", response_files[0].read_bytes())

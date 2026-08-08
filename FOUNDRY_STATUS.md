@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 5 frozen pilot independently reviewed / Pre-run corrections required before any inference
+Phase 5 corrected frozen pilot / Independent pre-run re-review required before any inference
 
 ## Remote repository
 
@@ -52,14 +52,19 @@ Phase 5 frozen pilot independently reviewed / Pre-run corrections required befor
 - Non-inference runtime checks record the exact executable version and Vulkan enumeration of the local RX 7600. No model was loaded and no corpus case was executed during acquisition.
 - Selection research, serious alternatives, hardware/license/runtime reasoning, immutable source identities, acquisition methods, unresolved risks, and no-standing boundary are preserved with the capability records.
 - Phase 4 acquisition has passed independent review and is accepted as the first real Foundry capability acquisition. Acquisition remains an identity/provenance fact, not a capability-quality result.
-- Phase 5 protocol `PILOT-QWEN3-4B-FOUNDATION-V1` version `1.0.0` freezes the complete pre-result Qwen3-4B pilot contract and is protected by SHA-256 `521fe951f33e90a1112ea793727630666fd2b6558bde7fe666b66a9e9d977462` plus its eventual Git identity.
+- Phase 5 protocol v1.0.0 and SHA-256 `521fe951f33e90a1112ea793727630666fd2b6558bde7fe666b66a9e9d977462` remain historical Git evidence; independent review found pre-run semantics that required correction before inference.
+- Corrected pre-run candidate `PILOT-QWEN3-4B-FOUNDATION-V1.1` version `1.1.0`, implementation `0.2.0`, is frozen under SHA-256 `ae30b88fc463a5de79206845d7944c893ffbc34131d0a4264999152c2491af69` pending independent re-review.
+- The future history topology is two linked but analytically separate completed experiment records: primary and temperature-zero, each containing 18 cases x two attempts and its own within-condition repeatability block. No cross-condition repeatability or aggregate is defined.
+- Repeatability is the ordered per-case semantic execution state plus exact extracted text for valid output, or stable failure classification/timeout/HTTP status for failure. Volatile timestamps, durations, paths, and process IDs are excluded; all 18 items must match for `identical_observations: true`.
+- Observation, derivation, measurement, failure, abstention, and evidence identities are condition-aware; forcing enumeration produces 72 unique planned identities of every kind.
 - The structurally selected SLM case set is all 18 accepted corpus cases, ordered by case ID and revision; no case was selected by expected difficulty or model behavior.
 - The candidate-visible interface contains only fixed protocol text plus `case_ref`, `input`, and `context`; evaluator questions, expectations, traps, notes, expected states/values, results, and standing information remain excluded.
 - The primary condition is publisher-informed Qwen non-thinking mode with fixed seed `424242`, temperature `0.7`, top-p `0.8`, top-k `20`, min-p `0`, and presence penalty `1.5`. A separate temperature-zero condition changes only temperature, and both conditions require two ordered attempts with zero retries.
 - The frozen architecture uses one temporary, loopback-only, single-slot `llama-server` process per condition attempt, disabled prompt caching, 4,096-token context, 256 output-token limit, deterministic request serialization/extraction/assessment, and no persistent service.
-- Real-pilot derivation is structurally fixed as validated case → deterministic serialization → generative `PREDICTED` invocation → deterministic `PREDICTED` extraction → deterministic `PREDICTED` assessment. Candidate content cannot upgrade that standing.
-- Raw prompt/request/response and server/transport byte surfaces must be preserved before parsing. Normal outputs remain ignored; any completed promoted experiment must copy every cited artifact byte-for-byte into its durable record-relative evidence tree.
-- The actual local preflight passed during protocol authoring: model, runtime archive, and `llama-server.exe` sizes and SHA-256 values matched the frozen identities; the executable reported accepted build `10330 (687e77892)` for Windows x86_64; all payload paths remained ignored/untracked.
+- Successful real-pilot derivation is validated case → deterministic serialization → generative `PREDICTED` response → deterministic `PREDICTED` extraction → deterministic `PREDICTED` assessment. Transport failures/timeouts claim no generative output or later stage; extraction/truncation failures preserve generated response-body provenance but remain unscored and unassessed.
+- Exact candidate-message, HTTP request-body, and HTTP response-body bytes plus HTTP/transport metadata are preserved before parsing. Normal outputs remain ignored; any completed promoted experiment must copy every cited artifact byte-for-byte into its durable record-relative evidence tree.
+- The corrected non-inference preflight passed locally: model, runtime archive, and `llama-server.exe` identities matched; build `10330 (687e77892)` was exact; `--list-devices` mapped `Vulkan0` to `AMD Radeon RX 7600`; exact enumeration output was recorded by the check while dynamic free-memory remained an observation. No server process or model load occurred.
+- Fixed port `127.0.0.1:18080` has no fallback. Startup must refuse an occupied listener, and health is accepted only while the newly started live process owns that exact port.
 - Resource measurement is frozen before results: startup/load, per-case and total durations; Windows process PeakWorkingSetSize and PrivateUsage sampling; exact llama.cpp timing/allocation evidence; and explicit `NOT_DETERMINABLE_FROM_RECORD` for peak process-attributable VRAM unless a later reviewed reliable surface exists.
 - No dependency was added for the protocol. Standard-library subprocess/HTTP/hash/timing/filesystem support and the existing `jsonschema` dependency are sufficient.
 
@@ -167,8 +172,8 @@ The corrective pass must create a new reviewed protocol identity/version/hash be
 
 ## Next phase
 
-One narrow `EXPERIMENT` pre-run correction pass: freeze condition-specific experiment record/repeatability semantics, make all IDs condition-aware, define honest failure/truncation derivation behavior, add port/process and Vulkan-device fail-closed guards, correct evidence-byte terminology, regenerate the protocol identity, and run only non-inference forcing tests/preflight.
+Independent pre-run re-review of corrected protocol `PILOT-QWEN3-4B-FOUNDATION-V1.1` and its non-inference forcing guards.
 
-Do not load Qwen or execute a corpus case until the corrected protocol has itself passed independent re-review. The accepted model, runtime, case set, primary/temperature-zero sampling, context, output cap, retry policy, and candidate-visible interface are not open to post-review tuning in this correction.
+Do not load Qwen or execute a corpus case until the corrected protocol has itself passed independent re-review. The accepted model, runtime, case set, primary/temperature-zero sampling, context, output cap, retry policy, and candidate-visible interface remain frozen.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.

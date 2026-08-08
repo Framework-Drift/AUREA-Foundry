@@ -292,9 +292,11 @@ def build_derivation_chain(
 ) -> dict[str, Any]:
     case_id = case["case_id"]
     attempt_suffix = f"A{observation.attempt}"
-    source_step_id = f"{case_id}:{attempt_suffix}:SOURCE"
-    adapter_step_id = f"{case_id}:{attempt_suffix}:ADAPTER"
-    assessment_step_id = f"{case_id}:{attempt_suffix}:ASSESSMENT"
+    identity_scope = getattr(adapter, "identity_scope", None)
+    scoped_case = f"{identity_scope}:{case_id}" if identity_scope else case_id
+    source_step_id = f"{scoped_case}:{attempt_suffix}:SOURCE"
+    adapter_step_id = f"{scoped_case}:{attempt_suffix}:ADAPTER"
+    assessment_step_id = f"{scoped_case}:{attempt_suffix}:ASSESSMENT"
     source_status = _source_epistemic_status(case)
     if observation.state == "ABSTAINED":
         adapter_status = "WITHHELD"
@@ -307,7 +309,7 @@ def build_derivation_chain(
 
     return {
         "schema_version": "1.0.0",
-        "derivation_chain_id": f"DERIV-{case_id}-{attempt_suffix}",
+        "derivation_chain_id": f"DERIV-{scoped_case}-{attempt_suffix}",
         "steps": [
             {
                 "step_id": source_step_id,
@@ -371,6 +373,13 @@ def assert_derivation_status_inheritance(chain: dict[str, Any]) -> None:
     for step in chain["steps"]:
         if step["operation_kind"] == "SOURCE":
             continue
+        if (
+            step["operation_kind"] == "GENERATIVE"
+            and step["output_epistemic_status"] not in {"PREDICTED", "UNKNOWN", "WITHHELD"}
+        ):
+            raise DerivationSemanticError(
+                f"{step['step_id']} generative output cannot claim stronger standing"
+            )
         preserved = {
             item["step_ref"]: item["epistemic_status"]
             for item in step["preserved_upstream_statuses"]
@@ -431,7 +440,9 @@ def execute_case(
         failure_description = str(error) or repr(error)
     duration_ns = time.perf_counter_ns() - started_ns
 
-    observation_id = f"OBS-{case['case_id']}-A{attempt}"
+    identity_scope = getattr(adapter, "identity_scope", None)
+    scoped_case = f"{identity_scope}-{case['case_id']}" if identity_scope else case["case_id"]
+    observation_id = f"OBS-{scoped_case}-A{attempt}"
     artifact_ref = f"raw-observations/{observation_id}.json"
     observation = RawObservation(
         observation_id=observation_id,
@@ -456,7 +467,11 @@ def execute_case(
     else:
         assessment = assessor.assess(case, observation)
 
-    chain = build_derivation_chain(case, adapter, observation, assessment)
+    adapter_chain_builder = getattr(adapter, "build_derivation_chain", None)
+    if adapter_chain_builder is None:
+        chain = build_derivation_chain(case, adapter, observation, assessment)
+    else:
+        chain = adapter_chain_builder(case, observation, assessment)
     catalog.validate("derivation_chain", chain)
     assert_derivation_status_inheritance(chain)
     return CaseExecution(observation, assessment, chain, duration_ns)
