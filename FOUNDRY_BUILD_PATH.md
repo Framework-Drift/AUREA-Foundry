@@ -154,7 +154,7 @@ A known fixture can travel through `case → capability adapter → observation 
 
 # Phase 4 — First real capability acquisition
 
-**Status: NEXT**
+**Status: IMPLEMENTED / AWAITING INDEPENDENT REVIEW**
 
 Select and acquire one real candidate capability appropriate to the current hardware and a specific evaluation question.
 
@@ -178,6 +178,14 @@ Record:
 - exact runtime and dependencies needed to exercise it later.
 
 Large weights/runtime packages remain outside Git and are represented by manifests/provenance. Acquisition is not an experiment and grants no standing.
+
+Implemented in the current Phase 4 pass:
+
+- selected official Qwen `Qwen3-4B-Q4_K_M.gguf` at immutable registry revision `bc640142c66e1fdd12af0bd68f40445458f3869b`;
+- acquired and locally hashed the exact 2,497,280,256-byte artifact under ignored `vault/models/`, matching its upstream LFS SHA-256;
+- acquired portable `llama.cpp` `b10330` Windows x64 Vulkan runtime from commit `687e7789271ec1276e3470f158428e11a4f80b6f` under ignored `vault/runtime_packages/`, with a matching release digest;
+- recorded a schema-valid capability manifest plus separate runtime and selection/acquisition provenance;
+- confirmed the runtime executable identity and non-inference Vulkan device enumeration without loading the model or running the corpus.
 
 ### Exit condition
 
@@ -382,15 +390,15 @@ Preserve older experiment history rather than overwriting it.
 
 # Current position
 
-As of the accepted Phase 3 re-review on 2026-08-08:
+As of the implemented Phase 4 acquisition on 2026-08-08:
 
 ```text
 Phase 0  Governance / boundary          COMPLETE
 Phase 1  Schema foundation              COMPLETE
 Phase 2  Capability corpus              COMPLETE
 Phase 3  Evaluation harness             COMPLETE
-Phase 4  First capability acquisition   NEXT  ← WE ARE HERE
-Phase 5  Pilot experiment               PLANNED
+Phase 4  First capability acquisition   IMPLEMENTED / REVIEW NEXT  ← WE ARE HERE
+Phase 5  Pilot experiment               PLANNED / REVIEW-GATED
 Phase 6  First dossier                  PLANNED
 Phase 7  Comparative program            PLANNED / ONGOING
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
@@ -399,15 +407,15 @@ Phase 10 Governed admission             GATED / NOT FOUNDRY AUTHORITY
 Phase 11 Re-evaluation                  ONGOING LATER
 ```
 
-The practical transition is now complete: **Foundry has an accepted measuring instrument and can begin acquiring real candidate capabilities.** No model has yet been selected, benchmarked, or granted standing.
+The first real candidate and its supporting runtime are now selected and acquired outside Git with durable identities. Neither has been exercised or benchmarked, and neither has been granted standing.
 
-The next work is to research the current local model/runtime landscape against the actual Windows/AMD hardware, select one bounded first candidate for a specific evaluation question, acquire the exact artifact outside Git, and record its provenance honestly before any real experiment is run.
+The next work is independent review of the acquisition and payload-separation controls. Only after acceptance should Phase 5 define the real-model adapter, prompt/interface, raw-capture, and experiment contract and run the bounded pilot.
 
 ## Open decisions carried forward
 
 These are deliberately unresolved until the phase that owns them:
 
-- first candidate model/runtime and quantization — Phase 4 after current research and hardware/license review;
+- first candidate model/runtime and quantization — implemented in Phase 4 as Qwen3-4B Q4_K_M plus `llama.cpp` `b10330`, pending independent review;
 - exact real-model adapter implementation and prompt/interface contract — Phase 5, after the acquired artifact/runtime are known;
 - specialized `RUNNING` / `FAILED` / `ABSTAINED` top-level experiment lifecycle semantics — Phase 5 if real execution requires them;
 - canonical packaging/base semantics for real promoted `observed_output_ref` artifacts — Phase 5 if actual experiment promotion requires a broader convention;

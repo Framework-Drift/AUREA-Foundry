@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 3 evaluation harness accepted after independent re-review / First real capability acquisition is next
+Phase 4 first real capability acquisition implemented / Awaiting independent review before Phase 5
 
 ## Remote repository
 
@@ -46,6 +46,11 @@ Phase 3 evaluation harness accepted after independent re-review / First real cap
 - `.gitattributes` prevents checkout text conversion of promoted raw evidence and pins the hashed synthetic source to LF for reproducible local hashing.
 - Phase 3 provides explicit output, abstention, and failure paths, deterministic assessment, governed manifest/experiment/derivation records, two-attempt repeatability, and runtime schema validation.
 - `jsonschema==4.26.0` remains the current PyPI release as independently rechecked during Phase 3 review; no additional runtime package was introduced.
+- Capability `CAP-QWEN3-4B-GGUF-Q4-K-M-001` selects and acquires the official `Qwen3-4B-Q4_K_M.gguf` artifact from immutable `Qwen/Qwen3-4B-GGUF` revision `bc640142c66e1fdd12af0bd68f40445458f3869b` for the first later generative pilot.
+- The selected model artifact is Apache-2.0, 2,497,280,256 bytes, and stored outside Git under ignored `vault/models/`; its local SHA-256 matches the upstream LFS SHA-256 recorded in the capability manifest.
+- Supporting runtime `llama.cpp` `b10330` from commit `687e7789271ec1276e3470f158428e11a4f80b6f` is acquired as the portable Windows x64 Vulkan release under ignored `vault/runtime_packages/` with matching upstream/local SHA-256 and separate runtime provenance.
+- Non-inference runtime checks confirm the exact executable version and Vulkan enumeration of the local RX 7600. No model was loaded and no corpus case was executed.
+- Selection research, serious alternatives, hardware/license/runtime reasoning, immutable source identities, acquisition methods, unresolved risks, and no-standing boundary are preserved with the capability records.
 
 ## Independent schema re-review result
 
@@ -98,9 +103,8 @@ Corrective commit `c62ad5b6a94ef1ec19501f3d0a52489f23d67ff6` was then independen
 
 ## Not completed
 
-- No real candidate capability has been acquired yet.
-- No model has been selected yet.
-- No evaluated real runtime has been selected/acquired yet.
+- The acquired real candidate has not been loaded or evaluated.
+- The acquired runtime has not been tested with a model and is not an evaluated capability result.
 - No real candidate capability experiment has been run.
 - No capability dossier has been created.
 - No AUREA integration exists.
@@ -108,8 +112,8 @@ Corrective commit `c62ad5b6a94ef1ec19501f3d0a52489f23d67ff6` was then independen
 
 ## Next phase
 
-`CAPABILITY_ACQUISITION`: research the current local generative-model/runtime landscape for the ruled Windows hardware, select one bounded first candidate for a specific evaluation question, acquire the exact artifact outside Git, and create honest provenance/manifest records. Selection and acquisition grant no standing and do not authorize a real experiment beyond the next ruled Foundry phase.
+Independent review of the Phase 4 acquisition records and payload-separation controls. If accepted, the next builder lane is `EXPERIMENT`: define the exact real-model adapter/prompt/capture contract and run the bounded Phase 5 pilot against the accepted corpus using the acquired identities.
 
-Broad external research and acquisition access is authorized under `BUILDER.md`; use authoritative primary sources and exact artifact/runtime identities rather than memory or brand assumptions.
+The Phase 5 pass must not reinterpret acquisition as capability quality or standing. It must preserve raw observations, generative `PREDICTED` derivation standing, failures, resource measurements, and repeatability evidence.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.

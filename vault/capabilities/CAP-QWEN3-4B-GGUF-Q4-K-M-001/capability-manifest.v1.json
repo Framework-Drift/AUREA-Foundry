@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "capability_id": "CAP-QWEN3-4B-GGUF-Q4-K-M-001",
+  "capability_type": "SLM",
+  "name": "Qwen3-4B official GGUF Q4_K_M",
+  "description": "First real local generative candidate acquired for later Foundry evaluation. Acquisition grants no standing or authority.",
+  "artifacts": [
+    {
+      "artifact_id": "ART-QWEN3-4B-GGUF-Q4-K-M-BC640142",
+      "name": "Qwen3-4B-Q4_K_M.gguf",
+      "source": {
+        "kind": "REGISTRY",
+        "locator": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf",
+        "publisher": "Qwen"
+      },
+      "revision": {
+        "kind": "COMMIT",
+        "identifier": "bc640142c66e1fdd12af0bd68f40445458f3869b"
+      },
+      "hash": {
+        "algorithm": "sha256",
+        "digest": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
+      },
+      "license": {
+        "expression": "Apache-2.0",
+        "source_locator": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/blob/bc640142c66e1fdd12af0bd68f40445458f3869b/LICENSE"
+      },
+      "acquisition": {
+        "status": "ACQUIRED",
+        "acquired_at": "2026-08-08T18:21:20Z",
+        "method": "Direct HTTPS download from the immutable Hugging Face revision with curl.exe -L --fail --retry 3, followed by exact byte-size and local SHA-256 comparison with the upstream LFS SHA-256.",
+        "storage_location": "vault/models/qwen3-4b-gguf/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf"
+      }
+    }
+  ]
+}

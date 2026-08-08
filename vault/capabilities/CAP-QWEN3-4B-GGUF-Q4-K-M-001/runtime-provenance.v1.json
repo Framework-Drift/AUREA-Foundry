@@ -1,0 +1,73 @@
+{
+  "record_version": "1.0.0",
+  "record_kind": "CAPABILITY_SUPPORT_RUNTIME_PROVENANCE",
+  "runtime_id": "RUNTIME-LLAMA-CPP-B10330-WIN-VULKAN-X64",
+  "name": "llama.cpp Windows x64 Vulkan portable runtime",
+  "version": "b10330",
+  "source": {
+    "repository": "https://github.com/ggml-org/llama.cpp",
+    "release": "https://github.com/ggml-org/llama.cpp/releases/tag/b10330",
+    "commit": "687e7789271ec1276e3470f158428e11a4f80b6f"
+  },
+  "release_artifact": {
+    "filename": "llama-b10330-bin-win-vulkan-x64.zip",
+    "format": "ZIP",
+    "byte_size": 34146638,
+    "sha256": "b4fcc9a055b8d4e3f2c0c14345c3eff0f5233a163e237979316835a4cc6d02f6",
+    "upstream_digest": "sha256:b4fcc9a055b8d4e3f2c0c14345c3eff0f5233a163e237979316835a4cc6d02f6",
+    "upstream_digest_match": true
+  },
+  "license": {
+    "expression": "MIT",
+    "source_locator": "https://github.com/ggml-org/llama.cpp/blob/687e7789271ec1276e3470f158428e11a4f80b6f/LICENSE"
+  },
+  "acquisition": {
+    "status": "ACQUIRED_NOT_EVALUATED",
+    "acquired_at": "2026-08-08T18:02:05Z",
+    "method": "Direct HTTPS download of the exact GitHub release asset with curl.exe -L --fail --retry 3, followed by local SHA-256 comparison, ZIP directory inspection, and local extraction.",
+    "archive_storage_location": "vault/runtime_packages/llama.cpp/b10330/llama-b10330-bin-win-vulkan-x64.zip",
+    "extracted_storage_location": "vault/runtime_packages/llama.cpp/b10330/extracted"
+  },
+  "entrypoint": {
+    "path": "vault/runtime_packages/llama.cpp/b10330/extracted/llama-cli.exe",
+    "byte_size": 9216,
+    "sha256": "bbfaeece211750ec48ff31f5ad18010e840135ea8ffeaaafdf57fd7d4452638c",
+    "version_command": "llama-cli.exe --version",
+    "version_output": "version: 10330 (687e77892); built with Clang 20.1.8 for Windows x86_64"
+  },
+  "non_inference_device_check": {
+    "command": "llama-cli.exe --list-devices",
+    "exit_code": 0,
+    "observed_devices": [
+      "Vulkan0: AMD Radeon RX 7600 (8176 MiB, 7362 MiB free)",
+      "Vulkan1: AMD Radeon(TM) Graphics (7995 MiB, 7596 MiB free)"
+    ],
+    "interpretation": "The acquired runtime enumerated the GPUs through Vulkan. No model was loaded and this is not a performance or compatibility result."
+  },
+  "verified_cli_surface": {
+    "model_path_argument": "--model FNAME",
+    "context_argument": "--ctx-size N",
+    "temperature_argument": "--temp N",
+    "seed_argument": "--seed SEED",
+    "gpu_offload_argument": "--gpu-layers N|auto|all",
+    "device_argument": "--device <dev1,dev2,...>",
+    "jinja_argument": "--jinja|--no-jinja",
+    "reasoning_budget_argument": "--reasoning-budget N",
+    "raw_output_surface": "llama-cli standard output/error streams; exact Phase 5 capture contract remains unresolved"
+  },
+  "intended_phase_5_starting_parameters": {
+    "context_size": 4096,
+    "concurrency": 1,
+    "temperature": 0,
+    "seed": "FIXED_AND_RECORDED_PER_EXPERIMENT",
+    "device": "Vulkan0",
+    "gpu_layers": "auto",
+    "jinja": true
+  },
+  "limitations": [
+    "This record has no governed JSON Schema; it is separate because the capability-manifest schema cannot distinguish model artifacts from supporting runtime artifacts.",
+    "No model load, inference, corpus execution, latency measurement, or memory measurement occurred.",
+    "Device enumeration does not establish model compatibility, stability, or performance.",
+    "This runtime grants no standing or authority."
+  ]
+}
