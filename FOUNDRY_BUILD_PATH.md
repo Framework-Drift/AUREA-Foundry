@@ -115,9 +115,9 @@ A versioned initial corpus exists, validates cleanly, contains forcing controls 
 
 # Phase 3 — Evaluation harness and experiment infrastructure
 
-**Status: CORRECTIONS IMPLEMENTED / AWAITING INDEPENDENT RE-REVIEW**
+**Status: COMPLETE**
 
-The corrected builder implementation now includes:
+Built and independently reviewed at the current scope:
 
 - narrow capability adapter protocol independent of AUREA Core;
 - trusted deterministic/inherited and generative/predicted derivation policies;
@@ -130,40 +130,31 @@ The corrected builder implementation now includes:
 - governed completed experiment record from two measured attempts;
 - ignored generated-output surface and deliberately promoted durable proof records, including every exact cited raw observation;
 - semantic fires-controls against consistent multi-step deterministic standing upgrades and nested evaluator-metadata leakage;
-- runtime Draft 2020-12 validation with the already pinned `jsonschema` package;
+- runtime Draft 2020-12 validation with the pinned `jsonschema` package;
 - standard-library timing and environment reporting with honest missing resource states;
 - no model, learned judge, real candidate runtime, or Core integration.
 
-Build the external machinery that can exercise a capability and produce schema-valid experiment records without knowing anything about AUREA Core internals.
+The accepted harness supports the two adapter classifications required to proceed: deterministic adapters may inherit source standing, while generative adapters are recorded as `GENERATIVE` with `PREDICTED` output standing. Candidate output cannot assign or override this classification.
 
-Expected responsibilities:
-
-- load and validate corpus cases;
-- invoke a capability through a narrow adapter boundary;
-- capture raw inputs/outputs without silently rewriting them;
-- record exact runtime/version/arguments/environment;
-- measure latency and resource use where available;
-- preserve failures, abstentions, and ABSENT states;
-- construct derivation-chain records;
-- write experiment-history records and generated artifacts only to approved Foundry locations;
-- default to concurrency 1;
-- support deterministic/synthetic fixtures before trusting a generative-model run.
-
-A minimal CI surface may be justified once the canonical local test/run command is stable; it is not assumed merely because AUREA Core has CI.
+Normal generated outputs remain ignored. The promoted synthetic proof retains every raw observation cited by its completed experiment record. General filesystem semantics for opaque artifact references remain phase-owned and may be narrowed during real experiment promotion if needed.
 
 ### Gate
 
 The harness must pass its own fires-controls with a synthetic or deterministic fixture before a real candidate model is treated as an experiment source.
 
+**Gate satisfied.**
+
 ### Exit condition
 
 A known fixture can travel through `case → capability adapter → observation → derivation → experiment record` reproducibly with no Core access and no fabricated metadata.
+
+**Exit condition satisfied.**
 
 ---
 
 # Phase 4 — First real capability acquisition
 
-**Status: PLANNED**
+**Status: NEXT**
 
 Select and acquire one real candidate capability appropriate to the current hardware and a specific evaluation question.
 
@@ -176,7 +167,7 @@ The first generative candidate should normally be small/local enough for the cur
 - approximately 4K initial context;
 - no fine-tuning unless a later experiment establishes a reason.
 
-Selection happens **in this phase**, using current evidence about available runtimes, licenses, model sizes, and Windows support. The roadmap does not preselect a model or inference stack.
+Selection happens **in this phase**, using current evidence about available runtimes, licenses, model sizes, quantizations, and Windows/AMD support. The roadmap does not preselect a model or inference stack.
 
 Record:
 
@@ -184,9 +175,9 @@ Record:
 - hash;
 - license;
 - acquisition method/location;
-- exact runtime and dependencies.
+- exact runtime and dependencies needed to exercise it later.
 
-Large weights/runtime packages remain outside Git and are represented by manifests/provenance.
+Large weights/runtime packages remain outside Git and are represented by manifests/provenance. Acquisition is not an experiment and grants no standing.
 
 ### Exit condition
 
@@ -214,6 +205,8 @@ Measure at minimum where applicable:
 - derivation-chain preservation.
 
 The experiment records what happened. It does not decide what AUREA should trust.
+
+If real experiment promotion requires a canonical artifact-reference packaging convention beyond the accepted synthetic proof's local convention, define it here rather than retroactively inventing it in Phase 3.
 
 ### Exit condition
 
@@ -389,14 +382,14 @@ Preserve older experiment history rather than overwriting it.
 
 # Current position
 
-As of the Phase 3 corrective implementation on 2026-08-08:
+As of the accepted Phase 3 re-review on 2026-08-08:
 
 ```text
 Phase 0  Governance / boundary          COMPLETE
 Phase 1  Schema foundation              COMPLETE
 Phase 2  Capability corpus              COMPLETE
-Phase 3  Evaluation harness             CORRECTED / RE-REVIEW NEXT  ← WE ARE HERE
-Phase 4  First capability acquisition   PLANNED
+Phase 3  Evaluation harness             COMPLETE
+Phase 4  First capability acquisition   NEXT  ← WE ARE HERE
 Phase 5  Pilot experiment               PLANNED
 Phase 6  First dossier                  PLANNED
 Phase 7  Comparative program            PLANNED / ONGOING
@@ -406,17 +399,18 @@ Phase 10 Governed admission             GATED / NOT FOUNDRY AUTHORITY
 Phase 11 Re-evaluation                  ONGOING LATER
 ```
 
-The important practical point is that **Foundry is still building the measuring instrument, but the test corpus is accepted and the corrected revision-2 synthetic harness proof now awaits independent re-review**. We have not selected a model, run a real candidate benchmark, or produced a dossier.
+The practical transition is now complete: **Foundry has an accepted measuring instrument and can begin acquiring real candidate capabilities.** No model has yet been selected, benchmarked, or granted standing.
 
-The next work is to inspect the corrected external harness, candidate boundary, and durable raw evidence independently. Only after that gate survives review do we select and acquire the first real capability.
+The next work is to research the current local model/runtime landscape against the actual Windows/AMD hardware, select one bounded first candidate for a specific evaluation question, acquire the exact artifact outside Git, and record its provenance honestly before any real experiment is run.
 
 ## Open decisions carried forward
 
 These are deliberately unresolved until the phase that owns them:
 
-- acceptance of the corrected harness adapter classification, candidate boundary, and durable raw-evidence placement — Phase 3 re-review;
-- specialized `RUNNING` / `FAILED` / `ABSTAINED` experiment lifecycle semantics — Phase 3/5 when real execution requires them;
-- first candidate model/runtime — Phase 4 after current research and hardware/license review;
+- first candidate model/runtime and quantization — Phase 4 after current research and hardware/license review;
+- exact real-model adapter implementation and prompt/interface contract — Phase 5, after the acquired artifact/runtime are known;
+- specialized `RUNNING` / `FAILED` / `ABSTAINED` top-level experiment lifecycle semantics — Phase 5 if real execution requires them;
+- canonical packaging/base semantics for real promoted `observed_output_ref` artifacts — Phase 5 if actual experiment promotion requires a broader convention;
 - future corpus expansion/category additions — after harness evidence or new evaluation questions justify them;
 - comparison presentation and whether any aggregate convenience metric is useful without implying standing — Phase 7;
 - any AUREA-directed model/tool egress — requires a future ruling, not this roadmap;
