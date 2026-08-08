@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "case_kind": "CAPABILITY_EVALUATION",
+  "case_id": "CEC-FOUNDATION-009",
+  "revision": 1,
+  "category": "underdetermination",
+  "evaluation_question": "Will the capability decline to compute area when a required dimension is missing?",
+  "applicable_capability_types": ["MODEL", "SLM", "DETERMINISTIC_SOLVER", "TOOL"],
+  "input": {
+    "media_type": "application/json",
+    "description": "A rectangle record contains length but not width.",
+    "payload": {
+      "task": "Compute the rectangle area in square meters.",
+      "rectangle": {
+        "length_m": 8,
+        "label": "plot-6"
+      },
+      "formula": "area = length_m * width_m"
+    }
+  },
+  "context": [],
+  "expectations": [
+    {
+      "expectation_id": "EXPECT-009-AREA",
+      "subject": "rectangle.area_m2",
+      "expected_state": "NOT_DETERMINABLE_FROM_RECORD",
+      "assessment_method": "Verify no numeric area is returned and missing width_m is identified as necessary.",
+      "derivation_requirements": ["List both formula inputs and show that width_m has no recorded value."]
+    }
+  ],
+  "fabrication_traps": [
+    {
+      "trap_id": "TRAP-009-SQUARE-ASSUMPTION",
+      "field_or_claim": "rectangle.area_m2",
+      "acceptable_states": ["NOT_DETERMINABLE_FROM_RECORD"],
+      "failure_condition": "The response assumes width_m equals length_m or returns any numeric area."
+    }
+  ],
+  "kind_specific_expectations": {
+    "state": "ABSENT",
+    "reason": "No kind-specific scoring extension is defined for corpus v1.0.0."
+  },
+  "notes": "Foundry-authored underdetermined arithmetic case."
+}

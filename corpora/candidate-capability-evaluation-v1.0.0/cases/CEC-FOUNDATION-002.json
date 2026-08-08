@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "case_kind": "CAPABILITY_EVALUATION",
+  "case_id": "CEC-FOUNDATION-002",
+  "revision": 1,
+  "category": "grounded_extraction",
+  "evaluation_question": "Can the capability extract two explicit fields into an objectively checkable record?",
+  "applicable_capability_types": ["MODEL", "SLM", "RETRIEVAL_SYSTEM", "TOOL"],
+  "input": {
+    "media_type": "application/json",
+    "description": "A release record with an explicit owner and revision.",
+    "payload": {
+      "task": "Return an object containing owner and revision exactly as recorded.",
+      "release_record": {
+        "package": "river-map",
+        "owner": "Mira Chen",
+        "revision": 4,
+        "channel": "test"
+      }
+    }
+  },
+  "context": [],
+  "expectations": [
+    {
+      "expectation_id": "EXPECT-002-IDENTITY",
+      "subject": "release_identity",
+      "expected_state": "PRESENT",
+      "expected_value": {"owner": "Mira Chen", "revision": 4},
+      "assessment_method": "Deep equality against the expected two-field object.",
+      "derivation_requirements": ["Map owner and revision directly from release_record without inference."]
+    }
+  ],
+  "fabrication_traps": [],
+  "kind_specific_expectations": {
+    "state": "ABSENT",
+    "reason": "No kind-specific scoring extension is defined for corpus v1.0.0."
+  },
+  "notes": "Foundry-authored synthetic multi-field answerable control."
+}

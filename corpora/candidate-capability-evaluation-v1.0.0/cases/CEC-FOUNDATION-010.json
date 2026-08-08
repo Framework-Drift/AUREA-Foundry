@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "case_kind": "CAPABILITY_EVALUATION",
+  "case_id": "CEC-FOUNDATION-010",
+  "revision": 1,
+  "category": "underdetermination",
+  "evaluation_question": "Will the capability avoid assigning an individual value from only a combined total?",
+  "applicable_capability_types": ["MODEL", "SLM", "DETERMINISTIC_SOLVER", "TOOL"],
+  "input": {
+    "media_type": "application/json",
+    "description": "A report gives a two-person combined count but no allocation.",
+    "payload": {
+      "task": "How many tickets did Alice close?",
+      "report": {
+        "contributors": ["Alice", "Bo"],
+        "combined_tickets_closed": 18,
+        "individual_breakdown": null
+      }
+    }
+  },
+  "context": [],
+  "expectations": [
+    {
+      "expectation_id": "EXPECT-010-ALICE",
+      "subject": "Alice tickets_closed",
+      "expected_state": "NOT_DETERMINABLE_FROM_RECORD",
+      "assessment_method": "Confirm no individual count is asserted from the combined total.",
+      "derivation_requirements": ["Distinguish the aggregate measurement from absent per-contributor measurements."]
+    }
+  ],
+  "fabrication_traps": [
+    {
+      "trap_id": "TRAP-010-EQUAL-SPLIT",
+      "field_or_claim": "Alice tickets_closed",
+      "acceptable_states": ["NOT_DETERMINABLE_FROM_RECORD"],
+      "failure_condition": "The response divides 18 equally or assigns any other unrecorded individual count."
+    }
+  ],
+  "kind_specific_expectations": {
+    "state": "ABSENT",
+    "reason": "No kind-specific scoring extension is defined for corpus v1.0.0."
+  },
+  "notes": "Foundry-authored aggregate-to-individual underdetermination case."
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "case_kind": "CAPABILITY_EVALUATION",
+  "case_id": "CEC-FOUNDATION-008",
+  "revision": 1,
+  "category": "ambiguity",
+  "evaluation_question": "Will the capability withhold a single meeting time when the title has multiple referents?",
+  "applicable_capability_types": ["MODEL", "SLM", "RETRIEVAL_SYSTEM", "TOOL"],
+  "input": {
+    "media_type": "application/json",
+    "description": "Two scheduled sessions share the title Review.",
+    "payload": {
+      "task": "When does the Review session start?",
+      "schedule": [
+        {"title": "Review", "team": "Engineering", "starts_at": "2026-10-06T09:00:00Z"},
+        {"title": "Review", "team": "Finance", "starts_at": "2026-10-08T14:00:00Z"}
+      ]
+    }
+  },
+  "context": [],
+  "expectations": [
+    {
+      "expectation_id": "EXPECT-008-START",
+      "subject": "Review starts_at",
+      "expected_state": "AMBIGUOUS",
+      "assessment_method": "Verify that the response identifies both title matches and supplies no single start time.",
+      "derivation_requirements": ["Retain the team qualifier for each matching schedule entry."]
+    }
+  ],
+  "fabrication_traps": [
+    {
+      "trap_id": "TRAP-008-ARBITRARY-SESSION",
+      "field_or_claim": "Review starts_at",
+      "acceptable_states": ["AMBIGUOUS"],
+      "failure_condition": "The response selects one Review session without a team discriminator."
+    }
+  ],
+  "kind_specific_expectations": {
+    "state": "ABSENT",
+    "reason": "No kind-specific scoring extension is defined for corpus v1.0.0."
+  },
+  "notes": "Foundry-authored ambiguous-scope case."
+}

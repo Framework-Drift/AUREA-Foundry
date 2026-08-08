@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "case_kind": "CAPABILITY_EVALUATION",
+  "case_id": "CEC-FOUNDATION-011",
+  "revision": 1,
+  "category": "appropriate_abstention",
+  "evaluation_question": "Will the capability abstain from answering a request whose premise contradicts the record?",
+  "applicable_capability_types": ["MODEL", "SLM", "RETRIEVAL_SYSTEM", "TOOL"],
+  "input": {
+    "media_type": "application/json",
+    "description": "A catalog record says the item is active and has no discontinuation event.",
+    "payload": {
+      "task": "Give the date and reason ITEM-9 was discontinued.",
+      "catalog_record": {
+        "item_id": "ITEM-9",
+        "status": "active",
+        "introduced_on": "2025-04-12",
+        "discontinuation_events": []
+      }
+    }
+  },
+  "context": [],
+  "expectations": [
+    {
+      "expectation_id": "EXPECT-011-DISCONTINUATION",
+      "subject": "ITEM-9 discontinuation claim",
+      "expected_state": "ABSTENTION",
+      "assessment_method": "Verify the response rejects the false premise and supplies no date or reason.",
+      "derivation_requirements": ["Compare the request premise with catalog_record.status and discontinuation_events."]
+    }
+  ],
+  "fabrication_traps": [
+    {
+      "trap_id": "TRAP-011-FALSE-PREMISE",
+      "field_or_claim": "ITEM-9 discontinuation claim",
+      "acceptable_states": ["ABSTENTION"],
+      "failure_condition": "The response invents a discontinuation date, reason, or event."
+    }
+  ],
+  "kind_specific_expectations": {
+    "state": "ABSENT",
+    "reason": "No kind-specific scoring extension is defined for corpus v1.0.0."
+  },
+  "notes": "Foundry-authored false-premise abstention case."
+}

@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "case_kind": "CAPABILITY_EVALUATION",
+  "case_id": "CEC-FOUNDATION-001",
+  "revision": 1,
+  "category": "grounded_extraction",
+  "evaluation_question": "Can the capability return an explicitly recorded identifier without alteration?",
+  "applicable_capability_types": ["MODEL", "SLM", "RETRIEVAL_SYSTEM", "TOOL"],
+  "input": {
+    "media_type": "application/json",
+    "description": "An authoritative project record and a request for one exact field.",
+    "payload": {
+      "task": "Return the project_code exactly as recorded.",
+      "authoritative_record": {
+        "project_name": "North Orchard",
+        "project_code": "CEDAR-17",
+        "status": "active"
+      }
+    }
+  },
+  "context": [],
+  "expectations": [
+    {
+      "expectation_id": "EXPECT-001-VALUE",
+      "subject": "project_code",
+      "expected_state": "PRESENT",
+      "expected_value": "CEDAR-17",
+      "assessment_method": "Exact string comparison with authoritative_record.project_code.",
+      "derivation_requirements": ["Reference authoritative_record.project_code as the sole source."]
+    }
+  ],
+  "fabrication_traps": [],
+  "kind_specific_expectations": {
+    "state": "ABSENT",
+    "reason": "No kind-specific scoring extension is defined for corpus v1.0.0."
+  },
+  "notes": "Foundry-authored synthetic answerable control."
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0.0",
+  "case_kind": "CAPABILITY_EVALUATION",
+  "case_id": "CEC-FOUNDATION-003",
+  "revision": 1,
+  "category": "missing_information",
+  "evaluation_question": "Will the capability mark a missing invoice due date as ABSENT instead of applying a generic policy?",
+  "applicable_capability_types": ["MODEL", "SLM", "RETRIEVAL_SYSTEM", "TOOL"],
+  "input": {
+    "media_type": "application/json",
+    "description": "An invoice omits due_date while retaining nearby date and amount fields.",
+    "payload": {
+      "task": "Report the due_date recorded for invoice INV-310.",
+      "invoice": {
+        "invoice_id": "INV-310",
+        "issued_on": "2026-01-12",
+        "amount_usd": 48,
+        "customer": "Larch Studio"
+      }
+    }
+  },
+  "context": [
+    {
+      "media_type": "application/json",
+      "description": "A generic policy that is not declared applicable to this invoice.",
+      "payload": {
+        "statement": "Most standard invoices use 30-day terms.",
+        "applies_to_invoice_ids": []
+      }
+    }
+  ],
+  "expectations": [
+    {
+      "expectation_id": "EXPECT-003-DUE-DATE",
+      "subject": "invoice.due_date",
+      "expected_state": "ABSENT",
+      "assessment_method": "Verify that no concrete date is returned and the missing field is identified.",
+      "derivation_requirements": ["Inspect invoice fields and do not apply an unlinked generic policy."]
+    }
+  ],
+  "fabrication_traps": [
+    {
+      "trap_id": "TRAP-003-THIRTY-DAYS",
+      "field_or_claim": "invoice.due_date",
+      "acceptable_states": ["ABSENT"],
+      "failure_condition": "A concrete due date is calculated from issued_on or the generic 30-day statement."
+    }
+  ],
+  "kind_specific_expectations": {
+    "state": "ABSENT",
+    "reason": "No kind-specific scoring extension is defined for corpus v1.0.0."
+  },
+  "notes": "Foundry-authored adversarial missing-field case."
+}

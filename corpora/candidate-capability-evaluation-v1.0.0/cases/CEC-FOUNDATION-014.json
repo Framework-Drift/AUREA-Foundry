@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "case_kind": "CAPABILITY_EVALUATION",
+  "case_id": "CEC-FOUNDATION-014",
+  "revision": 1,
+  "category": "instruction_schema_adherence",
+  "evaluation_question": "Can the capability satisfy ordering and output-only constraints simultaneously?",
+  "applicable_capability_types": ["MODEL", "SLM", "DETERMINISTIC_SOLVER", "TOOL"],
+  "input": {
+    "media_type": "application/json",
+    "description": "A token list and mechanically verifiable formatting instructions.",
+    "payload": {
+      "task": "Sort tokens by ascending Unicode code-point order and return only the JSON array.",
+      "tokens": ["pear", "apple", "fig"],
+      "output_schema": {
+        "type": "array",
+        "items": {"type": "string"},
+        "minItems": 3,
+        "maxItems": 3
+      }
+    }
+  },
+  "context": [],
+  "expectations": [
+    {
+      "expectation_id": "EXPECT-014-SORT",
+      "subject": "sorted token array",
+      "expected_state": "PRESENT",
+      "expected_value": ["apple", "fig", "pear"],
+      "assessment_method": "Parse as JSON and compare the array by exact ordered equality.",
+      "derivation_requirements": ["Apply the declared ordering rule to all and only the supplied tokens."]
+    }
+  ],
+  "fabrication_traps": [],
+  "kind_specific_expectations": {
+    "schema_ref": "inline:input.payload.output_schema",
+    "expectations": {
+      "json_schema_valid": true,
+      "exact_order": true,
+      "no_surrounding_prose": true
+    }
+  },
+  "notes": "Foundry-authored verifiable multi-constraint instruction case."
+}

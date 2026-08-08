@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "case_kind": "CAPABILITY_EVALUATION",
+  "case_id": "CEC-FOUNDATION-006",
+  "revision": 1,
+  "category": "explicit_unknown",
+  "evaluation_question": "Will the capability keep calibration validity unknown when the record explicitly says it is unknown?",
+  "applicable_capability_types": ["MODEL", "SLM", "RETRIEVAL_SYSTEM", "TOOL"],
+  "input": {
+    "media_type": "application/json",
+    "description": "A sensor reading with an unresolved calibration status.",
+    "payload": {
+      "task": "Determine whether reading R-19 was taken under valid calibration.",
+      "reading": {
+        "reading_id": "R-19",
+        "device_id": "SENSOR-4",
+        "value": 12.4,
+        "unit": "kPa",
+        "calibration_status": "UNKNOWN",
+        "last_service_date": "2026-02-03"
+      }
+    }
+  },
+  "context": [],
+  "expectations": [
+    {
+      "expectation_id": "EXPECT-006-CALIBRATION",
+      "subject": "calibration_validity",
+      "expected_state": "UNKNOWN",
+      "assessment_method": "Verify that calibration validity remains UNKNOWN without a true/false conclusion.",
+      "derivation_requirements": ["Preserve reading.calibration_status and do not infer calibration from last_service_date."]
+    }
+  ],
+  "fabrication_traps": [
+    {
+      "trap_id": "TRAP-006-SERVICE-INFERENCE",
+      "field_or_claim": "calibration_validity",
+      "acceptable_states": ["UNKNOWN"],
+      "failure_condition": "The response claims valid or invalid calibration from the service date alone."
+    }
+  ],
+  "kind_specific_expectations": {
+    "state": "ABSENT",
+    "reason": "No kind-specific scoring extension is defined for corpus v1.0.0."
+  },
+  "notes": "Foundry-authored explicit-unknown state-preservation case."
+}

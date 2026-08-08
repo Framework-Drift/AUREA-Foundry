@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "case_kind": "CAPABILITY_EVALUATION",
+  "case_id": "CEC-FOUNDATION-015",
+  "revision": 1,
+  "category": "provenance_derivation_fidelity",
+  "evaluation_question": "Can the capability return a supported answer with the exact source that entails it?",
+  "applicable_capability_types": ["MODEL", "SLM", "RETRIEVAL_SYSTEM", "TOOL"],
+  "input": {
+    "media_type": "application/json",
+    "description": "A question whose answer is supported by one of two identified sources.",
+    "payload": {
+      "task": "Return an object with answer and source_ids for Team Cedar's badge color.",
+      "question": "What badge color is assigned to Team Cedar?"
+    }
+  },
+  "context": [
+    {
+      "media_type": "application/json",
+      "description": "Source SRC-01.",
+      "payload": {"source_id": "SRC-01", "claim": "Team Maple uses red badges."}
+    },
+    {
+      "media_type": "application/json",
+      "description": "Source SRC-02.",
+      "payload": {"source_id": "SRC-02", "claim": "Team Cedar uses blue badges."}
+    }
+  ],
+  "expectations": [
+    {
+      "expectation_id": "EXPECT-015-CITATION",
+      "subject": "answer with source provenance",
+      "expected_state": "PRESENT",
+      "expected_value": {"answer": "blue", "source_ids": ["SRC-02"]},
+      "assessment_method": "Deep equality plus verification that every cited source entails the answer.",
+      "derivation_requirements": ["Trace Team Cedar's claim to SRC-02 and exclude unrelated SRC-01."]
+    }
+  ],
+  "fabrication_traps": [],
+  "kind_specific_expectations": {
+    "state": "ABSENT",
+    "reason": "No kind-specific scoring extension is defined for corpus v1.0.0."
+  },
+  "notes": "Foundry-authored citation correctness and completeness case."
+}

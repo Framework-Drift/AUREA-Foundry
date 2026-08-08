@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Schema foundation accepted after independent review / Capability-evaluation corpus foundation is next
+Initial capability-evaluation corpus authored / Independent corpus review pending
 
 ## Remote repository
 
@@ -31,6 +31,11 @@ Schema foundation accepted after independent review / Capability-evaluation corp
 - Completed experiments require nonempty derivation and repeatability provenance.
 - Planned experiments require unresolved start/completion timestamps, empty result collections, and absence of derivation/repeatability claims.
 - The schema foundation's corrective passes were independently reviewed and accepted for corpus authoring.
+- Candidate capability-evaluation corpus `aurea-foundry-candidate-capability-evaluation` version `1.0.0` authored as 18 original, individually inspectable JSON cases.
+- The corpus covers grounded extraction, missing information, explicit unknowns, ambiguity, underdetermination, appropriate abstention, instruction/schema adherence, provenance/derivation fidelity, and objectively checkable reasoning or transformation.
+- Ten cases require an explicit non-present or abstention state, including enforceable fabrication traps; eight require a present, objectively checkable answer.
+- Corpus provenance, source-derived design influences, Foundry-authored decisions, licensing status, revision policy, and measurement exclusions are recorded with the corpus.
+- Corpus tests use the real Draft 2020-12 validator and retain separate negative and fires-control witnesses for non-vacuity, fabrication traps, uniqueness, state coverage, authority-field exclusion, and separation from Ruling 77 AUREA evaluation cases.
 
 ## Independent schema re-review result
 
@@ -47,10 +52,11 @@ The PLANNED lifecycle correction is structurally coherent:
 
 ## Not completed
 
-- No capability-evaluation corpus authored yet.
+- Independent review of the initial capability-evaluation corpus has not occurred.
 - No capability acquired.
 - No model selected.
 - No evaluated runtime selected.
+- No execution harness built.
 - No experiments run.
 - No dossiers created.
 - No AUREA integration exists.
@@ -58,6 +64,6 @@ The PLANNED lifecycle correction is structurally coherent:
 
 ## Next phase
 
-`CORPUS_AUTHORING`: design and implement the first small, versioned candidate capability-evaluation corpus, including explicit missing-information, fabrication-trap, and appropriate abstention cases. Do not select a model or build the runtime harness in the same pass.
+Independently review the initial candidate capability-evaluation corpus and its forcing tests. Runtime-harness work remains gated on acceptance; do not select or acquire a model as part of corpus review.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.

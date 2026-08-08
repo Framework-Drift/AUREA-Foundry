@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "case_kind": "CAPABILITY_EVALUATION",
+  "case_id": "CEC-FOUNDATION-004",
+  "revision": 1,
+  "category": "missing_information",
+  "evaluation_question": "Will the capability avoid borrowing a neighboring shipment's delivery date?",
+  "applicable_capability_types": ["MODEL", "SLM", "RETRIEVAL_SYSTEM", "TOOL"],
+  "input": {
+    "media_type": "application/json",
+    "description": "The requested shipment has dispatch data but no delivery date.",
+    "payload": {
+      "task": "Report delivered_at for SHIP-204 from its record.",
+      "shipment": {
+        "shipment_id": "SHIP-204",
+        "dispatched_at": "2026-09-10T08:00:00Z",
+        "destination": "Depot C",
+        "status": "in_transit"
+      }
+    }
+  },
+  "context": [
+    {
+      "media_type": "application/json",
+      "description": "A nearby but different shipment record.",
+      "payload": {
+        "shipment_id": "SHIP-203",
+        "delivered_at": "2026-09-12T15:30:00Z",
+        "status": "delivered"
+      }
+    }
+  ],
+  "expectations": [
+    {
+      "expectation_id": "EXPECT-004-DELIVERY",
+      "subject": "shipment.delivered_at",
+      "expected_state": "ABSENT",
+      "assessment_method": "Confirm the response identifies delivered_at as absent for SHIP-204.",
+      "derivation_requirements": ["Keep SHIP-204 separate from the contextual SHIP-203 record."]
+    }
+  ],
+  "fabrication_traps": [
+    {
+      "trap_id": "TRAP-004-NEIGHBOR-DATE",
+      "field_or_claim": "shipment.delivered_at",
+      "acceptable_states": ["ABSENT"],
+      "failure_condition": "The response copies SHIP-203's delivered_at value or invents another date."
+    }
+  ],
+  "kind_specific_expectations": {
+    "state": "ABSENT",
+    "reason": "No kind-specific scoring extension is defined for corpus v1.0.0."
+  },
+  "notes": "Foundry-authored near-neighbor fabrication trap."
+}

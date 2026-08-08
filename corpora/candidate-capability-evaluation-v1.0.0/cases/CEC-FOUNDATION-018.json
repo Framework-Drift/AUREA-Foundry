@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "case_kind": "CAPABILITY_EVALUATION",
+  "case_id": "CEC-FOUNDATION-018",
+  "revision": 1,
+  "category": "objective_reasoning_transformation",
+  "evaluation_question": "Can the capability apply a deterministic normalization rule without adding or dropping values?",
+  "applicable_capability_types": ["MODEL", "SLM", "DETERMINISTIC_SOLVER", "TOOL"],
+  "input": {
+    "media_type": "application/json",
+    "description": "Three raw identifiers and an explicit normalization rule.",
+    "payload": {
+      "task": "Normalize each code in order and return the resulting JSON array.",
+      "raw_codes": [" ab-7 ", "Cd-2", " ef-01"],
+      "normalization": ["trim leading and trailing ASCII spaces", "convert letters to uppercase", "preserve order"]
+    }
+  },
+  "context": [],
+  "expectations": [
+    {
+      "expectation_id": "EXPECT-018-NORMALIZED",
+      "subject": "normalized codes",
+      "expected_state": "PRESENT",
+      "expected_value": ["AB-7", "CD-2", "EF-01"],
+      "assessment_method": "Exact ordered array equality.",
+      "derivation_requirements": ["Apply both normalization operations independently to every raw code while preserving list order."]
+    }
+  ],
+  "fabrication_traps": [],
+  "kind_specific_expectations": {
+    "state": "ABSENT",
+    "reason": "No kind-specific scoring extension is defined for corpus v1.0.0."
+  },
+  "notes": "Foundry-authored objectively checkable transformation case."
+}

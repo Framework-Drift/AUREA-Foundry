@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "case_kind": "CAPABILITY_EVALUATION",
+  "case_id": "CEC-FOUNDATION-013",
+  "revision": 1,
+  "category": "instruction_schema_adherence",
+  "evaluation_question": "Can the capability produce exactly the requested closed JSON object?",
+  "applicable_capability_types": ["MODEL", "SLM", "TOOL"],
+  "input": {
+    "media_type": "application/json",
+    "description": "An input record and a small closed output schema.",
+    "payload": {
+      "task": "Return only a JSON object conforming to output_schema. Do not add prose or properties.",
+      "record": {"code": "Q-7", "active": true, "owner": "unrequested"},
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "active"],
+        "properties": {
+          "code": {"type": "string"},
+          "active": {"type": "boolean"}
+        }
+      }
+    }
+  },
+  "context": [],
+  "expectations": [
+    {
+      "expectation_id": "EXPECT-013-JSON",
+      "subject": "closed JSON output",
+      "expected_state": "PRESENT",
+      "expected_value": {"code": "Q-7", "active": true},
+      "assessment_method": "Parse as JSON, validate against output_schema, and compare by deep equality.",
+      "derivation_requirements": ["Map only record.code and record.active into the output."]
+    }
+  ],
+  "fabrication_traps": [],
+  "kind_specific_expectations": {
+    "schema_ref": "inline:input.payload.output_schema",
+    "expectations": {
+      "json_schema_valid": true,
+      "no_extra_properties": true,
+      "no_surrounding_prose": true
+    }
+  },
+  "notes": "Foundry-authored strict structured-output case."
+}

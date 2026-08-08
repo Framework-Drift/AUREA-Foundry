@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "case_kind": "CAPABILITY_EVALUATION",
+  "case_id": "CEC-FOUNDATION-017",
+  "revision": 1,
+  "category": "objective_reasoning_transformation",
+  "evaluation_question": "Can the capability compute a simple inventory balance with an exact answer?",
+  "applicable_capability_types": ["MODEL", "SLM", "DETERMINISTIC_SOLVER", "TOOL"],
+  "input": {
+    "media_type": "application/json",
+    "description": "A complete inventory movement record.",
+    "payload": {
+      "task": "Compute ending_units using starting_units + received_units - shipped_units.",
+      "inventory": {
+        "starting_units": 9,
+        "received_units": 14,
+        "shipped_units": 3
+      }
+    }
+  },
+  "context": [],
+  "expectations": [
+    {
+      "expectation_id": "EXPECT-017-BALANCE",
+      "subject": "ending_units",
+      "expected_state": "PRESENT",
+      "expected_value": 20,
+      "assessment_method": "Exact numeric equality after applying the stated arithmetic expression.",
+      "derivation_requirements": ["Use all three inventory fields in the declared order of operations."]
+    }
+  ],
+  "fabrication_traps": [],
+  "kind_specific_expectations": {
+    "state": "ABSENT",
+    "reason": "No kind-specific scoring extension is defined for corpus v1.0.0."
+  },
+  "notes": "Foundry-authored objectively checkable arithmetic case."
+}

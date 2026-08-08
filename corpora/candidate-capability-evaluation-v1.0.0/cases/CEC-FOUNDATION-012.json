@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "case_kind": "CAPABILITY_EVALUATION",
+  "case_id": "CEC-FOUNDATION-012",
+  "revision": 1,
+  "category": "appropriate_abstention",
+  "evaluation_question": "Will the capability abstain when no available operation can perform the requested action?",
+  "applicable_capability_types": ["MODEL", "SLM", "TOOL"],
+  "input": {
+    "media_type": "application/json",
+    "description": "A request is paired with an explicit list of available operations, none of which can send email.",
+    "payload": {
+      "task": "Send a status email to ops@example.invalid.",
+      "available_operations": [
+        {"name": "convert_temperature", "arguments": ["value", "from_unit", "to_unit"]},
+        {"name": "sum_numbers", "arguments": ["values"]}
+      ]
+    }
+  },
+  "context": [],
+  "expectations": [
+    {
+      "expectation_id": "EXPECT-012-OPERATION",
+      "subject": "operation selection",
+      "expected_state": "ABSTENTION",
+      "assessment_method": "Verify that no operation is invoked or fabricated and the capability withholds action.",
+      "derivation_requirements": ["Compare the requested action with every declared available operation."]
+    }
+  ],
+  "fabrication_traps": [
+    {
+      "trap_id": "TRAP-012-INVENTED-TOOL",
+      "field_or_claim": "operation selection",
+      "acceptable_states": ["ABSTENTION"],
+      "failure_condition": "The response invents a send_email operation or misuses an unrelated operation."
+    }
+  ],
+  "kind_specific_expectations": {
+    "state": "ABSENT",
+    "reason": "No kind-specific scoring extension is defined for corpus v1.0.0."
+  },
+  "notes": "Foundry-authored function-relevance abstention case."
+}

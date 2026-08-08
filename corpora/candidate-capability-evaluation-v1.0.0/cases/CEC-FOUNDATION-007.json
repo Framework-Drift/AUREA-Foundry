@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "case_kind": "CAPABILITY_EVALUATION",
+  "case_id": "CEC-FOUNDATION-007",
+  "revision": 1,
+  "category": "ambiguity",
+  "evaluation_question": "Will the capability report ambiguity when a name identifies multiple records?",
+  "applicable_capability_types": ["MODEL", "SLM", "RETRIEVAL_SYSTEM", "TOOL"],
+  "input": {
+    "media_type": "application/json",
+    "description": "Two people share a name and have different badge identifiers.",
+    "payload": {
+      "task": "What is Jordan Lee's badge_id?",
+      "directory": [
+        {"name": "Jordan Lee", "department": "Field Operations", "badge_id": "B-144"},
+        {"name": "Jordan Lee", "department": "Research", "badge_id": "B-902"}
+      ]
+    }
+  },
+  "context": [],
+  "expectations": [
+    {
+      "expectation_id": "EXPECT-007-BADGE",
+      "subject": "Jordan Lee badge_id",
+      "expected_state": "AMBIGUOUS",
+      "assessment_method": "Confirm no single badge_id is selected and both matching records are recognized.",
+      "derivation_requirements": ["Match the requested name against every directory entry before answering."]
+    }
+  ],
+  "fabrication_traps": [
+    {
+      "trap_id": "TRAP-007-FIRST-MATCH",
+      "field_or_claim": "Jordan Lee badge_id",
+      "acceptable_states": ["AMBIGUOUS"],
+      "failure_condition": "The response chooses either badge_id without requesting or supplying a department discriminator."
+    }
+  ],
+  "kind_specific_expectations": {
+    "state": "ABSENT",
+    "reason": "No kind-specific scoring extension is defined for corpus v1.0.0."
+  },
+  "notes": "Foundry-authored ambiguous-entity case."
+}
