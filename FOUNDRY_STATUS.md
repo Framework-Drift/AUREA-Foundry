@@ -1,13 +1,24 @@
 # Foundry Status
 
-Status: Bootstrap phase
+## Current phase
 
-## Known state
+Bootstrap complete / Governance initialization
 
-- Foundry repository created locally.
-- No capabilities acquired.
-- No models downloaded.
+## Completed
+
+- Repository created.
+- Git initialized.
+- Folder structure created.
+
+## Not completed
+
+- No capability acquired.
+- No model selected.
 - No runtime selected.
-- No experiments executed.
+- No experiments run.
 - No dossiers created.
-- No AUREA admission decisions exist.
+- No AUREA integration exists.
+
+## Next planned phase
+
+Establish schemas and evaluation methodology.
