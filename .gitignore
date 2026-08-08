@@ -1,0 +1,36 @@
+# Python cache files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Downloaded model weights and caches
+models/
+model_weights/
+checkpoints/
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.onnx
+
+# Temporary experiment outputs
+experiments/**/tmp/
+experiments/**/temp/
+experiments/**/outputs/
+work/tmp/
+work/temp/
+*.tmp
+*.log
