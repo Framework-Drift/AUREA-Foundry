@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -19,6 +22,7 @@ from src.aurea_foundry.pilot_executor import (
     ProcessMemorySample,
     WindowsProcessMemoryProbe,
     frozen_failure_state,
+    validate_approved_protocol_sha256,
     validate_run_id,
 )
 from src.aurea_foundry.real_model_pilot import (
@@ -272,6 +276,7 @@ class PilotExecutorTests(unittest.TestCase):
                 durable_records_root=root / "fresh-checkout" / "records",
                 run_id="DRESS-REHEARSAL",
                 experiment_revision=1,
+                approved_protocol_sha256=self.protocol.sha256,
                 preflight_runner=lambda repository, protocol: _approval(protocol),
                 source_identity_verifier=lambda repository, protocol: source_identity,
                 port_guard=lambda host, port: None,
@@ -370,6 +375,129 @@ class PilotExecutorTests(unittest.TestCase):
                     ["execution_source_aggregate_sha256"],
                 )
 
+    def test_external_protocol_anchor_precedes_every_experiment_action(self) -> None:
+        self.assertEqual(
+            self.protocol.sha256,
+            validate_approved_protocol_sha256(self.protocol.sha256),
+        )
+        for invalid in (
+            self.protocol.sha256[:-1],
+            self.protocol.sha256 + "0",
+            self.protocol.sha256.upper(),
+            "g" * 64,
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(PilotIntegrityError):
+                validate_approved_protocol_sha256(invalid)
+
+        wrong = (
+            ("0" if self.protocol.sha256[0] != "0" else "1")
+            + self.protocol.sha256[1:]
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            calls: list[str] = []
+
+            def forbidden(label):
+                def invoke(*args, **kwargs):
+                    calls.append(label)
+                    raise AssertionError(f"{label} must not run on protocol mismatch")
+
+                return invoke
+
+            engine = PilotExecutionEngine(
+                repository_root=REPOSITORY_ROOT,
+                generated_runs_root=root / "outputs",
+                durable_records_root=root / "records",
+                run_id="WRONG-APPROVAL",
+                experiment_revision=1,
+                approved_protocol_sha256=wrong,
+                corpus_verifier=forbidden("corpus"),
+                source_identity_verifier=forbidden("source"),
+                preflight_runner=forbidden("model-runtime-preflight"),
+                server_factory=forbidden("server"),
+            )
+            with self.assertRaisesRegex(PilotIntegrityError, "independently approved"):
+                engine.run()
+            self.assertEqual([], calls)
+            self.assertFalse(engine.generated_run_root.exists())
+            self.assertFalse((root / "records").exists())
+            self.assertEqual([], list(root.rglob("raw-observations")))
+            self.assertEqual([], list(root.rglob("case-results")))
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            repository = root / "rewritten-repository"
+            protocol_directory = (
+                repository / "experiments" / "qwen3-4b-pilot-v1" / "protocol"
+            )
+            protocol_directory.mkdir(parents=True)
+            altered = copy.deepcopy(self.protocol.data)
+            altered["conditions"][0]["sampling"]["top_p"] = 0.81
+            altered_path = protocol_directory / "pilot-protocol.v1.4.json"
+            write_json(altered_path, altered)
+            altered_digest = hashlib.sha256(altered_path.read_bytes()).hexdigest()
+            (protocol_directory / "pilot-protocol.v1.4.sha256").write_text(
+                f"{altered_digest}  pilot-protocol.v1.4.json\n",
+                encoding="ascii",
+                newline="\n",
+            )
+            self.assertNotEqual(self.protocol.sha256, altered_digest)
+
+            calls: list[str] = []
+
+            def forbidden(label):
+                def invoke(*args, **kwargs):
+                    calls.append(label)
+                    raise AssertionError(f"{label} must not run on protocol mismatch")
+
+                return invoke
+
+            engine = PilotExecutionEngine(
+                repository_root=repository,
+                generated_runs_root=root / "outputs",
+                durable_records_root=root / "records",
+                run_id="SELF-CONSISTENT-UNAPPROVED",
+                experiment_revision=1,
+                approved_protocol_sha256=self.protocol.sha256,
+                corpus_verifier=forbidden("corpus"),
+                source_identity_verifier=forbidden("source"),
+                preflight_runner=forbidden("model-runtime-preflight"),
+                server_factory=forbidden("server"),
+            )
+            with self.assertRaisesRegex(PilotIntegrityError, "independently approved"):
+                engine.run()
+            self.assertEqual([], calls)
+            self.assertFalse(engine.generated_run_root.exists())
+            self.assertFalse((root / "records").exists())
+            self.assertEqual([], list(root.rglob("raw-observations")))
+
+    def test_production_cli_requires_explicit_approved_protocol_digest(self) -> None:
+        command = [
+            sys.executable,
+            str(REPOSITORY_ROOT / "src" / "run_qwen_pilot.py"),
+            "--execute-frozen-pilot",
+            "--run-id",
+            "CLI-OMISSION-WITNESS",
+            "--experiment-revision",
+            "1",
+        ]
+        completed = subprocess.run(command, check=False, capture_output=True, text=True)
+        self.assertEqual(2, completed.returncode)
+        self.assertIn("--approved-protocol-sha256", completed.stderr)
+        self.assertFalse(
+            (REPOSITORY_ROOT / "experiments" / "qwen3-4b-pilot-v1" / "outputs"
+             / "CLI-OMISSION-WITNESS").exists()
+        )
+        invalid = subprocess.run(
+            [*command, "--approved-protocol-sha256", "A" * 64],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(2, invalid.returncode)
+        self.assertIn("exactly 64 lowercase hexadecimal", invalid.stderr)
+        self.assertNotIn("Traceback", invalid.stderr)
+
     def test_preflight_and_startup_guards_abort_without_fabricated_cases(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -380,6 +508,7 @@ class PilotExecutorTests(unittest.TestCase):
                 durable_records_root=root / "records",
                 run_id="PREFLIGHT-FAILURE",
                 experiment_revision=1,
+                approved_protocol_sha256=self.protocol.sha256,
                 preflight_runner=lambda repository, protocol: (_ for _ in ()).throw(
                     PilotIntegrityError("changed model/runtime/device identity")
                 ),
@@ -399,6 +528,7 @@ class PilotExecutorTests(unittest.TestCase):
                 durable_records_root=root / "records",
                 run_id="OCCUPIED-PORT",
                 experiment_revision=1,
+                approved_protocol_sha256=self.protocol.sha256,
                 preflight_runner=lambda repository, protocol: _approval(protocol),
                 port_guard=lambda host, port: (_ for _ in ()).throw(
                     PilotIntegrityError("occupied fixed port")
@@ -432,6 +562,7 @@ class PilotExecutorTests(unittest.TestCase):
                 durable_records_root=root / "records",
                 run_id="READINESS-FAILURE",
                 experiment_revision=1,
+                approved_protocol_sha256=self.protocol.sha256,
                 preflight_runner=lambda repository, protocol: _approval(protocol),
                 port_guard=lambda host, port: None,
                 server_factory=factory,
@@ -486,6 +617,7 @@ class PilotExecutorTests(unittest.TestCase):
                     durable_records_root=root / "records",
                     run_id=f"CORPUS-{mutation.upper()}",
                     experiment_revision=1,
+                    approved_protocol_sha256=self.protocol.sha256,
                     corpus_verifier=lambda repository, protocol, catalog: verify_frozen_corpus(
                         root / "repository", mutated_protocol, catalog
                     ),
@@ -521,6 +653,7 @@ class PilotExecutorTests(unittest.TestCase):
                     durable_records_root=root / "records",
                     run_id="SOURCE-MUTATION",
                     experiment_revision=1,
+                    approved_protocol_sha256=self.protocol.sha256,
                     source_identity_verifier=lambda repository, protocol: verify_execution_source_identity(
                         source_root, protocol
                     ),
@@ -547,6 +680,7 @@ class PilotExecutorTests(unittest.TestCase):
                 durable_records_root=root / "records",
                 run_id="REUSED",
                 experiment_revision=1,
+                approved_protocol_sha256=self.protocol.sha256,
                 preflight_runner=lambda repository, protocol: _approval(protocol),
             )
             with self.assertRaises(PilotIntegrityError):
@@ -566,6 +700,7 @@ class PilotExecutorTests(unittest.TestCase):
                 durable_records_root=root / "records",
                 run_id="DURABLE-COLLISION",
                 experiment_revision=1,
+                approved_protocol_sha256=self.protocol.sha256,
                 preflight_runner=lambda repository, protocol: _approval(protocol),
                 server_factory=lambda *args: starts.append(args),
             )
@@ -608,6 +743,7 @@ class PilotExecutorTests(unittest.TestCase):
                 durable_records_root=root / "records",
                 run_id="FAILED-AFTER-THREE",
                 experiment_revision=1,
+                approved_protocol_sha256=self.protocol.sha256,
                 preflight_runner=lambda repository, protocol: _approval(protocol),
                 port_guard=lambda host, port: None,
                 server_factory=lambda command, evidence, condition, attempt: (
@@ -637,6 +773,12 @@ class PilotExecutorTests(unittest.TestCase):
             self.assertTrue(procedure["evidence_refs"])
             for ref in procedure["evidence_refs"]:
                 resolve_promoted_ref(result.durable_root, ref)
+            total_duration = next(
+                item for item in failed["results"]["measurements"]
+                if item["name"] == "condition procedure duration"
+            )
+            self.assertIn("completion or failure", total_duration["method"])
+            self.assertNotIn("both condition attempts", total_duration["method"])
 
     def test_unexpected_server_termination_is_not_mislabeled_as_transport(self) -> None:
         class DiesAfterThree(_FakeSession):
@@ -658,6 +800,7 @@ class PilotExecutorTests(unittest.TestCase):
                 durable_records_root=root / "records",
                 run_id="SERVER-TERMINATION",
                 experiment_revision=1,
+                approved_protocol_sha256=self.protocol.sha256,
                 preflight_runner=lambda repository, protocol: _approval(protocol),
                 port_guard=lambda host, port: None,
                 server_factory=lambda *args: DiesAfterThree(*args),
@@ -699,6 +842,7 @@ class PilotExecutorTests(unittest.TestCase):
                 durable_records_root=root / "records",
                 run_id="LINKED-FAILURE",
                 experiment_revision=1,
+                approved_protocol_sha256=self.protocol.sha256,
                 preflight_runner=lambda repository, protocol: _approval(protocol),
                 port_guard=lambda host, port: None,
                 server_factory=factory,
@@ -751,6 +895,7 @@ class PilotExecutorTests(unittest.TestCase):
                     durable_records_root=root / "records",
                     run_id=f"{phase.upper()}-FAILURE",
                     experiment_revision=1,
+                    approved_protocol_sha256=self.protocol.sha256,
                     preflight_runner=lambda repository, protocol: _approval(protocol),
                     port_guard=lambda host, port: None,
                     server_factory=factory,

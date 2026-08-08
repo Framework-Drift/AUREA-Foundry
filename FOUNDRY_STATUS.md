@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 5 production execution engine corrective pass complete / Independent pre-inference review required
+Phase 5 final pre-inference integrity correction complete / Independent review required
 
 ## Remote repository
 
@@ -53,7 +53,7 @@ Phase 5 production execution engine corrective pass complete / Independent pre-i
 - Selection research, serious alternatives, hardware/license/runtime reasoning, immutable source identities, acquisition methods, unresolved risks, and no-standing boundary are preserved with the capability records.
 - Phase 4 acquisition has passed independent review and is accepted as the first real Foundry capability acquisition. Acquisition remains an identity/provenance fact, not a capability-quality result.
 - Phase 5 protocol v1.0.0 and SHA-256 `521fe951f33e90a1112ea793727630666fd2b6558bde7fe666b66a9e9d977462` remain historical Git evidence; independent review found pre-run semantics that required correction before inference.
-- Protocols v1.1.0 and v1.2.0 remain historical Git evidence. Corrected production-engine candidate `PILOT-QWEN3-4B-FOUNDATION-V1.3` version `1.3.0` binds pilot implementation `0.4.0` to required harness `0.3.0` and is frozen under SHA-256 `8bef8bef91cba93dbff70db2a033e9e7c733a0e6770b6708e27de50a2674b475` pending independent review.
+- Protocols v1.1.0, v1.2.0, and v1.3.0 remain historical Git evidence. Final pre-inference integrity candidate `PILOT-QWEN3-4B-FOUNDATION-V1.4` version `1.4.0` binds pilot implementation `0.5.0` to required harness `0.3.0` and is frozen under SHA-256 `279b1f20d6b805d262dce1db68105f051c919d506782ade2d4bded2ede2e182d` pending independent review.
 - The future history topology is two linked but analytically separate experiment records: primary and temperature-zero. A completed condition contains 18 cases x two attempts and its own within-condition repeatability block; a begun incomplete condition is `FAILED`, contains only actual histories, and omits repeatability. No cross-condition repeatability or aggregate is defined.
 - Repeatability is the ordered per-case semantic execution state plus exact extracted text for valid output, or stable failure classification/timeout/HTTP status for failure. Volatile timestamps, durations, paths, and process IDs are excluded; all 18 items must match for `identical_observations: true`.
 - Observation, derivation, measurement, failure, abstention, and evidence identities are condition-aware; forcing enumeration produces 72 unique planned identities of every kind.
@@ -65,7 +65,8 @@ Phase 5 production execution engine corrective pass complete / Independent pre-i
 - Exact candidate-message, HTTP request-body, and HTTP response-body bytes plus HTTP/transport metadata are preserved before parsing. Normal outputs remain ignored; any completed promoted experiment must copy every cited artifact byte-for-byte into its durable record-relative evidence tree.
 - The corrected non-inference preflight passed locally: model, runtime archive, and `llama-server.exe` identities matched; build `10330 (687e77892)` was exact; `--list-devices` mapped `Vulkan0` to `AMD Radeon RX 7600`; exact enumeration output was recorded by the check while dynamic free-memory remained an observation. No server process or model load occurred.
 - Fixed port `127.0.0.1:18080` has no fallback. Startup must refuse an occupied listener, and health is accepted only while the newly started live process owns that exact port.
-- Production entry point `src/run_qwen_pilot.py` now implements the complete frozen lifecycle: preflight, fixed-port refusal, temporary process/evidence lifecycle, owned health, ordered cases, raw evidence, deterministic extraction/assessment/derivation, periodic Windows `GetProcessMemoryInfo`, separate condition records, repeatability, byte-exact promotion, and final schema/reference validation.
+- Production entry point `src/run_qwen_pilot.py` requires an explicit `--approved-protocol-sha256` with exactly 64 lowercase hexadecimal characters and has no default. The engine receives that value independently, compares it immediately after protocol load, and rejects a mismatch before corpus/source/model preflight, generated-root creation, port inspection, or server startup.
+- Production entry point `src/run_qwen_pilot.py` implements the complete frozen lifecycle after protocol approval: preflight, fixed-port refusal, temporary process/evidence lifecycle, owned health, ordered cases, raw evidence, deterministic extraction/assessment/derivation, periodic Windows `GetProcessMemoryInfo`, separate condition records, repeatability, byte-exact promotion, and final schema/reference validation.
 - Actual real-pilot observations delegate to the frozen identity builder; `CEC-FOUNDATION-016@2` produces the exact condition/revision/attempt-aware observation and artifact identity.
 - Experiment mapping records every valid candidate response as a `MEASURED` candidate assertion, even when the exact candidate text is `ABSENT`, `UNKNOWN`, `AMBIGUOUS`, `NOT_DETERMINABLE_FROM_RECORD`, or `ABSTENTION`. Candidate strings do not become Foundry epistemic verdicts.
 - Deterministic mappings exist for `COMPLETED_OUTPUT`, `FAILED_STARTUP`, `FAILED_TRANSPORT`, `FAILED_TIMEOUT`, `FAILED_HTTP`, `FAILED_EXTRACTION`, and `FAILED_TRUNCATION`; a completed procedure may contain failed cases without implying capability success.
@@ -73,12 +74,15 @@ Phase 5 production execution engine corrective pass complete / Independent pre-i
 - Startup/preflight witnesses prove changed identity, occupied port, and wrong/dead ownership abort without fabricated case observations. Process-memory probe failures remain explicit missing measurements; peak process-attributable VRAM remains `NOT_DETERMINABLE_FROM_RECORD`.
 - Resource measurement is frozen before results: startup/load, per-case and total durations; Windows process PeakWorkingSetSize and PrivateUsage sampling; exact llama.cpp timing/allocation evidence; and explicit `NOT_DETERMINABLE_FROM_RECORD` for peak process-attributable VRAM unless a later reviewed reliable surface exists.
 - No dependency was added for the protocol. Standard-library subprocess/HTTP/hash/timing/filesystem support and the existing `jsonschema` dependency are sufficient.
-- Before any server start, v1.3 verifies the exact ordered 18-case references, every raw case-file SHA-256, and a corpus aggregate. Altered identity, added/removed files, reordered frozen material, or same-ID content mutation fails closed.
+- Before any server start, v1.4 verifies the externally approved protocol SHA-256, exact ordered 18-case references, every raw case-file SHA-256, and a corpus aggregate. Altered identity, added/removed files, reordered frozen material, or same-ID content mutation fails closed.
 - Execution source identity binds exact SHA-256 values for the production executor, harness, real-model adapter/protocol machinery, entry point, every schema loaded by the catalog, and the accepted capability/runtime provenance records. The verified aggregate and observed Git HEAD/control state are retained as experiment evidence; Git cleanliness is an integrity control, not an epistemic fact.
 - Generated run IDs are validated safe single components and create-only. Durable records use `records/{experiment_id}/revision-{revision}/`; existing generated or durable roots are refused, promotion is create-only, and a deliberate rerun requires a new run ID and experiment revision.
 - A begun but incomplete condition becomes a durable schema-valid `FAILED` experiment containing only actual case histories and evidence. It records distinct startup, readiness/ownership, unexpected server termination, shutdown, executor, finalization, and promotion failure causes, omits repeatability, and never creates placeholder histories.
 - A completed linked condition remains independently durable when the later condition fails. No earlier failed or completed revision can be overwritten.
 - Pilot hardware records retain the verified RX 7600 mapping and use explicit `NOT_DETERMINABLE_FROM_RECORD` structures for CPU identity, RAM capacity, VRAM capacity, and peak process-attributable VRAM when the reviewed run surfaces do not establish them.
+- The v1.4 execution-source aggregate is `904edc6b93435a62ac3589c9d6b32ab052c78c8004676a2408646ed1b2f86b6f` across 14 frozen files. The package version surface is now explicitly included in that identity.
+- Forcing witnesses prove the exact approved digest permits the full no-model rehearsal, a one-character mismatch reaches no corpus/source/model preflight or server, a structurally legal treatment mutation with a rewritten companion digest is still rejected against the unchanged external approval, mismatch creates no generated/durable/case history, and the production CLI cannot omit the approval argument.
+- `TOTAL_PROCEDURE_NS` now describes elapsed monotonic time through completion or failure after lifecycle cleanup actually attempted; it no longer implies both attempts occurred for an early failed procedure.
 
 ## Independent schema re-review result
 
@@ -183,6 +187,8 @@ The corrective pass must create a new reviewed protocol identity/version/hash be
 
 Reviewed baseline `a610dd57e74e82f9f4efeaea045d7e534e2b8e81` accepted the existing treatment but withheld inference authorization. It established the experiment-history rule that a begun incomplete procedure becomes a durable `FAILED` record and identified four corrective boundaries: exact corpus/content freeze, immutable run and promotion roots, reviewed source-byte identity, and honest measured-or-missing hardware provenance. Protocol v1.3.0 and pilot implementation v0.4.0 implement those corrections without changing the accepted treatment. Independent inspection of the resulting commit is still required before inference.
 
+Reviewed baseline `bd10dfead2474c6a2263c2b427b07183dc142ed6` accepted those corrective findings and identified one final blocker: the loaded protocol identity was internally self-consistent but not externally anchored to the independently reviewed identity. Protocol v1.4.0 and pilot implementation v0.5.0 add that required execution-time anchor without changing the accepted Qwen treatment. Independent inspection of the resulting commit and provision of its exact approved digest remain required before inference.
+
 ## Not completed
 
 - The acquired real candidate has not yet been loaded or behaviorally evaluated.
@@ -194,8 +200,8 @@ Reviewed baseline `a610dd57e74e82f9f4efeaea045d7e534e2b8e81` accepted the existi
 
 ## Next phase
 
-Independent pre-inference review of production protocol `PILOT-QWEN3-4B-FOUNDATION-V1.3`, harness `0.3.0`, pilot implementation `0.4.0`, and the full fake dress-rehearsal/corrective forcing evidence.
+Independent pre-inference review of production protocol `PILOT-QWEN3-4B-FOUNDATION-V1.4`, harness `0.3.0`, pilot implementation `0.5.0`, the external-identity-anchor witnesses, and the full fake dress rehearsal.
 
-Do not load Qwen or execute a real corpus case until protocol v1.3.0 and the production entry point pass independent review. The accepted model, runtime, case set, primary/temperature-zero sampling, context, output cap, retry policy, and candidate-visible interface remain frozen.
+Do not load Qwen or execute a real corpus case until protocol v1.4.0 and the production entry point pass independent review and the reviewer supplies the exact approved protocol SHA-256. The accepted model, runtime, case set, primary/temperature-zero sampling, context, output cap, retry policy, and candidate-visible interface remain frozen.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.

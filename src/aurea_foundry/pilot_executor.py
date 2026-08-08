@@ -415,6 +415,16 @@ def validate_run_id(run_id: str) -> str:
     return run_id
 
 
+def validate_approved_protocol_sha256(value: str) -> str:
+    """Accept only an independently supplied lowercase SHA-256 identity."""
+
+    if re.fullmatch(r"[0-9a-f]{64}", value) is None:
+        raise PilotIntegrityError(
+            "approved protocol SHA-256 must be exactly 64 lowercase hexadecimal characters"
+        )
+    return value
+
+
 class _ProcedureAbort(Exception):
     def __init__(self, failure: ProcedureFailure) -> None:
         super().__init__(failure.description)
@@ -521,7 +531,10 @@ def build_condition_experiment_record(
             "observation_state": "MEASURED",
             "value": total_procedure_duration_ns,
             "unit": "ns",
-            "method": "time.perf_counter_ns across both condition attempts including server lifecycle",
+            "method": (
+                "time.perf_counter_ns from condition-procedure start until completion "
+                "or failure after all lifecycle cleanup actually attempted"
+            ),
         }
     )
     case_results: list[dict[str, Any]] = []
@@ -819,6 +832,7 @@ class PilotExecutionEngine:
         durable_records_root: Path,
         run_id: str,
         experiment_revision: int,
+        approved_protocol_sha256: str,
         preflight_runner: Callable[[Path, FrozenPilotProtocol], PreflightApproval] = run_local_integrity_preflight,
         source_identity_verifier: Callable[[Path, FrozenPilotProtocol], ExecutionSourceIdentity] = verify_execution_source_identity,
         corpus_verifier: Callable[[Path, FrozenPilotProtocol, SchemaCatalog], tuple[list[dict[str, Any]], FrozenCorpusApproval]] = verify_frozen_corpus,
@@ -838,6 +852,9 @@ class PilotExecutionEngine:
         self.generated_runs_root = generated_runs_root.resolve()
         self.durable_records_root = durable_records_root.resolve()
         self.run_id = validate_run_id(run_id)
+        self.approved_protocol_sha256 = validate_approved_protocol_sha256(
+            approved_protocol_sha256
+        )
         if experiment_revision < 1:
             raise PilotIntegrityError("experiment revision must be positive")
         self.experiment_revision = experiment_revision
@@ -895,6 +912,11 @@ class PilotExecutionEngine:
 
     def run(self) -> PilotRunResult:
         protocol = load_frozen_protocol(self.repository_root)
+        if protocol.sha256 != self.approved_protocol_sha256:
+            raise PilotIntegrityError(
+                "loaded protocol SHA-256 does not match the independently approved "
+                "protocol SHA-256"
+            )
         if protocol.data["required_harness_version"] != HARNESS_VERSION:
             raise PilotIntegrityError("loaded harness differs from frozen protocol")
         if self.experiment_revision < min(

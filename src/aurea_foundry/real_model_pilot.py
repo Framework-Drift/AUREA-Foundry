@@ -39,12 +39,12 @@ from .harness import (
 )
 
 
-PILOT_IMPLEMENTATION_VERSION = "0.4.0"
+PILOT_IMPLEMENTATION_VERSION = "0.5.0"
 PROTOCOL_RELATIVE_PATH = Path(
-    "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.3.json"
+    "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.4.json"
 )
 PROTOCOL_DIGEST_RELATIVE_PATH = Path(
-    "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.3.sha256"
+    "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.4.sha256"
 )
 INFORMATION_STATE_TOKENS = {
     "ABSENT",
@@ -215,6 +215,7 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
             "experiment_records",
             "experiment_record_mapping",
             "execution_source",
+            "review_authorization",
             "failed_procedure_lifecycle",
             "identity",
             "timeouts",
@@ -232,7 +233,7 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
         },
         "pilot protocol",
     )
-    if protocol["protocol_version"] != "1.3.0":
+    if protocol["protocol_version"] != "1.4.0":
         raise PilotProtocolError("unsupported pilot protocol version")
     if protocol["status"] != "FROZEN_AWAITING_INDEPENDENT_REVIEW":
         raise PilotProtocolError("protocol is not frozen for pre-run review")
@@ -339,6 +340,29 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
             raise PilotProtocolError("execution source file identity is invalid")
     if source["git_control_role"] != "INTEGRITY_CONTROL_NOT_EPISTEMIC_FACT":
         raise PilotProtocolError("Git control role changed")
+
+    review_authorization = protocol["review_authorization"]
+    _expect_exact_keys(
+        review_authorization,
+        {
+            "expected_identity_source",
+            "cli_option",
+            "format",
+            "default",
+            "comparison_order",
+            "mismatch_behavior",
+        },
+        "review authorization",
+    )
+    if review_authorization != {
+        "expected_identity_source": "INDEPENDENT_REVIEW_EXECUTION_INPUT",
+        "cli_option": "--approved-protocol-sha256",
+        "format": "64_LOWERCASE_HEX_SHA256",
+        "default": "PROHIBITED",
+        "comparison_order": "IMMEDIATELY_AFTER_PROTOCOL_LOAD",
+        "mismatch_behavior": "ABORT_WITHOUT_EXPERIMENT_PROCEDURE_HISTORY",
+    }:
+        raise PilotProtocolError("external review-authorization contract changed")
 
     failed_lifecycle = protocol["failed_procedure_lifecycle"]
     _expect_exact_keys(
