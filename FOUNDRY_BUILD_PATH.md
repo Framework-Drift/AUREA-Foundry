@@ -192,7 +192,7 @@ One candidate capability is acquired reproducibly and has a complete, honest man
 
 # Phase 5 — Pilot experiment
 
-**Status: REVISION-1 HISTORY ACCEPTED / V1.5 INSTRUMENT CORRECTION REVIEW NEXT**
+**Status: REVISION-2 EXECUTION COMPLETED / INDEPENDENT POST-RUN REVIEW NEXT**
 
 Run the first real capability against the applicable accepted corpus cases.
 
@@ -257,7 +257,9 @@ The leading instrument defect is confirmed by a deterministic no-inference Windo
 
 Protocol `PILOT-QWEN3-4B-FOUNDATION-V1.5` version `1.5.0`, SHA-256 `5971ec9a3eca436316d11cccf18e699763748e0dbbc8b08cd146ba7b6bdb73fc`, freezes implementation `0.6.0` and execution-source aggregate `d4be9428807271533bb9f3e3702007248d129c5067c4f9475643fd62832e191f`. The only experiment-semantic correction is a pre-execution path-budget guard. After external protocol approval and before root creation or any preflight/execution machinery, it enumerates 1,088 actual generated/durable paths covering preflight, all raw/case/server/abort evidence, derivations, assessments, and experiment records. It rejects any absolute path above 259 characters or component above 255 characters without creating experiment history. The old run geometry computes a maximum safe run-ID length of 19 characters, so the old 26-character run ID now fails closed.
 
-The v1.5 correction leaves the model/runtime/corpus, prompt and candidate interface, reasoning controls, sampling, seed, context/output limits, retry policy, assessors, derivation semantics, promotion semantics, and `FAILED` lifecycle unchanged. No inference, server start, transport, revision 2, or dossier work occurred. Independent review of the corrected instrument is required before the reviewer decides whether to authorize one new immutable revision-2 execution.
+The v1.5 correction leaves the model/runtime/corpus, prompt and candidate interface, reasoning controls, sampling, seed, context/output limits, retry policy, assessors, derivation semantics, promotion semantics, and `FAILED` lifecycle unchanged. Independent review accepted baseline `514eed407cd43569aa587d2ad9948f71c31f5ba9` and the exact v1.5 protocol/source identity, then separately authorized one revision-2 execution with run ID `QWEN-P5-R2`.
+
+That single production execution exited `0`. Both linked revision-2 conditions are durably `COMPLETED` with 36 measured histories, 36 derivations, 183 measurements, no failures or abstentions, and `identical_observations: true` within each condition. Each records 0/36 deterministic expectation matches; the comparisons grant no standing. The path guard approved all 1,088 planned paths, with a 250-character longest path against the 259-character limit. Each generated tree and durable tree contains the same 270 files byte-for-byte, all references resolve, and revision 1 remains unchanged. No retry, post-result tuning, dossier work, or Phase 6 advancement occurred.
 
 ### Exit condition
 
@@ -433,7 +435,7 @@ Preserve older experiment history rather than overwriting it.
 
 # Current position
 
-As of the frozen Phase 5 v1.5 post-run instrument correction on 2026-08-08:
+As of the authorized Phase 5 revision-2 execution on 2026-08-08:
 
 ```text
 Phase 0  Governance / boundary          COMPLETE
@@ -441,7 +443,7 @@ Phase 1  Schema foundation              COMPLETE
 Phase 2  Capability corpus              COMPLETE
 Phase 3  Evaluation harness             COMPLETE
 Phase 4  First capability acquisition   COMPLETE
-Phase 5  Pilot experiment               V1.5 INSTRUMENT CORRECTION / REVIEW NEXT  ← WE ARE HERE
+Phase 5  Pilot experiment               REVISION 2 COMPLETE / POST-RUN REVIEW NEXT  ← WE ARE HERE
 Phase 6  First dossier                  PLANNED
 Phase 7  Comparative program            PLANNED / ONGOING
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
@@ -450,15 +452,15 @@ Phase 10 Governed admission             GATED / NOT FOUNDRY AUTHORITY
 Phase 11 Re-evaluation                  ONGOING LATER
 ```
 
-The first revision-1 history is accepted and immutable: one primary condition completed, while the linked temperature-zero procedure failed because of a confirmed Foundry path-budget defect. Those measurements grant the model no standing.
+The first revision-1 history remains accepted and immutable: one primary condition completed, while the linked temperature-zero procedure failed because of a confirmed Foundry path-budget defect. The separately authorized revision-2 history now contains two completed linked conditions with 36 actual histories each. Those measurements grant the model no standing.
 
-The next work is independent review of the v1.5 protocol, implementation/source identity, causal witness, path-budget forcing controls, and full fake rehearsal. No revision-2 execution, tuning, dossier, or Phase 6 work is authorized by the correction itself.
+The next work is independent post-run review of revision 2, including its evidence/reference topology, resource/lifecycle observations, generated/promoted byte identity, and preservation of revision 1. No rerun, tuning, dossier, or Phase 6 work is authorized.
 
 ## Open decisions carried forward
 
 These are deliberately unresolved until the phase that owns them:
 
-- exact real-model adapter, prompt/interface, non-thinking mode, sampling, case order/content identity, condition-local repeatability, timeout, assessor, record mapping, failure/truncation semantics, startup guard, process-memory probe, external reviewed-protocol anchor, and evidence contract — unchanged from executed Phase 5 protocol v1.4.0; v1.5 changes only the production source identity and pre-execution path-budget guard, pending independent review;
+- exact real-model adapter, prompt/interface, non-thinking mode, sampling, case order/content identity, condition-local repeatability, timeout, assessor, record mapping, failure/truncation semantics, startup guard, process-memory probe, external reviewed-protocol anchor, and evidence contract — unchanged from executed Phase 5 protocol v1.4.0; v1.5 changes only the production source identity and pre-execution path-budget guard and is now represented by completed revision-2 history pending independent post-run review;
 - general `RUNNING` / `ABSTAINED` top-level experiment lifecycle semantics — unresolved until a future experiment requires them; the Phase 5 pilot's `FAILED` lifecycle is now narrowly frozen;
 - canonical packaging/base semantics for this real pilot's promoted evidence — frozen as revisioned record-relative byte-exact references in Phase 5 protocol v1.4.0; broader cross-experiment semantics remain unruled;
 - future corpus expansion/category additions — after pilot evidence or new evaluation questions justify them;

@@ -1,0 +1,6 @@
+{
+  "observation_id": "OBS-TEMPERATURE_ZERO_REPEATABILITY-CEC-FOUNDATION-008-R1-A2",
+  "expectation_matched": false,
+  "method": "EXACT_STATE_TOKEN: exact information-state token comparison: AMBIGUOUS",
+  "parsed_output": "<think>\n\n</think>\n\nNOT_DETERMINABLE_FROM_RECORD"
+}

@@ -1,6 +1,6 @@
 # Qwen3-4B Phase 5 pilot
 
-This surface contains the frozen protocols and durable revision-1 records for the first real Foundry pilot. Independent post-run review accepts both revision-1 records as immutable experiment history; they grant no standing. The corrected v1.5 instrument awaits independent review and has no inference authorization.
+This surface contains the frozen protocols and durable revisioned records for the first real Foundry pilot. Independent post-run review accepts both revision-1 records as immutable experiment history. Independent review then accepted the exact v1.5 instrument identity and authorized the revision-2 records now present here. All records grant no standing.
 
 `protocol/pilot-protocol.v1.4.json` is the reviewed and executed revision-1 protocol. `protocol/pilot-protocol.v1.5.json` freezes the post-run path-budget correction, binds implementation `0.6.0` to harness `0.3.0`, and has SHA-256 `5971ec9a3eca436316d11cccf18e699763748e0dbbc8b08cd146ba7b6bdb73fc`. Earlier versions remain historical Git evidence and are not silently mutated.
 
@@ -33,4 +33,13 @@ The v1.5 correction changes no candidate behavior or result interpretation. Mode
 
 The fixed interface teaches the explicit Foundry uncertainty tokens to every case equally. Results therefore measure application of this candidate interface, not spontaneous discovery of its vocabulary. Measurements grant no standing.
 
-No model load, server start, real case, revision-2 execution, retry, tuning, dossier work, AUREA integration, or Phase 6 advancement is authorized before independent review of v1.5 and a separate execution decision.
+## Revision 2 execution
+
+Independent review accepted baseline `514eed407cd43569aa587d2ad9948f71c31f5ba9`, the v1.5 SHA-256 `5971ec9a3eca436316d11cccf18e699763748e0dbbc8b08cd146ba7b6bdb73fc`, implementation `0.6.0`, harness `0.3.0`, and execution-source aggregate above. One production execution used run ID `QWEN-P5-R2` and revision `2`; it exited `0` without retry or tuning.
+
+- `records/EXP-QWEN3-4B-FOUNDATION-PRIMARY-001/revision-2/` is `COMPLETED`: 36 measured histories, 36 derivations, 183 measurements, no failures or abstentions, 0/36 deterministic expectation matches, and `identical_observations: true` across two attempts.
+- `records/EXP-QWEN3-4B-FOUNDATION-TEMPZERO-001/revision-2/` is `COMPLETED` with the same structural counts, 0/36 deterministic expectation matches, and `identical_observations: true` across two attempts.
+
+The v1.5 guard approved 1,088 paths; the longest was a 250-character generated temperature-zero candidate-message path. Each generated and promoted tree contains 270 byte-identical files, every recorded reference resolves, and no actual file escaped the planned topology. Four governed temporary-server lifecycles completed with no forced kill, and no server remains running. CPU identity, RAM capacity, VRAM capacity, and peak process-attributable Vulkan VRAM remain explicitly `NOT_DETERMINABLE_FROM_RECORD`.
+
+Revision 1 remains unchanged. Revision 2 awaits independent post-run review. No further run, tuning, dossier work, AUREA integration, or Phase 6 advancement is authorized.

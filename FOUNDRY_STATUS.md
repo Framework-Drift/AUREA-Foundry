@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 5 revision-1 history accepted / v1.5 instrument correction frozen for independent review
+Phase 5 revision-2 execution completed / independent post-run review next
 
 ## Remote repository
 
@@ -92,7 +92,11 @@ Phase 5 revision-1 history accepted / v1.5 instrument correction frozen for inde
 - A deterministic no-inference witness confirms the temperature-zero failure was caused by the supported Windows path budget: the exact old primary candidate-message path is 245 characters and writes successfully, while the corresponding old temperature-zero path is 266 characters and reproduces `FileNotFoundError`. The current environment succeeds through 259 absolute-path characters and fails beginning at 260.
 - Frozen protocol `PILOT-QWEN3-4B-FOUNDATION-V1.5` version `1.5.0`, SHA-256 `5971ec9a3eca436316d11cccf18e699763748e0dbbc8b08cd146ba7b6bdb73fc`, binds implementation `0.6.0` and execution-source aggregate `d4be9428807271533bb9f3e3702007248d129c5067c4f9475643fd62832e191f` to the path-budget correction only.
 - The v1.5 guard runs after external protocol approval and before generated-root creation, corpus/source/model preflight, port handling, server startup, transport, or case invocation. It mechanically enumerates 1,088 generated and durable paths across both conditions, both attempts, and all frozen cases; enforces the measured 259-character absolute-path and 255-character component budgets; and rejects without experiment history. Under the reviewed checkout/output roots, the old 26-character run ID is unsafe and the mechanically calculated maximum safe run-ID length is 19 characters.
-- The v1.5 correction does not change the model, runtime, corpus, prompt, candidate-visible interface, reasoning controls, uncertainty taxonomy, sampling, seed, context, output cap, retry policy, assessors, derivation, promotion, or `FAILED` lifecycle. No model load, server start, HTTP transport, real case invocation, rerun, revision 2, or dossier work occurred during correction.
+- The v1.5 correction does not change the model, runtime, corpus, prompt, candidate-visible interface, reasoning controls, uncertainty taxonomy, sampling, seed, context, output cap, retry policy, assessors, derivation, promotion, or `FAILED` lifecycle.
+- Independent review accepted baseline `514eed407cd43569aa587d2ad9948f71c31f5ba9`, protocol v1.5 SHA-256 `5971ec9a3eca436316d11cccf18e699763748e0dbbc8b08cd146ba7b6bdb73fc`, implementation `0.6.0`, harness `0.3.0`, and execution-source aggregate `d4be9428807271533bb9f3e3702007248d129c5067c4f9475643fd62832e191f`, then authorized one revision-2 execution with run ID `QWEN-P5-R2`.
+- The single authorized production command exited `0`. Both `EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2` and `EXP-QWEN3-4B-FOUNDATION-TEMPZERO-001@2` are durably `COMPLETED`, each with 36 measured histories, 36 schema-valid derivations, 183 measurements, no failures or abstentions, and condition-local `identical_observations: true`. Each condition records 0/36 deterministic expectation matches; these measurements grant no standing.
+- The v1.5 path guard approved 1,088 planned paths; the longest planned path was the 250-character generated temperature-zero candidate-message path, below the frozen 259-character limit. The final generated and durable trees contain 270 byte-identical files per condition, all references resolve, and no actual file escaped the guarded topology.
+- Four temporary server lifecycles occurred, one per condition attempt. All four record owned readiness, child exit code `1` after governed shutdown, and `forced_kill: false`; no `llama-server` remains running. No retry, tuning, protocol change, result rewrite, dossier work, or Phase 6 advancement occurred.
 
 ## Independent schema re-review result
 
@@ -199,23 +203,26 @@ Reviewed baseline `a610dd57e74e82f9f4efeaea045d7e534e2b8e81` accepted the existi
 
 Reviewed baseline `bd10dfead2474c6a2263c2b427b07183dc142ed6` accepted those corrective findings and identified one final blocker: the loaded protocol identity was internally self-consistent but not externally anchored to the independently reviewed identity. Protocol v1.4.0 and pilot implementation v0.5.0 add that required execution-time anchor without changing the accepted Qwen treatment. Independent inspection of the resulting commit and provision of its exact approved digest remain required before inference.
 
-## Independent Phase 5 post-run review result
+## Independent Phase 5 revision-1 post-run review result
 
 The reviewed v1.4 digest was supplied for the single authorized revision-1 execution described above. Independent post-run review accepts the primary `COMPLETED` record and linked temperature-zero `FAILED` procedure record as immutable experiment history. It confirms the leading defect as the generated-path budget failure and authorizes only the v1.5 instrument correction. It does not authorize a rerun, revision 2, tuning, dossier work, or Phase 6.
 
+## Independent Phase 5 v1.5 review and authorized revision-2 execution
+
+Independent review accepted the exact v1.5 protocol/source identity and separately authorized one immutable revision-2 execution from baseline `514eed407cd43569aa587d2ad9948f71c31f5ba9`. The production run used only run ID `QWEN-P5-R2`, revision `2`, and the approved v1.5 digest. Both linked conditions completed with 36 actual histories apiece. Revision 1 remains unchanged, and revision 2 awaits independent post-run review as experiment history rather than standing.
+
 ## Not completed
 
-- The corrected v1.5 instrument has not yet passed independent review.
-- The linked temperature-zero condition did not complete and no revision-2 execution is authorized.
-- Phase 5 remains open pending independent review of the correction and any separately authorized immutable revision-2 execution.
+- Revision-2 experiment history has not yet passed independent post-run review.
+- Phase 5 remains open pending independent review of the completed linked revision-2 records and their evidence.
 - No capability dossier has been created.
 - No AUREA integration exists.
 - No external AUREA evaluation case has been authored.
 
 ## Next phase
 
-Independent review of protocol `PILOT-QWEN3-4B-FOUNDATION-V1.5`, implementation `0.6.0`, execution-source identity, path-budget causal/forcing witnesses, and the full no-inference dress rehearsal.
+Independent post-run review of both linked revision-2 records, their derivation/reference topology, generated/promoted byte identity, lifecycle/resource evidence, and the unchanged revision-1 history.
 
-Do not run revision 2, load Qwen, start `llama-server`, invoke a real case, tune the interface, create a dossier, or advance to Phase 6 unless a later review separately authorizes the execution. The accepted model, runtime, case set, primary/temperature-zero sampling, context, output cap, retry policy, and candidate-visible interface remain frozen.
+Do not rerun the pilot, create another revision, tune the interface, create a dossier, or advance to Phase 6. The accepted model, runtime, case set, primary/temperature-zero sampling, context, output cap, retry policy, and candidate-visible interface remain frozen while revision 2 awaits independent review.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.
