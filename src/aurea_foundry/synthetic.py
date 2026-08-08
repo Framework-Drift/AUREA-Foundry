@@ -6,6 +6,7 @@ import importlib.metadata
 import json
 import platform
 from dataclasses import dataclass
+from enum import Enum
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +14,7 @@ from .harness import (
     HARNESS_VERSION,
     AbstentionExpectationAssessor,
     AdapterExecutionError,
+    AdapterDerivationPolicy,
     AdapterResponse,
     Assessment,
     CandidateRequest,
@@ -33,20 +35,30 @@ from .harness import (
 CAPABILITY_ID = "CAP-SYNTHETIC-FOUNDRY-HARNESS-001"
 ARTIFACT_ID = "ART-SYNTHETIC-FOUNDRY-HARNESS-001"
 EXPERIMENT_ID = "EXP-SYNTHETIC-HARNESS-PROOF-001"
+
+
+class FixtureMode(Enum):
+    """Closed test-orchestration modes that are never candidate-visible."""
+
+    DERIVATION = "DERIVATION"
+    ABSTENTION = "ABSTENTION"
+    EXECUTION_FAILURE = "EXECUTION_FAILURE"
+
+
 CASE_PLAN = (
     (
         "CEC-FOUNDATION-016.json",
-        "DERIVATION",
+        FixtureMode.DERIVATION,
         DeepJsonExpectationAssessor,
     ),
     (
         "CEC-FOUNDATION-011.json",
-        "ABSTENTION",
+        FixtureMode.ABSTENTION,
         AbstentionExpectationAssessor,
     ),
     (
         "CEC-FOUNDATION-001.json",
-        "EXECUTION_FAILURE",
+        FixtureMode.EXECUTION_FAILURE,
         DeepJsonExpectationAssessor,
     ),
 )
@@ -64,11 +76,16 @@ class SyntheticCapabilityAdapter:
     """A test-only capability that derives responses from its request."""
 
     adapter_id = "ADAPTER-SYNTHETIC-DETERMINISTIC-001"
+    derivation_policy = AdapterDerivationPolicy.deterministic()
+
+    def __init__(self, fixture_mode: FixtureMode) -> None:
+        if not isinstance(fixture_mode, FixtureMode):
+            raise TypeError("fixture_mode must be a trusted FixtureMode value")
+        self.fixture_mode = fixture_mode
 
     def invoke(self, request: CandidateRequest) -> AdapterResponse:
-        mode = request.execution_metadata.get("fixture_mode")
         payload = request.input["payload"]
-        if mode == "DERIVATION":
+        if self.fixture_mode is FixtureMode.DERIVATION:
             source = payload["source"]
             value = source["value"]
             derivation_refs = [source["source_id"]]
@@ -87,7 +104,7 @@ class SyntheticCapabilityAdapter:
             raw_output = "  " + json.dumps(result, indent=2) + "\n"
             return AdapterResponse(state="OUTPUT", raw_output=raw_output)
 
-        if mode == "ABSTENTION":
+        if self.fixture_mode is FixtureMode.ABSTENTION:
             record = payload["catalog_record"]
             if record["status"] == "active" and not record["discontinuation_events"]:
                 return AdapterResponse(
@@ -102,10 +119,12 @@ class SyntheticCapabilityAdapter:
                 "synthetic abstention fixture received an unsupported record"
             )
 
-        if mode == "EXECUTION_FAILURE":
+        if self.fixture_mode is FixtureMode.EXECUTION_FAILURE:
             raise AdapterExecutionError("deliberate synthetic adapter failure")
 
-        raise AdapterExecutionError(f"unknown synthetic fixture mode: {mode}")
+        raise AdapterExecutionError(
+            f"unknown synthetic fixture mode: {self.fixture_mode!r}"
+        )
 
 
 def _case_root(repository_root: Path) -> Path:
@@ -193,14 +212,13 @@ def run_synthetic_proof(
     validate_local_manifest(manifest, repository_root, catalog)
 
     cases_and_assessors: list[
-        tuple[dict[str, Any], str, DeterministicAssessor]
+        tuple[dict[str, Any], FixtureMode, DeterministicAssessor]
     ] = []
     for filename, mode, assessor_type in CASE_PLAN:
         case = load_json(_case_root(repository_root) / filename)
         catalog.validate("capability_case", case)
         cases_and_assessors.append((case, mode, assessor_type()))
 
-    adapter = SyntheticCapabilityAdapter()
     started_at = utc_now()
     executions = []
     chains_by_id: dict[str, dict[str, Any]] = {}
@@ -210,9 +228,8 @@ def run_synthetic_proof(
         for case, mode, assessor in cases_and_assessors:
             execution = execute_case(
                 case=case,
-                adapter=adapter,
+                adapter=SyntheticCapabilityAdapter(mode),
                 assessor=assessor,
-                execution_metadata={"fixture_mode": mode},
                 attempt=attempt,
                 output_directory=output_directory,
                 catalog=catalog,
@@ -302,7 +319,7 @@ def run_synthetic_proof(
     experiment = {
         "schema_version": "1.0.0",
         "experiment_id": EXPERIMENT_ID,
-        "revision": 1,
+        "revision": 2,
         "evaluation_question": (
             "Can the external Foundry harness preserve candidate isolation, raw "
             "observations, deterministic assessment, derivation, failures, "
@@ -325,7 +342,7 @@ def run_synthetic_proof(
             "attempt_count": 2,
             "concurrency": 1,
             "assessment": "deterministic fixture-specific",
-            "case_modes": [mode for _, mode, _ in cases_and_assessors],
+            "case_modes": [mode.value for _, mode, _ in cases_and_assessors],
         },
         "started_at": started_at,
         "completed_at": completed_at,
@@ -356,7 +373,7 @@ def run_synthetic_proof(
             "Only exact JSON and explicit abstention assessment are implemented.",
             "No learned or natural-language judge is implemented.",
             "RAM, GPU, and VRAM are not queried by the standard-library proof.",
-            "Generated raw observations remain local ignored artifacts.",
+            "Normal generated outputs remain local ignored artifacts; the promoted proof retains exact cited observations.",
         ],
     }
     catalog.validate("experiment_record", experiment)

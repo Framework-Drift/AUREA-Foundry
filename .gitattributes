@@ -1,0 +1,2 @@
+src/aurea_foundry/synthetic.py text eol=lf
+experiments/synthetic-harness-proof-v1/records/raw-observations/*.json -text

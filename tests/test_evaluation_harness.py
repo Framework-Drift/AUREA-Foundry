@@ -13,11 +13,15 @@ from pathlib import Path
 from typing import Any
 
 from src.aurea_foundry.harness import (
+    AdapterDerivationPolicy,
+    AdapterResponse,
     Assessment,
     ArtifactIntegrityError,
     CANDIDATE_REQUEST_FIELDS,
+    CandidateRequest,
     DeepJsonExpectationAssessor,
     DerivationSemanticError,
+    HARNESS_VERSION,
     SchemaCatalog,
     assert_derivation_status_inheritance,
     build_candidate_request,
@@ -27,6 +31,7 @@ from src.aurea_foundry.harness import (
     validate_local_manifest,
 )
 from src.aurea_foundry.synthetic import (
+    FixtureMode,
     SyntheticCapabilityAdapter,
     run_synthetic_proof,
 )
@@ -58,6 +63,19 @@ class _PersistenceWitnessAssessor:
         return DeepJsonExpectationAssessor().assess(case, observation)
 
 
+class _GenerativeWitnessAdapter:
+    adapter_id = "ADAPTER-GENERATIVE-WITNESS"
+    derivation_policy = AdapterDerivationPolicy.generative()
+
+    def invoke(self, request: CandidateRequest) -> AdapterResponse:
+        # Candidate content deliberately claims a different status. The trusted
+        # adapter policy, not this content, classifies the derivation.
+        return AdapterResponse(
+            state="OUTPUT",
+            raw_output='{"epistemic_status":"OBSERVED","value":28}',
+        )
+
+
 class EvaluationHarnessTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -85,6 +103,13 @@ class EvaluationHarnessTests(unittest.TestCase):
         )
         self.catalog.validate("experiment_record", self.proof.experiment)
         self.assertEqual("COMPLETED", self.proof.experiment["status"])
+        self.assertEqual(2, self.proof.experiment["revision"])
+        self.assertEqual(
+            HARNESS_VERSION,
+            self.proof.experiment["environment"]["software_versions"][
+                "aurea_foundry_harness"
+            ],
+        )
         self.assertEqual(6, len(self.proof.derivations))
         for chain in self.proof.derivations:
             self.catalog.validate("derivation_chain", chain)
@@ -126,12 +151,8 @@ class EvaluationHarnessTests(unittest.TestCase):
         ]
         changed_expectation["notes"] = "changed evaluator-only note"
 
-        original_request = build_candidate_request(
-            case, {"fixture_mode": "DERIVATION"}
-        )
-        changed_request = build_candidate_request(
-            changed_expectation, {"fixture_mode": "DERIVATION"}
-        )
+        original_request = build_candidate_request(case)
+        changed_request = build_candidate_request(changed_expectation)
         self.assertEqual(original_request.as_mapping(), changed_request.as_mapping())
         self.assertEqual(
             CANDIDATE_REQUEST_FIELDS, set(original_request.as_mapping())
@@ -143,13 +164,45 @@ class EvaluationHarnessTests(unittest.TestCase):
             "expected_state",
             "notes",
             "standing",
+            "execution_metadata",
         }
-        self.assertFalse(forbidden & set(original_request.as_mapping()))
 
-        adapter = SyntheticCapabilityAdapter()
+        def nested_keys(value: Any) -> set[str]:
+            if isinstance(value, dict):
+                return set(value) | set().union(
+                    *(nested_keys(item) for item in value.values())
+                )
+            if isinstance(value, list):
+                return set().union(*(nested_keys(item) for item in value))
+            return set()
+
+        self.assertFalse(forbidden & nested_keys(original_request.as_mapping()))
+
+        adapter = SyntheticCapabilityAdapter(FixtureMode.DERIVATION)
         self.assertEqual(
             adapter.invoke(original_request), adapter.invoke(changed_request)
         )
+
+    def test_candidate_visible_metadata_channel_is_structurally_absent(self) -> None:
+        case = load_json(CORPUS_CASE_ROOT / "CEC-FOUNDATION-016.json")
+        evaluator_only = {
+            "nested": {
+                "expected_value": 28,
+                "expected_state": "PRESENT",
+                "expectations": [{"answer": 28}],
+            }
+        }
+        with self.assertRaises(TypeError):
+            build_candidate_request(case, evaluator_only)
+        with self.assertRaises(TypeError):
+            CandidateRequest(
+                case_ref="CEC-WITNESS@1",
+                input={},
+                context=[],
+                execution_metadata=evaluator_only,
+            )
+        with self.assertRaises(TypeError):
+            SyntheticCapabilityAdapter(evaluator_only)
 
     def test_raw_output_is_exact_and_persisted_before_assessment(self) -> None:
         case = load_json(CORPUS_CASE_ROOT / "CEC-FOUNDATION-016.json")
@@ -158,9 +211,8 @@ class EvaluationHarnessTests(unittest.TestCase):
             witness = _PersistenceWitnessAssessor(output_directory)
             execution = execute_case(
                 case=case,
-                adapter=SyntheticCapabilityAdapter(),
+                adapter=SyntheticCapabilityAdapter(FixtureMode.DERIVATION),
                 assessor=witness,
-                execution_metadata={"fixture_mode": "DERIVATION"},
                 attempt=7,
                 output_directory=output_directory,
                 catalog=self.catalog,
@@ -196,6 +248,46 @@ class EvaluationHarnessTests(unittest.TestCase):
         invented_upgrade["steps"][1]["output_epistemic_status"] = "OBSERVED"
         with self.assertRaises(DerivationSemanticError):
             assert_derivation_status_inheritance(invented_upgrade)
+
+        consistent_multi_step_upgrade = copy.deepcopy(chain)
+        consistent_multi_step_upgrade["steps"][1][
+            "output_epistemic_status"
+        ] = "OBSERVED"
+        consistent_multi_step_upgrade["steps"][2][
+            "preserved_upstream_statuses"
+        ][0]["epistemic_status"] = "OBSERVED"
+        consistent_multi_step_upgrade["steps"][2][
+            "output_epistemic_status"
+        ] = "OBSERVED"
+        with self.assertRaises(DerivationSemanticError):
+            assert_derivation_status_inheritance(consistent_multi_step_upgrade)
+
+    def test_adapter_policy_controls_operation_and_output_standing(self) -> None:
+        case = load_json(CORPUS_CASE_ROOT / "CEC-FOUNDATION-016.json")
+        with tempfile.TemporaryDirectory() as directory:
+            execution = execute_case(
+                case=case,
+                adapter=_GenerativeWitnessAdapter(),
+                assessor=DeepJsonExpectationAssessor(),
+                attempt=1,
+                output_directory=Path(directory),
+                catalog=self.catalog,
+            )
+        adapter_step = execution.derivation_chain["steps"][1]
+        assessment_step = execution.derivation_chain["steps"][2]
+        self.assertEqual("GENERATIVE", adapter_step["operation_kind"])
+        self.assertEqual("PREDICTED", adapter_step["output_epistemic_status"])
+        self.assertEqual("PREDICTED", assessment_step["output_epistemic_status"])
+        self.assertNotIn("epistemic_status", AdapterResponse.__dataclass_fields__)
+        self.assertEqual(
+            "OBSERVED", json.loads(execution.observation.raw_output)["epistemic_status"]
+        )
+        assert_derivation_status_inheritance(execution.derivation_chain)
+
+        with self.assertRaises(ValueError):
+            AdapterDerivationPolicy("DETERMINISTIC", "PREDICTED")
+        with self.assertRaises(ValueError):
+            AdapterDerivationPolicy("GENERATIVE", "INHERIT_SOURCE")
 
     def test_output_abstention_and_failure_are_distinct_observations(self) -> None:
         observation_states = Counter(
@@ -260,6 +352,7 @@ class EvaluationHarnessTests(unittest.TestCase):
 
     def test_manifest_names_a_real_local_artifact_with_a_real_hash(self) -> None:
         artifact = self.proof.manifest["artifacts"][0]
+        self.assertEqual("0.2.0", artifact["revision"]["identifier"])
         self.assertEqual("LOCAL_ORIGIN", artifact["source"]["kind"])
         self.assertEqual("ACQUIRED", artifact["acquisition"]["status"])
         self.assertEqual(64, len(artifact["hash"]["digest"]))
@@ -314,6 +407,63 @@ class EvaluationHarnessTests(unittest.TestCase):
             check=False,
         )
         self.assertNotEqual(0, durable.returncode)
+
+    def test_promoted_observation_refs_resolve_and_preserve_exact_raw_strings(self) -> None:
+        record_root = (PROOF_ROOT / "records").resolve()
+        experiment = load_json(record_root / "experiment-record.v1.json")
+        generated_by_id = {
+            observation.observation_id: observation.as_mapping()
+            for observation in self.proof.observations
+        }
+        resolved_refs: set[Path] = set()
+        for result in experiment["results"]["case_results"]:
+            path = (record_root / result["observed_output_ref"]).resolve()
+            path.relative_to(record_root)
+            self.assertTrue(path.is_file(), path)
+            promoted = load_json(path)
+            self.assertEqual(generated_by_id[promoted["observation_id"]], promoted)
+            generated_path = self.output_directory / result["observed_output_ref"]
+            self.assertEqual(generated_path.read_bytes(), path.read_bytes())
+            resolved_refs.add(path)
+            ignored = subprocess.run(
+                ["git", "check-ignore", "--quiet", str(path)],
+                cwd=REPOSITORY_ROOT,
+                check=False,
+            )
+            self.assertNotEqual(0, ignored.returncode, path)
+
+        self.assertEqual(6, len(resolved_refs))
+        raw_attribute = subprocess.run(
+            [
+                "git",
+                "check-attr",
+                "text",
+                "--",
+                (
+                    "experiments/synthetic-harness-proof-v1/records/"
+                    "raw-observations/OBS-CEC-FOUNDATION-016-A1.json"
+                ),
+            ],
+            cwd=REPOSITORY_ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        self.assertIn("text: unset", raw_attribute.stdout)
+        derivation_observation = load_json(
+            record_root / "raw-observations" / "OBS-CEC-FOUNDATION-016-A1.json"
+        )
+        self.assertEqual(
+            "  {\n"
+            '  "value": 28,\n'
+            '  "epistemic_status": "SOURCE_DERIVED",\n'
+            '  "derivation_refs": [\n'
+            '    "SRC-COUNT",\n'
+            '    "STEP-MULTIPLY-4"\n'
+            "  ]\n"
+            "}\n",
+            derivation_observation["raw_output"],
+        )
 
 
 if __name__ == "__main__":

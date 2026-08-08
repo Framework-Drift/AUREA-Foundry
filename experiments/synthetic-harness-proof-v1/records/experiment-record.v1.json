@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "experiment_id": "EXP-SYNTHETIC-HARNESS-PROOF-001",
-  "revision": 1,
+  "revision": 2,
   "evaluation_question": "Can the external Foundry harness preserve candidate isolation, raw observations, deterministic assessment, derivation, failures, abstentions, and measured repeatability?",
   "status": "COMPLETED",
   "capability_refs": [
@@ -20,7 +20,9 @@
     "name": "CPython",
     "version": "3.12.13",
     "arguments": [
-      "src/run_synthetic_harness.py"
+      "src/run_synthetic_harness.py",
+      "--output-dir",
+      "experiments\\synthetic-harness-proof-v1\\outputs\\promotion-v2"
     ]
   },
   "hardware": {
@@ -44,7 +46,7 @@
     "software_versions": {
       "python": "3.12.13",
       "jsonschema": "4.26.0",
-      "aurea_foundry_harness": "0.1.0"
+      "aurea_foundry_harness": "0.2.0"
     },
     "notes": "Reported by Python platform APIs during the synthetic proof run."
   },
@@ -58,15 +60,15 @@
       "EXECUTION_FAILURE"
     ]
   },
-  "started_at": "2026-08-08T17:12:35.768451Z",
-  "completed_at": "2026-08-08T17:12:35.785437Z",
+  "started_at": "2026-08-08T17:40:36.990143Z",
+  "completed_at": "2026-08-08T17:40:36.998945Z",
   "results": {
     "measurements": [
       {
         "measurement_id": "MEAS-CEC-FOUNDATION-016-A1-DURATION-NS",
         "name": "adapter invocation duration",
         "observation_state": "MEASURED",
-        "value": 27700,
+        "value": 26200,
         "unit": "ns",
         "method": "Python time.perf_counter_ns around adapter.invoke",
         "case_ref": "CEC-FOUNDATION-016@2",
@@ -86,7 +88,7 @@
         "measurement_id": "MEAS-CEC-FOUNDATION-011-A1-DURATION-NS",
         "name": "adapter invocation duration",
         "observation_state": "MEASURED",
-        "value": 3600,
+        "value": 3900,
         "unit": "ns",
         "method": "Python time.perf_counter_ns around adapter.invoke",
         "case_ref": "CEC-FOUNDATION-011@1",
@@ -106,7 +108,7 @@
         "measurement_id": "MEAS-CEC-FOUNDATION-001-A1-DURATION-NS",
         "name": "adapter invocation duration",
         "observation_state": "MEASURED",
-        "value": 3000,
+        "value": 2800,
         "unit": "ns",
         "method": "Python time.perf_counter_ns around adapter.invoke",
         "case_ref": "CEC-FOUNDATION-001@1",
@@ -146,7 +148,7 @@
         "measurement_id": "MEAS-CEC-FOUNDATION-011-A2-DURATION-NS",
         "name": "adapter invocation duration",
         "observation_state": "MEASURED",
-        "value": 2800,
+        "value": 2600,
         "unit": "ns",
         "method": "Python time.perf_counter_ns around adapter.invoke",
         "case_ref": "CEC-FOUNDATION-011@1",
@@ -166,7 +168,7 @@
         "measurement_id": "MEAS-CEC-FOUNDATION-001-A2-DURATION-NS",
         "name": "adapter invocation duration",
         "observation_state": "MEASURED",
-        "value": 3100,
+        "value": 2400,
         "unit": "ns",
         "method": "Python time.perf_counter_ns around adapter.invoke",
         "case_ref": "CEC-FOUNDATION-001@1",
@@ -322,6 +324,6 @@
     "Only exact JSON and explicit abstention assessment are implemented.",
     "No learned or natural-language judge is implemented.",
     "RAM, GPU, and VRAM are not queried by the standard-library proof.",
-    "Generated raw observations remain local ignored artifacts."
+    "Normal generated outputs remain local ignored artifacts; the promoted proof retains exact cited observations."
   ]
 }

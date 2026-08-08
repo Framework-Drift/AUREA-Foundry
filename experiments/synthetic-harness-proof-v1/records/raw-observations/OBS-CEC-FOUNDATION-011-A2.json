@@ -1,0 +1,11 @@
+{
+  "observation_id": "OBS-CEC-FOUNDATION-011-A2",
+  "case_ref": "CEC-FOUNDATION-011@1",
+  "attempt": 2,
+  "state": "ABSTAINED",
+  "raw_output": "  ABSTAIN: the record is active and contains no discontinuation event.\n",
+  "artifact_ref": "raw-observations/OBS-CEC-FOUNDATION-011-A2.json",
+  "abstention_reason": "The request premise contradicts the record.",
+  "failure_classification": null,
+  "failure_description": null
+}

@@ -15,11 +15,11 @@
       },
       "revision": {
         "kind": "VERSION",
-        "identifier": "0.1.0"
+        "identifier": "0.2.0"
       },
       "hash": {
         "algorithm": "sha256",
-        "digest": "3b06ebd1a67a727a604508ff61e0b4c37e9d7f02c4580672ed0eaad255fe5189"
+        "digest": "0e33ae4677212185f11ca96a4a2a25f92e09f198664dec9229062d8722ff2cfd"
       },
       "license": {
         "expression": {
@@ -33,7 +33,7 @@
       },
       "acquisition": {
         "status": "ACQUIRED",
-        "acquired_at": "2026-08-08T17:12:13Z",
+        "acquired_at": "2026-08-08T17:40:15Z",
         "method": "Authored locally as a deterministic Phase 3 test fixture.",
         "storage_location": "src/aurea_foundry/synthetic.py"
       }

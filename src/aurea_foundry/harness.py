@@ -15,7 +15,7 @@ from typing import Any, Protocol
 from jsonschema import Draft202012Validator
 
 
-HARNESS_VERSION = "0.1.0"
+HARNESS_VERSION = "0.2.0"
 SCHEMA_FILES = {
     "capability_case": "capability-evaluation-case.v1.schema.json",
     "capability_manifest": "capability-manifest.v1.schema.json",
@@ -26,7 +26,6 @@ CANDIDATE_REQUEST_FIELDS = {
     "case_ref",
     "input",
     "context",
-    "execution_metadata",
 }
 
 
@@ -43,13 +42,44 @@ class DerivationSemanticError(AssertionError):
 
 
 @dataclass(frozen=True)
+class AdapterDerivationPolicy:
+    """Trusted harness classification for the two currently supported adapters."""
+
+    operation_kind: str
+    output_status_rule: str
+
+    def __post_init__(self) -> None:
+        allowed = {
+            ("DETERMINISTIC", "INHERIT_SOURCE"),
+            ("GENERATIVE", "PREDICTED"),
+        }
+        if (self.operation_kind, self.output_status_rule) not in allowed:
+            raise ValueError(
+                "adapter derivation policy must be deterministic/inherited "
+                "or generative/predicted"
+            )
+
+    @classmethod
+    def deterministic(cls) -> AdapterDerivationPolicy:
+        return cls("DETERMINISTIC", "INHERIT_SOURCE")
+
+    @classmethod
+    def generative(cls) -> AdapterDerivationPolicy:
+        return cls("GENERATIVE", "PREDICTED")
+
+    def successful_output_status(self, source_status: str) -> str:
+        if self.output_status_rule == "INHERIT_SOURCE":
+            return source_status
+        return "PREDICTED"
+
+
+@dataclass(frozen=True)
 class CandidateRequest:
     """The complete and deliberately narrow candidate-visible request."""
 
     case_ref: str
     input: dict[str, Any]
     context: list[dict[str, Any]]
-    execution_metadata: dict[str, Any]
 
     def as_mapping(self) -> dict[str, Any]:
         return copy.deepcopy(asdict(self))
@@ -109,6 +139,7 @@ class CaseExecution:
 
 class CapabilityAdapter(Protocol):
     adapter_id: str
+    derivation_policy: AdapterDerivationPolicy
 
     def invoke(self, request: CandidateRequest) -> AdapterResponse:
         """Produce an ungraded response from candidate-visible material."""
@@ -234,16 +265,13 @@ def validate_local_manifest(
             )
 
 
-def build_candidate_request(
-    case: dict[str, Any], execution_metadata: dict[str, Any] | None = None
-) -> CandidateRequest:
+def build_candidate_request(case: dict[str, Any]) -> CandidateRequest:
     """Project a full evaluator case onto the candidate-visible boundary."""
 
     return CandidateRequest(
         case_ref=f"{case['case_id']}@{case['revision']}",
         input=copy.deepcopy(case["input"]),
         context=copy.deepcopy(case["context"]),
-        execution_metadata=copy.deepcopy(execution_metadata or {}),
     )
 
 
@@ -273,7 +301,9 @@ def build_derivation_chain(
     elif observation.state == "FAILED":
         adapter_status = "UNKNOWN"
     else:
-        adapter_status = source_status
+        adapter_status = adapter.derivation_policy.successful_output_status(
+            source_status
+        )
 
     return {
         "schema_version": "1.0.0",
@@ -293,7 +323,7 @@ def build_derivation_chain(
             {
                 "step_id": adapter_step_id,
                 "sequence": 1,
-                "operation_kind": "DETERMINISTIC",
+                "operation_kind": adapter.derivation_policy.operation_kind,
                 "method": f"invoke external capability adapter {adapter.adapter_id}",
                 "input_refs": [f"candidate-request:{observation.case_ref}"],
                 "output_ref": observation.artifact_ref,
@@ -329,9 +359,15 @@ def build_derivation_chain(
 
 
 def assert_derivation_status_inheritance(chain: dict[str, Any]) -> None:
-    """Enforce cross-step equality that JSON Schema cannot compare."""
+    """Enforce cross-step preservation and deterministic non-upgrade semantics."""
 
     steps = {step["step_id"]: step for step in chain["steps"]}
+    evidence_bearing_statuses = {
+        "OBSERVED",
+        "SOURCE_DERIVED",
+        "PREDICTED",
+        "INTERPRETIVE",
+    }
     for step in chain["steps"]:
         if step["operation_kind"] == "SOURCE":
             continue
@@ -352,6 +388,18 @@ def assert_derivation_status_inheritance(chain: dict[str, Any]) -> None:
                     f"{step['step_id']} changed {upstream_ref} from "
                     f"{upstream_status} to {status}"
                 )
+        if step["operation_kind"] == "DETERMINISTIC":
+            upstream_statuses = set(preserved.values())
+            output_status = step["output_epistemic_status"]
+            if (
+                output_status in evidence_bearing_statuses
+                and output_status not in upstream_statuses
+            ):
+                raise DerivationSemanticError(
+                    f"{step['step_id']} deterministically invented "
+                    f"epistemic status {output_status} from "
+                    f"{sorted(upstream_statuses)}"
+                )
 
 
 def execute_case(
@@ -359,7 +407,6 @@ def execute_case(
     case: dict[str, Any],
     adapter: CapabilityAdapter,
     assessor: DeterministicAssessor,
-    execution_metadata: dict[str, Any],
     attempt: int,
     output_directory: Path,
     catalog: SchemaCatalog,
@@ -367,7 +414,7 @@ def execute_case(
     """Execute one case while preserving raw output before assessment."""
 
     catalog.validate("capability_case", case)
-    request = build_candidate_request(case, execution_metadata)
+    request = build_candidate_request(case)
     started_ns = time.perf_counter_ns()
     try:
         response = adapter.invoke(request)

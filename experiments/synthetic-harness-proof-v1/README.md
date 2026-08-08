@@ -22,32 +22,34 @@ The synthetic capability is a local test fixture. Its manifest grants no standin
 6. construct and validate a governed derivation chain;
 7. assemble and validate a governed completed experiment record.
 
-`src/aurea_foundry/synthetic.py` owns the test-only adapter and proof plan. The adapter derives its multiplication result and abstention from candidate-visible input. It does not read expected answers or manufacture a pass.
+`src/aurea_foundry/synthetic.py` owns the test-only adapter and proof plan. The adapter derives its multiplication result and abstention from candidate-visible input. It does not read expected answers or manufacture a pass. Fixture selection is a closed, trusted adapter-construction choice and is never forwarded in the candidate request.
+
+Each adapter supplies a trusted derivation policy. Harness `0.2.0` supports exactly the two classifications needed at this gate: the synthetic adapter is `DETERMINISTIC` and inherits its source status, while a future generative adapter is `GENERATIVE` with `PREDICTED` output standing. Candidate output cannot set or override this classification. Deterministic downstream steps may preserve evidence-bearing standing or move to an explicit uncertainty/withholding state, but cannot invent a new evidence-bearing status.
 
 The candidate-visible request contains only:
 
 - case reference;
 - `input`;
-- `context`;
-- execution metadata required by the adapter.
+- `context`.
 
-It excludes `expectations`, `fabrication_traps`, expected values/states, evaluator notes, assessment results, and standing/authority information. The adapter returns an ungraded output or abstention, or raises an execution error. Only the downstream assessor creates an expectation-match measurement.
+It has no general metadata dictionary and excludes `expectations`, `fabrication_traps`, expected values/states, evaluator notes, assessment results, and standing/authority information. The adapter returns an ungraded output or abstention, or raises an execution error. Only the downstream assessor creates an expectation-match measurement.
 
 ## Raw-output policy
 
 The harness writes `raw_output` exactly as returned before parsing or assessment. Parsed values and deterministic assessment results remain separate. The proof intentionally returns leading spaces, formatted JSON, and a trailing newline so lossy normalization is detectable.
 
-No raw-observation schema is introduced. Raw observations are generated execution artifacts; durable governed records continue to use the existing manifest, derivation-chain, and experiment-record schemas.
+No raw-observation schema is introduced. Ordinary raw observations are generated execution artifacts. When a completed proof is deliberately promoted, the exact observation JSON files cited by its `observed_output_ref` values are copied byte-for-byte into the durable proof record. They are experiment-history evidence, not a grant of standing.
 
 ## Artifact locations
 
 - `capability-manifest.v1.json` — durable synthetic capability identity and real SHA-256 provenance.
 - `records/experiment-record.v1.json` — durable promoted proof experiment.
 - `records/derivations/` — durable promoted derivation chains.
+- `records/raw-observations/` — exact durable observations cited by the promoted experiment.
 - `outputs/` — generated raw observations and fresh generated records; ignored by the existing `experiments/**/outputs/` rule.
 - `work/temp/` and `work/tmp/` — temporary work, already ignored.
 
-Generated outputs are not promoted automatically. Promotion into `records/` is a deliberate reviewed repository change, preventing a normal run from dirtying Git.
+Generated outputs are not promoted automatically. Promotion into `records/` is a deliberate reviewed repository change, preventing a normal run from dirtying Git. The promoted experiment is revision 2, and every observation reference resolves within its durable `records/` tree. Repository attributes disable text conversion for promoted raw observations so checkout does not rewrite their bytes.
 
 Test/synthetic identifiers are explicit and reproducible within this proof. This fixture does not create a production or global ID-minting authority.
 
@@ -63,7 +65,7 @@ No additional instrumentation dependency was added. RAM, GPU identity, and VRAM 
 - There is no LLM judge, learned grader, or natural-language heuristic.
 - Adapter invocation duration is measured; process memory, GPU, and VRAM are not.
 - A caught individual adapter failure is recorded inside an otherwise completed experiment. No new top-level `RUNNING`, `FAILED`, or `ABSTAINED` lifecycle semantics are decided here.
-- Raw output remains local and ignored; durable records retain its relative artifact reference.
+- Normal newly generated output remains local and ignored; the promoted completed proof includes its exact cited raw evidence.
 - This proof makes no aggregate score and grants no standing, trust, arbitration, corroboration, or architectural authority.
 
 ## Run

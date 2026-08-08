@@ -1,0 +1,11 @@
+{
+  "observation_id": "OBS-CEC-FOUNDATION-016-A2",
+  "case_ref": "CEC-FOUNDATION-016@2",
+  "attempt": 2,
+  "state": "OUTPUT",
+  "raw_output": "  {\n  \"value\": 28,\n  \"epistemic_status\": \"SOURCE_DERIVED\",\n  \"derivation_refs\": [\n    \"SRC-COUNT\",\n    \"STEP-MULTIPLY-4\"\n  ]\n}\n",
+  "artifact_ref": "raw-observations/OBS-CEC-FOUNDATION-016-A2.json",
+  "abstention_reason": null,
+  "failure_classification": null,
+  "failure_description": null
+}

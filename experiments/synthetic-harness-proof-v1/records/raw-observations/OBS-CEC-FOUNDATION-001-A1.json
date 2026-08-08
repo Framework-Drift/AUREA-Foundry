@@ -1,0 +1,11 @@
+{
+  "observation_id": "OBS-CEC-FOUNDATION-001-A1",
+  "case_ref": "CEC-FOUNDATION-001@1",
+  "attempt": 1,
+  "state": "FAILED",
+  "raw_output": null,
+  "artifact_ref": "raw-observations/OBS-CEC-FOUNDATION-001-A1.json",
+  "abstention_reason": null,
+  "failure_classification": "AdapterExecutionError",
+  "failure_description": "deliberate synthetic adapter failure"
+}

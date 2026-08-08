@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 3 synthetic harness independently reviewed / Three corrections required before real capability acquisition
+Phase 3 harness corrections implemented / Awaiting independent re-review
 
 ## Remote repository
 
@@ -38,7 +38,12 @@ Phase 3 synthetic harness independently reviewed / Three corrections required be
 - Corpus tests use the real Draft 2020-12 validator and retain separate negative and fires-control witnesses for non-vacuity, fabrication traps, uniqueness, state coverage, authority-field exclusion, and separation from Ruling 77 AUREA evaluation cases.
 - `CEC-FOUNDATION-016` revision 2 preserves `SOURCE_DERIVED` standing through its deterministic multiplication and retains ordered source/operation derivation references.
 - The corrected initial capability-evaluation corpus has passed independent re-review and is accepted for harness consumption.
-- Phase 3 builder implementation provides harness `0.1.0`, a deterministic synthetic adapter, CLI proof, governed synthetic manifest, promoted experiment/derivation records, two-attempt repeatability, explicit abstention/failure paths, raw-observation capture, and runtime schema validation.
+- Phase 3 harness `0.2.0` provides a structurally controlled adapter derivation policy for deterministic/inherited and generative/predicted operations; candidate output cannot assign this classification.
+- Candidate requests contain only the case reference, input, and context. Synthetic fixture mode is closed test orchestration on adapter construction rather than candidate-visible metadata.
+- The semantic derivation guard rejects deterministic invention of a new evidence-bearing status even when all later output/status declarations are mutated consistently.
+- Synthetic artifact version `0.2.0` has a refreshed SHA-256 identity, and completed experiment `EXP-SYNTHETIC-HARNESS-PROOF-001` is promoted as revision 2 after two measured attempts.
+- Every promoted `observed_output_ref` resolves to one of six exact durable raw-observation files under the proof's `records/raw-observations/` tree; normal `outputs/` remain ignored.
+- Phase 3 still provides explicit output, abstention, and failure paths, deterministic assessment, governed manifest/experiment/derivation records, two-attempt repeatability, and runtime schema validation.
 - `jsonschema==4.26.0` remains the current PyPI release as independently rechecked during Phase 3 review; no additional runtime package was introduced.
 
 ## Independent schema re-review result
@@ -82,6 +87,16 @@ Three corrections are required before the harness is safe for a real generative 
 
 These findings block Phase 4. They do not invalidate the synthetic measurements already recorded; they show that the reusable harness boundary is not yet ready to represent a real model honestly.
 
+## Phase 3 corrective implementation
+
+The requested corrective pass now addresses all three findings without selecting or acquiring a real model:
+
+1. Trusted adapter configuration supplies either `DETERMINISTIC`/inherit-source or `GENERATIVE`/`PREDICTED` derivation behavior. The candidate response has no epistemic-classification field. A generative witness and a consistent multi-step deterministic-upgrade witness exercise both sides of the boundary.
+2. The unrestricted `execution_metadata` field has been removed from `CandidateRequest`. Closed `FixtureMode` values configure only the synthetic adapter instance, and nested evaluator-answer injection witnesses are rejected structurally.
+3. The regenerated revision-2 proof promotes its six raw observations without parsing or reconstruction. Resolution, Git-ignore, and exact whitespace/newline preservation controls cover the durable evidence surface.
+
+This corrective implementation awaits independent re-review before Phase 4 begins.
+
 ## Not completed
 
 - Phase 3 has not yet been accepted for real capability acquisition.
@@ -95,6 +110,6 @@ These findings block Phase 4. They do not invalidate the synthetic measurements 
 
 ## Next phase
 
-One narrow `EXPERIMENT` corrective pass: make adapter operation/epistemic classification safe for future generative capabilities, close the unrestricted candidate-metadata side channel, and make promoted experiment records retain/resolve the exact raw observations they cite. Re-run the synthetic proof and all forcing tests. Begin `CAPABILITY_ACQUISITION` only after independent re-review accepts the corrected Phase 3 gate.
+Independently re-review the Phase 3 corrective commit and its durable proof evidence. Begin `CAPABILITY_ACQUISITION` only after that review accepts the corrected Phase 3 gate.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.

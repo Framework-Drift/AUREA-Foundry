@@ -115,18 +115,21 @@ A versioned initial corpus exists, validates cleanly, contains forcing controls 
 
 # Phase 3 — Evaluation harness and experiment infrastructure
 
-**Status: NEXT**
+**Status: CORRECTIONS IMPLEMENTED / AWAITING INDEPENDENT RE-REVIEW**
 
-Builder implementation exists and is awaiting independent review:
+The corrected builder implementation now includes:
 
 - narrow capability adapter protocol independent of AUREA Core;
-- structural candidate-visible projection excluding evaluator answers;
+- trusted deterministic/inherited and generative/predicted derivation policies;
+- structural candidate-visible projection containing only case reference, input, and context;
+- closed synthetic fixture orchestration outside the candidate-visible request;
 - exact raw-observation persistence before deterministic assessment;
 - explicit output, abstention, and adapter-failure paths;
 - attempt-specific governed derivation chains preserving epistemic status;
 - governed synthetic capability manifest with verified local artifact hash;
 - governed completed experiment record from two measured attempts;
-- ignored generated-output surface and deliberately promoted durable proof records;
+- ignored generated-output surface and deliberately promoted durable proof records, including every exact cited raw observation;
+- semantic fires-controls against consistent multi-step deterministic standing upgrades and nested evaluator-metadata leakage;
 - runtime Draft 2020-12 validation with the already pinned `jsonschema` package;
 - standard-library timing and environment reporting with honest missing resource states;
 - no model, learned judge, real candidate runtime, or Core integration.
@@ -386,13 +389,13 @@ Preserve older experiment history rather than overwriting it.
 
 # Current position
 
-As of the accepted corpus re-review on 2026-08-08:
+As of the Phase 3 corrective implementation on 2026-08-08:
 
 ```text
 Phase 0  Governance / boundary          COMPLETE
 Phase 1  Schema foundation              COMPLETE
 Phase 2  Capability corpus              COMPLETE
-Phase 3  Evaluation harness             NEXT  ← WE ARE HERE
+Phase 3  Evaluation harness             CORRECTED / RE-REVIEW NEXT  ← WE ARE HERE
 Phase 4  First capability acquisition   PLANNED
 Phase 5  Pilot experiment               PLANNED
 Phase 6  First dossier                  PLANNED
@@ -403,15 +406,15 @@ Phase 10 Governed admission             GATED / NOT FOUNDRY AUTHORITY
 Phase 11 Re-evaluation                  ONGOING LATER
 ```
 
-The important practical point is that **Foundry is still building the measuring instrument, but the test corpus is accepted and the first synthetic harness proof now awaits independent review**. We have not selected a model, run a real candidate benchmark, or produced a dossier.
+The important practical point is that **Foundry is still building the measuring instrument, but the test corpus is accepted and the corrected revision-2 synthetic harness proof now awaits independent re-review**. We have not selected a model, run a real candidate benchmark, or produced a dossier.
 
-The next work is to inspect the external harness and deterministic proof independently. Only after that gate survives review do we select and acquire the first real capability.
+The next work is to inspect the corrected external harness, candidate boundary, and durable raw evidence independently. Only after that gate survives review do we select and acquire the first real capability.
 
 ## Open decisions carried forward
 
 These are deliberately unresolved until the phase that owns them:
 
-- acceptance or correction of the initial harness adapter shape and generated-artifact placement — Phase 3 review;
+- acceptance of the corrected harness adapter classification, candidate boundary, and durable raw-evidence placement — Phase 3 re-review;
 - specialized `RUNNING` / `FAILED` / `ABSTAINED` experiment lifecycle semantics — Phase 3/5 when real execution requires them;
 - first candidate model/runtime — Phase 4 after current research and hardware/license review;
 - future corpus expansion/category additions — after harness evidence or new evaluation questions justify them;
