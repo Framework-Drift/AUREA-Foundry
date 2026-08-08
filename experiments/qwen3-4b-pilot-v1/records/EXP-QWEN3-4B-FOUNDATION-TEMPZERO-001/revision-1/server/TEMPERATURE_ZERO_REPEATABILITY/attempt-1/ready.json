@@ -1,0 +1,8 @@
+{
+  "condition_id": "TEMPERATURE_ZERO_REPEATABILITY",
+  "attempt": 1,
+  "pid": 8260,
+  "ready_at": "2026-08-08T22:01:59.412667Z",
+  "startup_duration_ns": 3162022800,
+  "ownership_verified": true
+}

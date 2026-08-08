@@ -1,0 +1,23 @@
+{
+  "pid": 8260,
+  "sampling_interval_ms": 100,
+  "samples": [
+    {
+      "monotonic_ns": 1838092957905200,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 2619842560,
+      "private_usage_bytes": 3325857792,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1838092975298200,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 2619842560,
+      "private_usage_bytes": 3325857792,
+      "reason": null
+    }
+  ],
+  "observed_max_peak_working_set_bytes": 2619842560,
+  "observed_max_private_usage_bytes": 3325857792,
+  "probe_failures_preserved": 0
+}

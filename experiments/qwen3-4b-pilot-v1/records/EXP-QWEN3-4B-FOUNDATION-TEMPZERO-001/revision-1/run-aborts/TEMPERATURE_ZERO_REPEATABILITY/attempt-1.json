@@ -1,0 +1,9 @@
+{
+  "failure_id": "FAIL-TEMPERATURE_ZERO_REPEATABILITY-PILOT-PROCEDURE-R1-A1",
+  "semantic_execution_state": "FAILED_EXECUTOR",
+  "phase": "case execution/recording",
+  "classification": "PilotProtocolError",
+  "description": "failed real-model observation lacks durable evidence",
+  "case_ref": "CEC-FOUNDATION-001@1",
+  "case_histories_preserved": 0
+}

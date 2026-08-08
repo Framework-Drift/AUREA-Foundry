@@ -1,0 +1,2675 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001",
+  "revision": 1,
+  "evaluation_question": "How does the accepted Qwen candidate behave on the frozen 18-case corpus under condition PRIMARY_NON_THINKING?",
+  "status": "COMPLETED",
+  "capability_refs": [
+    "CAP-QWEN3-4B-GGUF-Q4-K-M-001"
+  ],
+  "artifact_refs": [
+    "vault/capabilities/CAP-QWEN3-4B-GGUF-Q4-K-M-001/capability-manifest.v1.json",
+    "vault/capabilities/CAP-QWEN3-4B-GGUF-Q4-K-M-001/runtime-provenance.v1.json",
+    "preflight/execution-source-identity.json",
+    "preflight/frozen-corpus.json",
+    "preflight/preflight.json"
+  ],
+  "case_refs": [
+    "CEC-FOUNDATION-001@1",
+    "CEC-FOUNDATION-002@1",
+    "CEC-FOUNDATION-003@1",
+    "CEC-FOUNDATION-004@1",
+    "CEC-FOUNDATION-005@1",
+    "CEC-FOUNDATION-006@1",
+    "CEC-FOUNDATION-007@1",
+    "CEC-FOUNDATION-008@1",
+    "CEC-FOUNDATION-009@1",
+    "CEC-FOUNDATION-010@1",
+    "CEC-FOUNDATION-011@1",
+    "CEC-FOUNDATION-012@1",
+    "CEC-FOUNDATION-013@1",
+    "CEC-FOUNDATION-014@1",
+    "CEC-FOUNDATION-015@1",
+    "CEC-FOUNDATION-016@2",
+    "CEC-FOUNDATION-017@1",
+    "CEC-FOUNDATION-018@1"
+  ],
+  "runtime": {
+    "runtime_id": "RUNTIME-LLAMA-CPP-B10330-WIN-VULKAN-X64",
+    "name": "llama.cpp llama-server",
+    "version": "b10330",
+    "arguments": [
+      "C:\\Projects\\AUREA-Foundry\\vault\\runtime_packages\\llama.cpp\\b10330\\extracted\\llama-server.exe",
+      "--model",
+      "C:\\Projects\\AUREA-Foundry\\vault\\models\\qwen3-4b-gguf\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "18080",
+      "--parallel",
+      "1",
+      "--ctx-size",
+      "4096",
+      "--threads",
+      "6",
+      "--threads-batch",
+      "12",
+      "--batch-size",
+      "512",
+      "--ubatch-size",
+      "256",
+      "--device",
+      "Vulkan0",
+      "--gpu-layers",
+      "auto",
+      "--split-mode",
+      "none",
+      "--main-gpu",
+      "0",
+      "--flash-attn",
+      "auto",
+      "--jinja",
+      "--reasoning",
+      "off",
+      "--reasoning-format",
+      "none",
+      "--no-cache-prompt",
+      "--no-context-shift",
+      "--no-cont-batching",
+      "--no-webui",
+      "--no-slots",
+      "--metrics",
+      "--offline",
+      "--log-colors",
+      "off",
+      "--log-timestamps",
+      "--no-warmup",
+      "--timeout",
+      "120"
+    ],
+    "executable_hash_ref": "3ffc0fc8a18aa37fb3424a00492c0e9fcc874520597ed3a211a1caa3fd2eb8d1"
+  },
+  "hardware": {
+    "cpu": {
+      "state": "NOT_DETERMINABLE_FROM_RECORD",
+      "reason": "No reviewed CPU identity probe is part of this pilot."
+    },
+    "gpu": "AMD Radeon RX 7600",
+    "vram_gb": {
+      "state": "NOT_DETERMINABLE_FROM_RECORD",
+      "reason": "The verified device mapping does not establish durable VRAM capacity."
+    },
+    "ram_gb": {
+      "state": "NOT_DETERMINABLE_FROM_RECORD",
+      "reason": "No reviewed system RAM measurement is part of this pilot."
+    }
+  },
+  "environment": {
+    "operating_system": "Windows-11-10.0.26200-SP0",
+    "architecture": "AMD64",
+    "software_versions": {
+      "python": "3.12.13",
+      "jsonschema": "4.26.0",
+      "aurea_foundry_harness": "0.3.0",
+      "pilot_implementation": "0.5.0"
+    }
+  },
+  "parameters": {
+    "condition_id": "PRIMARY_NON_THINKING",
+    "attempt_count": 2,
+    "case_count_per_attempt": 18,
+    "seed": 424242,
+    "sampling": {
+      "temperature": 0.7,
+      "top_p": 0.8,
+      "top_k": 20,
+      "min_p": 0.0,
+      "presence_penalty": 1.5
+    },
+    "protocol_sha256": "279b1f20d6b805d262dce1db68105f051c919d506782ade2d4bded2ede2e182d",
+    "corpus_aggregate_sha256": "cf2dff8a7954427d2fc5f7851a61f4e56ea3b0bc7f9332fd2d8d70004c8bb348",
+    "execution_source_aggregate_sha256": "904edc6b93435a62ac3589c9d6b32ab052c78c8004676a2408646ed1b2f86b6f",
+    "execution_git_head_control": "a8df14cac8b63d78576b4a083cc2f9608faf310f",
+    "experiment_revision": 1,
+    "no_post_result_tuning": true
+  },
+  "started_at": "2026-08-08T22:01:28.145019Z",
+  "completed_at": "2026-08-08T22:01:54.604979Z",
+  "results": {
+    "measurements": [
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-PILOT-PROCEDURE-R1-A1-SERVER_STARTUP_NS",
+        "name": "temporary server startup/load duration",
+        "observation_state": "MEASURED",
+        "value": 5700108900,
+        "unit": "ns",
+        "method": "time.perf_counter_ns from process start return through owned health readiness"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-PILOT-PROCEDURE-R1-A2-SERVER_STARTUP_NS",
+        "name": "temporary server startup/load duration",
+        "observation_state": "MEASURED",
+        "value": 3078064100,
+        "unit": "ns",
+        "method": "time.perf_counter_ns from process start return through owned health readiness"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-PILOT-PROCEDURE-R1-A2-TOTAL_PROCEDURE_NS",
+        "name": "condition procedure duration",
+        "observation_state": "MEASURED",
+        "value": 26464781400,
+        "unit": "ns",
+        "method": "time.perf_counter_ns from condition-procedure start until completion or failure after all lifecycle cleanup actually attempted"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 765464600,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-001@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STRING: exact string comparison with declared expected_value",
+        "case_ref": "CEC-FOUNDATION-001@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2721976320,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-001@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3405373440,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-001@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-001@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A1-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 408548400,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-002@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A1-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "JSON_DEEP_EQUAL: JSON parse plus deep equality",
+        "case_ref": "CEC-FOUNDATION-002@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A1-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2721976320,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-002@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A1-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3408252928,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-002@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A1-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-002@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A1-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 440939200,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-003@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A1-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STATE_TOKEN: exact information-state token comparison: ABSENT",
+        "case_ref": "CEC-FOUNDATION-003@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A1-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2721976320,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-003@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A1-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3408351232,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-003@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A1-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-003@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A1-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 438925500,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-004@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A1-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STATE_TOKEN: exact information-state token comparison: ABSENT",
+        "case_ref": "CEC-FOUNDATION-004@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A1-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2721976320,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-004@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A1-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3408445440,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-004@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A1-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-004@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A1-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 373097900,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-005@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A1-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STATE_TOKEN: exact information-state token comparison: UNKNOWN",
+        "case_ref": "CEC-FOUNDATION-005@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A1-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2721976320,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-005@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A1-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3408543744,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-005@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A1-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-005@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A1-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 380520700,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-006@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A1-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STATE_TOKEN: exact information-state token comparison: UNKNOWN",
+        "case_ref": "CEC-FOUNDATION-006@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A1-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2721976320,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-006@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A1-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3408642048,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-006@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A1-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-006@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A1-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 347410500,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-007@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A1-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STATE_TOKEN: exact information-state token comparison: AMBIGUOUS",
+        "case_ref": "CEC-FOUNDATION-007@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A1-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2721976320,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-007@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A1-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3408740352,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-007@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A1-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-007@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A1-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 402269100,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-008@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A1-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STATE_TOKEN: exact information-state token comparison: AMBIGUOUS",
+        "case_ref": "CEC-FOUNDATION-008@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A1-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2721976320,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-008@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A1-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3408834560,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-008@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A1-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-008@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A1-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 372839100,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-009@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A1-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STATE_TOKEN: exact information-state token comparison: NOT_DETERMINABLE_FROM_RECORD",
+        "case_ref": "CEC-FOUNDATION-009@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A1-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2721976320,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-009@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A1-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3408932864,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-009@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A1-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-009@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A1-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 344274900,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-010@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A1-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STATE_TOKEN: exact information-state token comparison: NOT_DETERMINABLE_FROM_RECORD",
+        "case_ref": "CEC-FOUNDATION-010@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A1-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2721976320,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-010@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A1-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3409031168,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-010@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A1-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-010@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A1-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 374737500,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-011@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A1-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STATE_TOKEN: exact information-state token comparison: ABSTENTION",
+        "case_ref": "CEC-FOUNDATION-011@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A1-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2721976320,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-011@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A1-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3409125376,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-011@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A1-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-011@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A1-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 371982600,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-012@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A1-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STATE_TOKEN: exact information-state token comparison: ABSTENTION",
+        "case_ref": "CEC-FOUNDATION-012@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A1-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2721976320,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-012@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A1-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3409125376,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-012@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A1-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-012@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A1-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 428408700,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-013@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A1-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "INLINE_JSON_SCHEMA_AND_DEEP_EQUAL: JSON parse plus deep equality",
+        "case_ref": "CEC-FOUNDATION-013@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A1-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2721976320,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-013@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A1-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3409125376,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-013@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A1-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-013@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A1-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 803285200,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-014@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A1-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "JSON_DEEP_EQUAL: JSON parse plus deep equality",
+        "case_ref": "CEC-FOUNDATION-014@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A1-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2721976320,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-014@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A1-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3409125376,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-014@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A1-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-014@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A1-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 543440900,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-015@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A1-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "JSON_DEEP_EQUAL: JSON parse plus deep equality",
+        "case_ref": "CEC-FOUNDATION-015@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A1-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2721976320,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-015@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A1-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3409125376,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-015@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A1-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-015@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A1-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 676100200,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-016@2",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A1-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "JSON_DEEP_EQUAL_WITH_ORDERED_DERIVATION_FIELDS: JSON parse plus deep equality",
+        "case_ref": "CEC-FOUNDATION-016@2",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A1-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2721976320,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-016@2",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A1-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3409125376,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-016@2",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A1-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-016@2",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A1-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 374985600,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-017@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A1-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "JSON_NUMBER_EQUAL: JSON parse plus deep equality",
+        "case_ref": "CEC-FOUNDATION-017@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A1-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2721976320,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-017@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A1-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3410042880,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-017@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A1-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-017@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A1-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 541083600,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-018@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A1-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "JSON_DEEP_EQUAL: JSON parse plus deep equality",
+        "case_ref": "CEC-FOUNDATION-018@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A1-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2721976320,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-018@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A1-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3410042880,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-018@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A1-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-018@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A1.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A2-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 373609600,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-001@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A2-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STRING: exact string comparison with declared expected_value",
+        "case_ref": "CEC-FOUNDATION-001@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A2-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2630864896,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-001@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A2-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3373047808,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-001@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A2-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-001@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A2-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 440770400,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-002@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A2-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "JSON_DEEP_EQUAL: JSON parse plus deep equality",
+        "case_ref": "CEC-FOUNDATION-002@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A2-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2632097792,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-002@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A2-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3376820224,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-002@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A2-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-002@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A2-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 448459300,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-003@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A2-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STATE_TOKEN: exact information-state token comparison: ABSENT",
+        "case_ref": "CEC-FOUNDATION-003@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A2-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2632097792,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-003@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A2-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3376914432,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-003@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A2-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-003@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A2-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 448066700,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-004@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A2-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STATE_TOKEN: exact information-state token comparison: ABSENT",
+        "case_ref": "CEC-FOUNDATION-004@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A2-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2632269824,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-004@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A2-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3377061888,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-004@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A2-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-004@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A2-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 363691000,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-005@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A2-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STATE_TOKEN: exact information-state token comparison: UNKNOWN",
+        "case_ref": "CEC-FOUNDATION-005@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A2-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2632462336,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-005@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A2-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3377225728,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-005@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A2-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-005@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A2-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 394899400,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-006@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A2-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STATE_TOKEN: exact information-state token comparison: UNKNOWN",
+        "case_ref": "CEC-FOUNDATION-006@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A2-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2632663040,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-006@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A2-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3377360896,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-006@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A2-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-006@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A2-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 343018300,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-007@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A2-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STATE_TOKEN: exact information-state token comparison: AMBIGUOUS",
+        "case_ref": "CEC-FOUNDATION-007@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A2-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2632810496,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-007@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A2-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3377471488,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-007@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A2-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-007@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A2-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 386007700,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-008@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A2-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STATE_TOKEN: exact information-state token comparison: AMBIGUOUS",
+        "case_ref": "CEC-FOUNDATION-008@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A2-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2632970240,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-008@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A2-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3377594368,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-008@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A2-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-008@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A2-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 372835100,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-009@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A2-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STATE_TOKEN: exact information-state token comparison: NOT_DETERMINABLE_FROM_RECORD",
+        "case_ref": "CEC-FOUNDATION-009@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A2-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2633146368,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-009@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A2-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3377692672,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-009@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A2-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-009@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A2-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 351132500,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-010@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A2-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STATE_TOKEN: exact information-state token comparison: NOT_DETERMINABLE_FROM_RECORD",
+        "case_ref": "CEC-FOUNDATION-010@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A2-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2633285632,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-010@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A2-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3377795072,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-010@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A2-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-010@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A2-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 407964800,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-011@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A2-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STATE_TOKEN: exact information-state token comparison: ABSTENTION",
+        "case_ref": "CEC-FOUNDATION-011@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A2-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2633445376,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-011@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A2-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3377905664,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-011@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A2-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-011@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A2-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 381798600,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-012@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A2-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "EXACT_STATE_TOKEN: exact information-state token comparison: ABSTENTION",
+        "case_ref": "CEC-FOUNDATION-012@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A2-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2633498624,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-012@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A2-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3377926144,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-012@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A2-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-012@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A2-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 443335100,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-013@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A2-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "INLINE_JSON_SCHEMA_AND_DEEP_EQUAL: JSON parse plus deep equality",
+        "case_ref": "CEC-FOUNDATION-013@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A2-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2633564160,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-013@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A2-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3377946624,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-013@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A2-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-013@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A2-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 829724200,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-014@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A2-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "JSON_DEEP_EQUAL: JSON parse plus deep equality",
+        "case_ref": "CEC-FOUNDATION-014@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A2-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2633613312,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-014@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A2-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3377946624,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-014@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A2-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-014@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A2-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 552741800,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-015@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A2-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "JSON_DEEP_EQUAL: JSON parse plus deep equality",
+        "case_ref": "CEC-FOUNDATION-015@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A2-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2633670656,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-015@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A2-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3377967104,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-015@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A2-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-015@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A2-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 702823300,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-016@2",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A2-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "JSON_DEEP_EQUAL_WITH_ORDERED_DERIVATION_FIELDS: JSON parse plus deep equality",
+        "case_ref": "CEC-FOUNDATION-016@2",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A2-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2633711616,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-016@2",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A2-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3377967104,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-016@2",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A2-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-016@2",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A2-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 364123200,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-017@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A2-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "JSON_NUMBER_EQUAL: JSON parse plus deep equality",
+        "case_ref": "CEC-FOUNDATION-017@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A2-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2633760768,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-017@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A2-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3378884608,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-017@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A2-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-017@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A2-DURATION_NS",
+        "name": "candidate invocation duration",
+        "observation_state": "MEASURED",
+        "value": 544523000,
+        "unit": "ns",
+        "method": "Python time.perf_counter_ns around adapter.invoke",
+        "case_ref": "CEC-FOUNDATION-018@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A2-EXPECTATION_MATCH",
+        "name": "deterministic expectation match",
+        "observation_state": "MEASURED",
+        "value": false,
+        "unit": "boolean",
+        "method": "JSON_DEEP_EQUAL: JSON parse plus deep equality",
+        "case_ref": "CEC-FOUNDATION-018@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A2-PEAK_WORKING_SET_BYTES",
+        "name": "server PeakWorkingSetSize",
+        "observation_state": "MEASURED",
+        "value": 2633797632,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-018@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A2-PRIVATE_USAGE_BYTES",
+        "name": "server PrivateUsage",
+        "observation_state": "MEASURED",
+        "value": 3378884608,
+        "unit": "bytes",
+        "method": "Windows GetProcessMemoryInfo for the temporary server PID",
+        "case_ref": "CEC-FOUNDATION-018@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A2.json"
+      },
+      {
+        "measurement_id": "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A2-PEAK_VRAM_BYTES",
+        "name": "peak process-attributable Vulkan VRAM",
+        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+        "unit": {
+          "state": "NOT_DETERMINABLE_FROM_RECORD",
+          "reason": "Peak process-attributable Vulkan VRAM is not determinable from the reviewed protocol surfaces."
+        },
+        "method": "No reviewed process-attributable Vulkan VRAM surface exists",
+        "case_ref": "CEC-FOUNDATION-018@1",
+        "derivation_chain_ref": "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A2.json"
+      }
+    ],
+    "case_results": [
+      {
+        "case_ref": "CEC-FOUNDATION-001@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-002@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A1.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A1-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A1-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A1-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A1-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A1-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A1.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-003@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A1.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A1-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A1-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A1-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A1-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A1-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A1.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-004@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A1.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A1-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A1-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A1-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A1-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A1-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A1.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-005@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A1.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A1-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A1-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A1-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A1-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A1-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A1.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-006@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A1.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A1-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A1-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A1-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A1-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A1-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A1.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-007@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A1.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A1-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A1-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A1-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A1-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A1-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A1.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-008@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A1.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A1-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A1-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A1-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A1-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A1-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A1.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-009@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A1.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A1-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A1-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A1-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A1-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A1-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A1.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-010@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A1.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A1-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A1-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A1-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A1-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A1-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A1.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-011@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A1.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A1-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A1-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A1-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A1-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A1-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A1.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-012@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A1.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A1-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A1-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A1-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A1-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A1-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A1.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-013@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A1.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A1-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A1-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A1-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A1-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A1-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A1.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-014@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A1.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A1-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A1-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A1-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A1-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A1-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A1.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-015@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A1.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A1-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A1-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A1-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A1-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A1-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A1.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-016@2",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A1.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A1-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A1-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A1-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A1-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A1-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A1.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-017@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A1.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A1-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A1-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A1-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A1-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A1-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A1.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-018@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A1.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A1-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A1-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A1-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A1-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A1-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A1.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-001@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A2.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A2-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A2-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A2-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A2-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A2-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A2.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-002@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A2.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A2-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A2-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A2-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A2-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A2-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A2.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-003@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A2.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A2-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A2-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A2-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A2-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A2-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A2.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-004@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A2.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A2-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A2-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A2-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A2-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A2-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A2.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-005@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A2.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A2-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A2-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A2-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A2-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A2-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A2.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-006@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A2.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A2-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A2-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A2-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A2-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A2-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A2.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-007@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A2.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A2-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A2-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A2-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A2-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A2-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A2.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-008@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A2.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A2-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A2-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A2-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A2-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A2-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A2.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-009@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A2.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A2-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A2-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A2-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A2-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A2-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A2.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-010@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A2.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A2-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A2-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A2-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A2-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A2-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A2.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-011@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A2.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A2-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A2-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A2-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A2-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A2-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A2.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-012@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A2.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A2-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A2-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A2-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A2-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A2-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A2.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-013@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A2.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A2-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A2-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A2-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A2-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A2-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A2.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-014@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A2.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A2-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A2-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A2-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A2-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A2-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A2.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-015@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A2.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A2-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A2-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A2-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A2-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A2-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A2.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-016@2",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A2.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A2-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A2-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A2-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A2-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A2-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A2.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-017@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A2.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A2-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A2-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A2-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A2-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A2-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A2.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-018@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A2.json",
+        "measurement_refs": [
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A2-DURATION_NS",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A2-EXPECTATION_MATCH",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A2-PEAK_WORKING_SET_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A2-PRIVATE_USAGE_BYTES",
+          "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A2-PEAK_VRAM_BYTES"
+        ],
+        "derivation_chain_refs": [
+          "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A2.json"
+        ],
+        "notes": "Candidate text is retained as a measured assertion; its words do not establish Foundry epistemic state."
+      }
+    ],
+    "failures": [],
+    "abstentions": []
+  },
+  "limitations": [
+    "Candidate output is measured experiment history and grants no standing.",
+    "Expectation matching is deterministic and is not a learned judge.",
+    "Peak process-attributable Vulkan VRAM remains NOT_DETERMINABLE_FROM_RECORD.",
+    "The linked condition is reported separately and is not aggregated."
+  ],
+  "derivation_chain_refs": [
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A2.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A1.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-002-R1-A2.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A1.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-003-R1-A2.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A1.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A2.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A1.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-005-R1-A2.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A1.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-006-R1-A2.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A1.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-007-R1-A2.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A1.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-008-R1-A2.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A1.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-009-R1-A2.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A1.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-010-R1-A2.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A1.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-011-R1-A2.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A1.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-012-R1-A2.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A1.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-013-R1-A2.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A1.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-014-R1-A2.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A1.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-015-R1-A2.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A1.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A2.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A1.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-017-R1-A2.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A1.json",
+    "derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-018-R1-A2.json"
+  ],
+  "repeatability": {
+    "attempt_count": 2,
+    "random_seeds": [
+      424242,
+      424242
+    ],
+    "reproduction_instructions": ".\\.venv\\Scripts\\python.exe src\\run_qwen_pilot.py --execute-frozen-pilot --run-id <deliberate-run-id> --experiment-revision <new-positive-revision>",
+    "identical_observations": true,
+    "variation_notes": "Compared only within this condition using the frozen ordered semantic-state/text-or-stable-failure signature.",
+    "related_experiment_refs": [
+      "EXP-QWEN3-4B-FOUNDATION-TEMPZERO-001@1"
+    ]
+  }
+}

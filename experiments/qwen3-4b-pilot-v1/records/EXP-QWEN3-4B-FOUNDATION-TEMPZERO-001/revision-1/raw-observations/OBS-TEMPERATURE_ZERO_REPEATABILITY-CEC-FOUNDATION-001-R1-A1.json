@@ -1,0 +1,11 @@
+{
+  "observation_id": "OBS-TEMPERATURE_ZERO_REPEATABILITY-CEC-FOUNDATION-001-R1-A1",
+  "case_ref": "CEC-FOUNDATION-001@1",
+  "attempt": 1,
+  "state": "FAILED",
+  "raw_output": null,
+  "artifact_ref": "raw-observations/OBS-TEMPERATURE_ZERO_REPEATABILITY-CEC-FOUNDATION-001-R1-A1.json",
+  "abstention_reason": null,
+  "failure_classification": "FileNotFoundError",
+  "failure_description": "[Errno 2] No such file or directory: 'C:\\\\Projects\\\\AUREA-Foundry\\\\experiments\\\\qwen3-4b-pilot-v1\\\\outputs\\\\QWEN3-4B-PILOT-20260808-R1\\\\EXP-QWEN3-4B-FOUNDATION-TEMPZERO-001\\\\raw-evidence\\\\TEMPERATURE_ZERO_REPEATABILITY\\\\attempt-1\\\\candidate-messages\\\\EVID-TEMPERATURE_ZERO_REPEATABILITY-CEC-FOUNDATION-001-R1-A1.json'"
+}

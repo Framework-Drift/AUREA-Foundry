@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 5 final pre-inference integrity correction complete / Independent review required
+Phase 5 first authorized real-model execution recorded / Independent post-run review required
 
 ## Remote repository
 
@@ -53,8 +53,8 @@ Phase 5 final pre-inference integrity correction complete / Independent review r
 - Selection research, serious alternatives, hardware/license/runtime reasoning, immutable source identities, acquisition methods, unresolved risks, and no-standing boundary are preserved with the capability records.
 - Phase 4 acquisition has passed independent review and is accepted as the first real Foundry capability acquisition. Acquisition remains an identity/provenance fact, not a capability-quality result.
 - Phase 5 protocol v1.0.0 and SHA-256 `521fe951f33e90a1112ea793727630666fd2b6558bde7fe666b66a9e9d977462` remain historical Git evidence; independent review found pre-run semantics that required correction before inference.
-- Protocols v1.1.0, v1.2.0, and v1.3.0 remain historical Git evidence. Final pre-inference integrity candidate `PILOT-QWEN3-4B-FOUNDATION-V1.4` version `1.4.0` binds pilot implementation `0.5.0` to required harness `0.3.0` and is frozen under SHA-256 `279b1f20d6b805d262dce1db68105f051c919d506782ade2d4bded2ede2e182d` pending independent review.
-- The future history topology is two linked but analytically separate experiment records: primary and temperature-zero. A completed condition contains 18 cases x two attempts and its own within-condition repeatability block; a begun incomplete condition is `FAILED`, contains only actual histories, and omits repeatability. No cross-condition repeatability or aggregate is defined.
+- Protocols v1.1.0, v1.2.0, and v1.3.0 remain historical Git evidence. Reviewed protocol `PILOT-QWEN3-4B-FOUNDATION-V1.4` version `1.4.0` binds pilot implementation `0.5.0` to required harness `0.3.0` and is frozen under SHA-256 `279b1f20d6b805d262dce1db68105f051c919d506782ade2d4bded2ede2e182d`.
+- The history topology is two linked but analytically separate experiment records: primary and temperature-zero. A completed condition contains 18 cases x two attempts and its own within-condition repeatability block; a begun incomplete condition is `FAILED`, contains only actual histories, and omits repeatability. No cross-condition repeatability or aggregate is defined.
 - Repeatability is the ordered per-case semantic execution state plus exact extracted text for valid output, or stable failure classification/timeout/HTTP status for failure. Volatile timestamps, durations, paths, and process IDs are excluded; all 18 items must match for `identical_observations: true`.
 - Observation, derivation, measurement, failure, abstention, and evidence identities are condition-aware; forcing enumeration produces 72 unique planned identities of every kind.
 - The structurally selected SLM case set is all 18 accepted corpus cases, ordered by case ID and revision; no case was selected by expected difficulty or model behavior.
@@ -83,6 +83,11 @@ Phase 5 final pre-inference integrity correction complete / Independent review r
 - The v1.4 execution-source aggregate is `904edc6b93435a62ac3589c9d6b32ab052c78c8004676a2408646ed1b2f86b6f` across 14 frozen files. The package version surface is now explicitly included in that identity.
 - Forcing witnesses prove the exact approved digest permits the full no-model rehearsal, a one-character mismatch reaches no corpus/source/model preflight or server, a structurally legal treatment mutation with a rewritten companion digest is still rejected against the unchanged external approval, mismatch creates no generated/durable/case history, and the production CLI cannot omit the approval argument.
 - `TOTAL_PROCEDURE_NS` now describes elapsed monotonic time through completion or failure after lifecycle cleanup actually attempted; it no longer implies both attempts occurred for an early failed procedure.
+- The first authorized real-model execution ran exactly once from reviewed Git baseline `a8df14cac8b63d78576b4a083cc2f9608faf310f` with run ID `QWEN3-4B-PILOT-20260808-R1`, experiment revision `1`, and approved protocol SHA-256 `279b1f20d6b805d262dce1db68105f051c919d506782ade2d4bded2ede2e182d`. No retry or post-result tuning occurred.
+- Primary experiment `EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@1` is durably `COMPLETED`: 36 measured case histories, 36 schema-valid generative `PREDICTED` derivations, 183 measurements, no failures or abstentions, and two condition-local attempts with `identical_observations: true`. All 36 deterministic expectation comparisons recorded mismatch; that measurement grants no standing.
+- Linked experiment `EXP-QWEN3-4B-FOUNDATION-TEMPZERO-001@1` is durably `FAILED`. Its first case invocation wrote a failed raw observation reporting a missing candidate-message evidence path; the procedure then recorded `FAILED_EXECUTOR` / `PilotProtocolError: failed real-model observation lacks durable evidence`, preserved zero completed case histories, two procedure measurements, the abort and server lifecycle evidence, and no derivation or repeatability claim. The CLI exited `1`; the completed primary record remained intact. No second temperature-zero attempt was invoked.
+- The real-run records retain the approved protocol digest, corpus aggregate `cf2dff8a7954427d2fc5f7851a61f4e56ea3b0bc7f9332fd2d8d70004c8bb348`, execution-source aggregate `904edc6b93435a62ac3589c9d6b32ab052c78c8004676a2408646ed1b2f86b6f`, exact runtime/model references, timestamps, latency and Windows process-memory observations, and explicit unavailable peak process-attributable VRAM.
+- Post-run local validation found both experiment records schema-valid, all 36 primary derivation records schema-valid, all cited durable evidence resolvable, and the promoted trees byte-identical to their generated sources: 270 primary files and 13 temperature-zero files with no missing, extra, or hash-mismatched files.
 
 ## Independent schema re-review result
 
@@ -189,19 +194,23 @@ Reviewed baseline `a610dd57e74e82f9f4efeaea045d7e534e2b8e81` accepted the existi
 
 Reviewed baseline `bd10dfead2474c6a2263c2b427b07183dc142ed6` accepted those corrective findings and identified one final blocker: the loaded protocol identity was internally self-consistent but not externally anchored to the independently reviewed identity. Protocol v1.4.0 and pilot implementation v0.5.0 add that required execution-time anchor without changing the accepted Qwen treatment. Independent inspection of the resulting commit and provision of its exact approved digest remain required before inference.
 
+## First real-model execution result
+
+The reviewed v1.4 digest was supplied for the single authorized revision-1 execution described above. The durable records report one completed primary condition and one executor-failed linked temperature-zero condition. This section records execution history only; independent post-run review has not yet accepted the records, diagnosed a correction, authorized a rerun, or advanced Phase 5.
+
 ## Not completed
 
-- The acquired real candidate has not yet been loaded or behaviorally evaluated.
-- The acquired runtime has not yet been measured with the model under the pilot workload.
-- No real candidate capability experiment has been completed.
+- The first real-model records have not yet passed independent post-run review.
+- The linked temperature-zero condition did not complete and has not been rerun.
+- Phase 5 has not been accepted as complete and no further execution revision is authorized.
 - No capability dossier has been created.
 - No AUREA integration exists.
 - No external AUREA evaluation case has been authored.
 
 ## Next phase
 
-Independent pre-inference review of production protocol `PILOT-QWEN3-4B-FOUNDATION-V1.4`, harness `0.3.0`, pilot implementation `0.5.0`, the external-identity-anchor witnesses, and the full fake dress rehearsal.
+Independent post-run review of both revision-1 durable experiment records, their cited evidence and derivations, the completed primary condition, and the temperature-zero executor failure.
 
-Do not load Qwen or execute a real corpus case until protocol v1.4.0 and the production entry point pass independent review and the reviewer supplies the exact approved protocol SHA-256. The accepted model, runtime, case set, primary/temperature-zero sampling, context, output cap, retry policy, and candidate-visible interface remain frozen.
+Do not retry, tune, alter the frozen implementation/protocol/corpus, create a dossier, or advance to Phase 6 until that independent review determines the next authorized step. The accepted model, runtime, case set, primary/temperature-zero sampling, context, output cap, retry policy, and candidate-visible interface remain frozen.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.

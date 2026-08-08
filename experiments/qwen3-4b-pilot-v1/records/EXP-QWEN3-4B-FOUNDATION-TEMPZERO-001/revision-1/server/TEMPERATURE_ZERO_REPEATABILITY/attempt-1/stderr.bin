@@ -1,0 +1,13 @@
+0.00.096.712 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.099.039 I srv          init: The UI is disabled
+0.00.099.045 I srv          init: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.099.135 W srv  llama_server: -----------------
+0.00.099.139 W srv  llama_server: CORS is set to allow all origins ('*') and no API key is set
+0.00.099.139 W srv  llama_server: this can be a security risk (cross-origin attacks)
+0.00.099.139 W srv  llama_server: more info: https://github.com/ggml-org/llama.cpp/pull/25655
+0.00.099.140 W srv  llama_server: -----------------
+0.00.103.089 I srv    load_model: loading model 'C:\Projects\AUREA-Foundry\vault\models\qwen3-4b-gguf\bc640142c66e1fdd12af0bd68f40445458f3869b\Qwen3-4B-Q4_K_M.gguf'
+0.00.495.083 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.613.782 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 4096, kv_unified = 'false'
+0.01.620.952 I srv  llama_server: model loaded
+0.01.620.958 I srv  llama_server: listening on http://127.0.0.1:18080

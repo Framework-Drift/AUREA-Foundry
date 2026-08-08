@@ -1,0 +1,12 @@
+{
+  "condition_id": "PRIMARY_NON_THINKING",
+  "attempt": 2,
+  "case_ref": "CEC-FOUNDATION-006@1",
+  "http_status": 200,
+  "started_at": "2026-08-08T22:01:47.999551Z",
+  "ended_at": "2026-08-08T22:01:48.382553Z",
+  "timed_out": false,
+  "transport_failure_classification": null,
+  "transport_failure_description": null,
+  "protocol_sha256": "279b1f20d6b805d262dce1db68105f051c919d506782ade2d4bded2ede2e182d"
+}
