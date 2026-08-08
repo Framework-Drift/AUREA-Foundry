@@ -37,7 +37,7 @@ At the start of a new Foundry thread:
 
 1. read `AGENTS.md`;
 2. read this file;
-3. read `FOUNDRY_BUILD_CONTRACT.md`, `REPOSITORY_POLICY.md`, `DEPENDENCIES.md`, and `FOUNDRY_STATUS.md`;
+3. read `FOUNDRY_BUILD_CONTRACT.md`, `REPOSITORY_POLICY.md`, `DEPENDENCIES.md`, `FOUNDRY_STATUS.md`, and `FOUNDRY_BUILD_PATH.md`;
 4. inspect recent Foundry commits and current tree;
 5. consult the current AUREA ruled record if the next work touches an AUREA interface, consumer, evaluation case, or architectural boundary.
 
