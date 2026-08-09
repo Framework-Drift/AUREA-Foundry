@@ -453,7 +453,7 @@ Phase 1  Schema foundation              COMPLETE
 Phase 2  Capability corpus              COMPLETE
 Phase 3  Evaluation harness             COMPLETE
 Phase 4  First capability acquisition   COMPLETE
-Phase 5  Pilot experiment               WEAK ANCHOR ACQUIRED / REVIEW NEXT  ← WE ARE HERE
+Phase 5  Pilot experiment               WEAK PROTOCOL FROZEN / REVIEW NEXT  ← WE ARE HERE
 Phase 6  First dossier                  PLANNED
 Phase 7  Comparative program            PLANNED / ONGOING
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
@@ -466,7 +466,9 @@ Revision-1 and revision-2 histories remain immutable. The calibration census pre
 
 The calibration-hardening pass at `44d9f16ad130ed01a4f565c234f8e2c8a4122c84` has passed independent review. Weak local anchor `CAP-QWEN3-0.6B-GGUF-Q8-0-001` now identifies the exact official Qwen `Qwen3-0.6B-Q8_0.gguf` artifact from immutable revision `23749fefcc72300e3a2ad315e1317431b06b590a`; acquisition is complete pending independent acquisition review. The model has not been loaded or run, actual model/runtime compatibility remains `NOT_TESTED`, no seed or metamorphic case has been executed, and no weak-anchor experiment is authorized.
 
-The next work is independent review of this acquisition. After that review, the likely sequence remains a separately frozen and authorized weak-anchor experiment, proven-active constrained-decoding design, an explicit external-data boundary before any remote frontier anchor/critic, and dossier work only after the calibration stopping criterion is met. None of those later gates is authorized here.
+The acquisition has now been followed by a prospective weak-anchor protocol freeze and deterministic no-model rehearsal. One publisher-informed non-thinking condition covers all 18 seed cases and nine reviewed active metamorphic variants for two attempts. The rehearsal proves the 54-history orchestration, strict extraction/assessment path, transformed-case schema preflight, identity/reference topology, failure controls, exact local payload identity, and Windows path budget without loading a model or starting a server. Independent review of these frozen bytes is next; real execution still requires separate authorization and an externally supplied approved digest.
+
+After that review, the likely sequence remains a separately authorized weak-anchor execution, proven-active constrained-decoding design, an explicit external-data boundary before any remote frontier anchor/critic, and dossier work only after the calibration stopping criterion is met. None of those later gates is authorized here.
 
 ## Open decisions carried forward
 

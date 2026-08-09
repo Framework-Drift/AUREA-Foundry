@@ -243,14 +243,17 @@ class CapabilityAcquisitionTests(unittest.TestCase):
         )
         self.assertEqual(not_ignored.returncode, 1)
 
-    def test_no_weak_anchor_experiment_output_exists(self) -> None:
-        experiments_root = REPOSITORY_ROOT / "experiments"
-        weak_paths = [
-            path
-            for path in experiments_root.rglob("*")
-            if "qwen3-0.6b" in path.as_posix().lower()
-        ]
-        self.assertEqual(weak_paths, [])
+    def test_no_weak_anchor_candidate_output_or_record_exists(self) -> None:
+        # The acquisition-era absence pin now permits the reviewed protocol and
+        # no-model rehearsal surfaces while continuing to forbid candidate history.
+        weak_root = (
+            REPOSITORY_ROOT / "experiments" / "qwen3-0.6b-weak-anchor-v1"
+        )
+        self.assertFalse((weak_root / "outputs").exists())
+        self.assertFalse((weak_root / "records").exists())
+        if weak_root.exists():
+            allowed = {"README.md", "protocol", "rehearsal"}
+            self.assertEqual({path.name for path in weak_root.iterdir()}, allowed)
 
     def test_no_model_or_runtime_payload_is_tracked(self) -> None:
         tracked = _git("ls-files", "-z").stdout.split("\0")
