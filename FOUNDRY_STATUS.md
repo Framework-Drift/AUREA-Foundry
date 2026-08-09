@@ -6,7 +6,7 @@ Phase 5 — COMPLETE / calibration stopping criterion satisfied
 
 Phase 6 — COMPLETE / First durable dossier independently accepted
 
-Phase 7 — NEXT / Comparative program entry review
+Phase 7 — COMPARATIVE SURFACE PROPOSAL IMPLEMENTED / Independent review pending
 
 ## Remote repository
 
@@ -32,6 +32,7 @@ Phase 7 — NEXT / Comparative program entry review
 - Capability-dossier schema v2 corrects representability defects exposed by accepted Phase-5 history: explicit unavailable failure derivation provenance, exact experiment-revision-scoped repeatability, and measured-or-unavailable resource evidence. Schema v1 remains immutable historical evidence. At the correction checkpoint, v2 awaited independent review before any dossier could be created.
 - Independent review accepted commit `b770307500ffb947d8f2a3fb7b51f17851db04ef` as the first durable Phase-6 dossier baseline for `CAP-QWEN3-4B-GGUF-Q4-K-M-001`: dossier `DOS-QWEN3-4B-GGUF-Q4-K-M-001`. Review accepted deterministic v2 assembly, Draft 2020-12 validation, production semantic/source validation, exact revision-scoped experiment and repeatability provenance, explicit unavailable TEMPZERO revision-1 derivation provenance, source-faithful resources including unavailable Vulkan VRAM, false-only standing, deterministic dossier-construction source freeze, and refuse-on-divergence durable generation. The construction freeze is not claimed as transitive closure over every deeper evidence reference.
 - The accepted dossier retains exactly `admitted_to_aurea: false`, `score_exportable_to_arbitration: false`, `trust_weight_exportable: false`, and `corroboration_weight_exportable: false`. It grants no admission, trust, arbitration or corroboration weight, consumer selection, integration authorization, or model-directed egress.
+- `references/phase7-comparative-surface-proposal.md` records the review-pending Phase-7 comparison requirements: distinct capability/profile/history/dossier/view levels, per-dimension comparability classes and eligibility, multidimensional evidence, strict-versus-diagnostic separation, procedure-failure separation, weak-anchor asymmetry, source requirements, and unresolved representation, aggregation, and selection forks. It creates no schema, engine, score, ranking, standing, or capability selection.
 - The AUREA evaluation-case schema remains anchored to the live Ruling 77 runner field surface without copying its governed path or fact vocabularies.
 - Schema validation uses the real Draft 2020-12 `jsonschema` validator while retaining separate semantic fires-controls for cross-step derivation properties.
 - Pre-acquisition manifests can record an explicit unresolved hash without fabrication; acquired artifacts require a concrete hash.
@@ -261,7 +262,7 @@ Independent review accepted the exact v1.5 protocol/source identity and separate
 
 - Semantic normalization, wrapper acceptance, general substantive-equivalence rules, and production parsing remain unruled.
 - The exact 18-case corpus-validity review is complete at current revisions; future case changes or additions make that review stale and require a new review.
-- Phase-7 comparative-program entry design has not selected another capability, aggregate metric, comparison schema, or weak-anchor dossier.
+- The Phase-7 comparative-surface proposal awaits independent review; no next capability, aggregate metric, representation option, comparison schema, or weak-anchor dossier has been selected.
 - No AUREA integration exists.
 - No external AUREA evaluation case has been authored.
 
@@ -275,6 +276,6 @@ Constrained decoding is not required to calibrate the current instrument. Any fu
 
 ## Next phase
 
-Phase 7 — Comparative program entry review. The next reviewer-led task may design entry into the existing comparative program, including the still-open comparison-presentation and aggregation question. No new capability, aggregate metric, comparison schema, weak-anchor dossier, model execution, standing, or integration decision is selected by this closeout.
+Independent review of the Phase-7 comparative-surface proposal. The proposal makes comparison eligibility, presentation/record form, weak-anchor peer treatment, aggregation, and later candidate-selection forks explicit without deciding them. Phase 8 has not advanced.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.
