@@ -445,7 +445,7 @@ Preserve older experiment history rather than overwriting it.
 
 # Current position
 
-As of the weak-local-anchor acquisition pass on 2026-08-08:
+As of the accepted Phase-5 calibration closeout checkpoint on 2026-08-09:
 
 ```text
 Phase 0  Governance / boundary          COMPLETE
@@ -453,8 +453,8 @@ Phase 1  Schema foundation              COMPLETE
 Phase 2  Capability corpus              COMPLETE
 Phase 3  Evaluation harness             COMPLETE
 Phase 4  First capability acquisition   COMPLETE
-Phase 5  Pilot experiment               WEAK REVISION 1 COMPLETE / POST-RUN REVIEW NEXT  ← WE ARE HERE
-Phase 6  First dossier                  PLANNED
+Phase 5  Pilot experiment               COMPLETE — CALIBRATION STOPPING CRITERION SATISFIED
+Phase 6  First dossier                  NEXT / PLANNED  ← WE ARE HERE
 Phase 7  Comparative program            PLANNED / ONGOING
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
 Phase 9  Integration proposal           GATED
@@ -480,7 +480,9 @@ The accepted history is incorporated into a deterministic calibration extension.
 
 Independent review accepted those underlying findings and required only a representation correction. Corrected v2 resource summaries exclude measured booleans from explicit-missing state while retaining actual `NOT_DETERMINABLE_FROM_RECORD` Vulkan VRAM observations. The corrected contrast compares only seed surfaces, keeps weak primary revision 1 and the three accepted 4B condition/revision profiles separate, and carries weak metamorphic results as weak-only because no 4B metamorphic counterpart was executed. Q8_0 versus Q4_K_M remains explicit, and no parameter-count causal claim is made. The v1 reports remain historical; the unchanged v1 source manifest and its sidecar are now reproduced by the complete package generator alongside corrected v2 artifacts.
 
-Independent review of this representation correction is the next justified gate. Constrained decoding, remote acquisition, dossier work, revision 2, and Phase 6 remain unauthorized.
+Independent review accepted this representation correction at `e4d3e635b0e2efd6d106369637f21cf5c0163118` and determined that the Phase-5 calibration stopping criterion is satisfied. Phase 5 is complete. No further weak-anchor or 4B execution is authorized. Constrained decoding is not required for calibration of the current instrument; any future constrained-decoding experiment would be a distinct execution profile answering a new capability question under its own reviewed protocol and authorization.
+
+Phase 6 — First capability dossier is next on the roadmap. It is not implemented by this closeout, no dossier grants standing, and no candidate-role, BAR, admission, trust, corroboration, arbitration, or integration decision has been made.
 
 ## Open decisions carried forward
 

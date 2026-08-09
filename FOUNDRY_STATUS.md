@@ -2,7 +2,9 @@
 
 ## Current phase
 
-Phase 5 open / weak-anchor revision-1 history independently accepted / calibration representation corrected / independent correction review next
+Phase 5 — COMPLETE / calibration stopping criterion satisfied
+
+Phase 6 — NEXT / First capability dossier
 
 ## Remote repository
 
@@ -252,18 +254,22 @@ Independent review accepted the exact v1.5 protocol/source identity and separate
 
 ## Not completed
 
-- The weak local anchor acquisition passed independent acquisition review at `e4d8f875b99135e676ddcc59a77a18fd4dfe3f5e`; acquisition establishes identity only, not capability quality.
 - Semantic normalization, wrapper acceptance, general substantive-equivalence rules, and production parsing remain unruled.
 - The exact 18-case corpus-validity review is complete at current revisions; future case changes or additions make that review stale and require a new review.
-- Phase 5 remains open; the calibration-hardening review has passed, but the weak-anchor acquisition and any later experiment remain separately gated.
 - No capability dossier has been created.
 - No AUREA integration exists.
 - No external AUREA evaluation case has been authored.
 
+## Phase 5 closeout
+
+Independent review accepts the weak-anchor calibration representation correction at `e4d3e635b0e2efd6d106369637f21cf5c0163118`. Weak acquisition review, protocol v1.2 review, weak revision-1 execution review, post-run calibration review, and the v2 representation-correction review are complete. The Phase-5 calibration stopping criterion is satisfied.
+
+The accepted calibration facts remain governed weak-anchor strict history 0/54; recognized exact wrapper 54/54; 4 exact-wrapper-only mismatches; 50 substantive mismatches; weak seed surface 36 observations with 0 strict, 4 diagnostic, and 32 substantive; unchanged metamorphic surface 0/8 strict and diagnostic; transition metamorphic surface 0/10 strict and diagnostic; and each Qwen3-4B primary revision 1, primary revision 2, and temperature-zero revision 2 surface at 36 observations, 0 strict, 16 diagnostic, and 20 substantive. Q8_0 versus Q4_K_M remains an explicit confound. These facts create no score, ranking, trust, authority, or standing.
+
+Constrained decoding is not required to calibrate the current instrument. Any future constrained-decoding experiment would be a separately designed execution profile answering a new capability question and would require its own reviewed protocol and authorization. No further weak-anchor or 4B execution is authorized by this closeout.
+
 ## Next phase
 
-Independent review of consistency-corrected weak-anchor production protocol v1.2 and its newly versioned actual production-engine dress rehearsal: architecture bindings, one-condition record truth, source binding, external digest order, 18+9 identity topology, governed failure history, exact evidence promotion, and 904-path Windows geometry.
-
-The historical pre-execution instruction not to state that weak-anchor execution was next was satisfied by independent protocol review and the separately authorized revision-1 run. Current state authorizes no further candidate execution: do not rerun the weak model, create revision 2, build constrained decoding, acquire a remote frontier anchor, rerun the 4B pilot, execute revision 3, decide semantic normalization, create a dossier, or advance to Phase 6.
+Phase 6 — First capability dossier. This is a roadmap transition only: Phase 6 is not implemented, no dossier is created by this closeout, and no capability has gained standing. Candidate-role, BAR, admission, trust, corroboration, arbitration, integration, and dossier-schema decisions remain outside this pass.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.

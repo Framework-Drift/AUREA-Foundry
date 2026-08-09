@@ -1,6 +1,6 @@
 # Qwen3-0.6B weak-anchor experiment design
 
-Status: revision 1 is `COMPLETED_ACCEPTED_IMMUTABLE_HISTORY`; the reviewed post-run calibration findings have a v2 representation correction awaiting independent review. This directory authorizes no rerun or later revision.
+Status: revision 1 is `COMPLETED_ACCEPTED_IMMUTABLE_HISTORY`; independent review accepts the post-run calibration findings and their v2 representation correction. The Phase-5 calibration stopping criterion is satisfied. This weak-anchor experiment/calibration surface is closed unless a later, distinct experiment question justifies reopening it. This directory authorizes no rerun, revision 2, or further model execution.
 
 Protocol v1.0 remains immutable historical evidence from commit `e1870efd8f1b5bd7c7174d975944472169596461`. Corrective review retained its experiment treatment but found it was not execution-ready. Protocol v1.1 at `33c6e8e042af8453dd0f729a392955833334eb9b` established the accepted production foundation, then consistency review found stale architecture bindings and an inherited false linked-condition limitation. V1.2 corrects only those blockers; v1.0 and v1.1 remain unchanged.
 
@@ -53,5 +53,7 @@ Current tracked calibration package:
 The generator reproduces all four current JSON artifacts and all four SHA-256 sidecars. The source manifest remains v1 because its immutable source population and canonical SHA-256 `62d1a83c60e6c25e6f4f693ddc49b0faecb209599dd2d97ffc34a3782bc994d4` did not change.
 
 These artifacts are derived diagnostics only. They do not replace 0/54, authorize production wrapper stripping, create standing, or authorize revision 2, another model execution, a dossier, or Phase 6.
+
+Independent closeout review accepted the v2 representation correction at `e4d3e635b0e2efd6d106369637f21cf5c0163118`. The accepted record remains 0/54 strict, 54/54 with the recognized exact wrapper, 4 exact-wrapper-only mismatches, and 50 substantive mismatches. Constrained decoding is not required to calibrate this instrument; any future constrained-decoding work would be a separately designed execution profile answering a new capability question under a separately reviewed protocol and authorization. No score, ranking, trust, authority, or standing is created.
 
 Ruling 70 remains controlling: any future candidate response entering AUREA is verbatim. This design adds no normalization, wrapper stripping, semantic parser, standing, dossier authority, trust, corroboration, or arbitration weight.
