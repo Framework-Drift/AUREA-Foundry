@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 5 calibration hardening built / independent hardening review next
+Phase 5 open / weak local anchor acquired / independent acquisition review next
 
 ## Remote repository
 
@@ -110,6 +110,12 @@ Phase 5 calibration hardening built / independent hardening review next
 - Metamorphic specification v2 retains four active `EXPECTED_OUTCOME_UNCHANGED` variants, rejects one canonicalization-erased proposal, and adds five active `EXPECTED_OUTCOME_TRANSITION` variants. Variant, observation, artifact, generated-case, and prompt identities remain distinct from the unchanged base case ID.
 - The `CEC-FOUNDATION-003@1` same-base forcing pair remains collision-free under reordered execution: the unlinked-policy variant stays `ABSENT`, while the explicit-due-date variant becomes `PRESENT("2026-02-11")`.
 - No-model variant controls are ORACLE/NULL/WRONG 4/4, 0/4, 0/4 for active unchanged variants and 5/5, 0/5, 0/5 for active transitions. No model has been run against metamorphic material.
+- The Phase 5 calibration-hardening pass at reviewed baseline `44d9f16ad130ed01a4f565c234f8e2c8a4122c84` has passed independent review. Its calibration source manifest, corpus-validity review, contrastive metamorphic v2 specification, controls, and historical experiment evidence remain unchanged by the following acquisition.
+- Weak local anchor `CAP-QWEN3-0.6B-GGUF-Q8-0-001` acquires the publisher-controlled `Qwen3-0.6B-Q8_0.gguf` from immutable `Qwen/Qwen3-0.6B-GGUF` revision `23749fefcc72300e3a2ad315e1317431b06b590a` under ignored `vault/models/`.
+- The selected Apache-2.0 artifact is exactly 639,446,688 bytes. Its local SHA-256 exactly matches upstream Git LFS SHA-256 `9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031`.
+- The `WEAK_LOCAL_ANCHOR` designation is an experimental comparison role, not measured weakness, standing, admission, authority, trust, corroboration, or arbitration weight. Acquisition is complete pending independent acquisition review.
+- Pinned `llama.cpp` `b10330` version/device checks were repeated without a model path and still enumerate the RX 7600 as `Vulkan0`. Actual model/runtime compatibility remains `NOT_TESTED`.
+- No weak-anchor model load, model-backed server, inference, experiment, candidate output, seed-case execution, or metamorphic execution occurred. No weak-anchor experiment is authorized yet, and Phase 5 remains open.
 
 ## Independent schema re-review result
 
@@ -226,18 +232,18 @@ Independent review accepted the exact v1.5 protocol/source identity and separate
 
 ## Not completed
 
-- The calibration foundation is accepted, but this hardening/contrastive pass has not yet passed independent review and does not establish that the instrument is fully calibrated.
+- The weak local anchor acquisition has not yet passed independent acquisition review and establishes identity only, not capability quality.
 - Semantic normalization, wrapper acceptance, general substantive-equivalence rules, and production parsing remain unruled.
 - The exact 18-case corpus-validity review is complete at current revisions; future case changes or additions make that review stale and require a new review.
-- Phase 5 remains open pending independent review of the source hardening, corpus-validity artifact, and contrastive metamorphic program.
+- Phase 5 remains open; the calibration-hardening review has passed, but the weak-anchor acquisition and any later experiment remain separately gated.
 - No capability dossier has been created.
 - No AUREA integration exists.
 - No external AUREA evaluation case has been authored.
 
 ## Next phase
 
-Independent review of this Phase-5 hardening/contrastive pass: the fail-closed source manifest and fires-controls, exact corpus-validity artifact, unchanged and transition metamorphic derivations, same-base collision safety, control results, and deterministic regeneration.
+Independent review of the weak-local-anchor acquisition: exact publisher artifact/revision/LFS identity and license, local hash/size match, ignored payload boundary, selection survey, no-standing record, non-inference runtime relationship, and calibration/history preservation.
 
-After that review, the likely later sequence is a separately authorized weak-local-anchor acquisition and review, a separately frozen weak-anchor experiment, constrained-decoding design only after enforcement can be proven active, a remote frontier anchor only after an explicit external-data boundary exists, and dossier work only after the calibration stopping criterion is met. Do not execute any of those gates, rerun the pilot, execute revision 3, decide the semantic-normalization contract, create a dossier, or advance to Phase 6. No new candidate execution is authorized by this pass.
+Only after that review may a separately authorized pass freeze a weak-anchor experiment. Do not run the weak model, reuse the Qwen3-4B protocol automatically, execute seed or metamorphic cases, build constrained decoding, acquire a remote frontier anchor, rerun the pilot, execute revision 3, decide semantic normalization, create a dossier, or advance to Phase 6. No new candidate execution is authorized by this acquisition.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.

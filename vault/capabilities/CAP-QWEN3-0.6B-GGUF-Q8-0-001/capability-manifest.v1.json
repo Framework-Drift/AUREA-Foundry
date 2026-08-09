@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "capability_id": "CAP-QWEN3-0.6B-GGUF-Q8-0-001",
+  "capability_type": "SLM",
+  "name": "Qwen3-0.6B official GGUF Q8_0",
+  "description": "Deliberately undersized Qwen3 generative candidate acquired for the experimental WEAK_LOCAL_ANCHOR role. Acquisition establishes identity only; it grants no standing, authority, quality result, or experiment authorization.",
+  "artifacts": [
+    {
+      "artifact_id": "ART-QWEN3-0.6B-GGUF-Q8-0-23749FEF",
+      "name": "Qwen3-0.6B-Q8_0.gguf",
+      "source": {
+        "kind": "REGISTRY",
+        "locator": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF",
+        "publisher": "Qwen"
+      },
+      "revision": {
+        "kind": "COMMIT",
+        "identifier": "23749fefcc72300e3a2ad315e1317431b06b590a"
+      },
+      "hash": {
+        "algorithm": "sha256",
+        "digest": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031"
+      },
+      "license": {
+        "expression": "Apache-2.0",
+        "source_locator": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/blob/23749fefcc72300e3a2ad315e1317431b06b590a/LICENSE"
+      },
+      "acquisition": {
+        "status": "ACQUIRED",
+        "acquired_at": "2026-08-09T01:15:40Z",
+        "method": "Direct HTTPS download from the immutable Hugging Face revision followed by local SHA-256 and exact byte-size comparison with the upstream Git LFS pointer.",
+        "storage_location": "vault/models/qwen3-0.6b-gguf/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf"
+      }
+    }
+  ]
+}

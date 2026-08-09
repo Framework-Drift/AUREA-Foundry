@@ -1,7 +1,8 @@
-"""Guards for the first real capability acquisition records."""
+"""Guards for real capability acquisition records and ignored payloads."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import unittest
@@ -16,6 +17,13 @@ CAPABILITY_ID = "CAP-QWEN3-4B-GGUF-Q4-K-M-001"
 RECORD_ROOT = REPOSITORY_ROOT / "vault" / "capabilities" / CAPABILITY_ID
 MANIFEST_PATH = RECORD_ROOT / "capability-manifest.v1.json"
 RUNTIME_PATH = RECORD_ROOT / "runtime-provenance.v1.json"
+WEAK_CAPABILITY_ID = "CAP-QWEN3-0.6B-GGUF-Q8-0-001"
+WEAK_RECORD_ROOT = (
+    REPOSITORY_ROOT / "vault" / "capabilities" / WEAK_CAPABILITY_ID
+)
+WEAK_MANIFEST_PATH = WEAK_RECORD_ROOT / "capability-manifest.v1.json"
+WEAK_PROVENANCE_PATH = WEAK_RECORD_ROOT / "acquisition-provenance.v1.json"
+WEAK_RUNTIME_PATH = WEAK_RECORD_ROOT / "runtime-relationship.v1.json"
 SCHEMA_PATH = REPOSITORY_ROOT / "schemas" / "capability-manifest.v1.schema.json"
 MODEL_STORAGE = (
     "vault/models/qwen3-4b-gguf/"
@@ -25,6 +33,15 @@ MODEL_STORAGE = (
 RUNTIME_STORAGE = (
     "vault/runtime_packages/llama.cpp/b10330/"
     "llama-b10330-bin-win-vulkan-x64.zip"
+)
+WEAK_MODEL_STORAGE = (
+    "vault/models/qwen3-0.6b-gguf/"
+    "23749fefcc72300e3a2ad315e1317431b06b590a/"
+    "Qwen3-0.6B-Q8_0.gguf"
+)
+WEAK_MODEL_SIZE = 639446688
+WEAK_MODEL_SHA256 = (
+    "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031"
 )
 PROHIBITED_AUTHORITY_FIELDS = {
     "admitted_to_aurea",
@@ -85,6 +102,15 @@ class CapabilityAcquisitionTests(unittest.TestCase):
         cls.schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
         cls.manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
         cls.runtime = json.loads(RUNTIME_PATH.read_text(encoding="utf-8"))
+        cls.weak_manifest = json.loads(
+            WEAK_MANIFEST_PATH.read_text(encoding="utf-8")
+        )
+        cls.weak_provenance = json.loads(
+            WEAK_PROVENANCE_PATH.read_text(encoding="utf-8")
+        )
+        cls.weak_runtime = json.loads(
+            WEAK_RUNTIME_PATH.read_text(encoding="utf-8")
+        )
 
     def test_manifest_is_schema_valid_and_exactly_identifies_artifact(self) -> None:
         Draft202012Validator.check_schema(self.schema)
@@ -113,6 +139,9 @@ class CapabilityAcquisitionTests(unittest.TestCase):
         for record_name, record in (
             ("manifest", self.manifest),
             ("runtime provenance", self.runtime),
+            ("weak-anchor manifest", self.weak_manifest),
+            ("weak-anchor provenance", self.weak_provenance),
+            ("weak-anchor runtime relationship", self.weak_runtime),
         ):
             with self.subTest(record=record_name):
                 self.assertFalse(PROHIBITED_AUTHORITY_FIELDS & set(_walk_keys(record)))
@@ -138,8 +167,72 @@ class CapabilityAcquisitionTests(unittest.TestCase):
             self.runtime["acquisition"]["status"], "ACQUIRED_NOT_EVALUATED"
         )
 
+    def test_weak_anchor_manifest_and_provenance_are_exact(self) -> None:
+        Draft202012Validator(
+            self.schema,
+            format_checker=Draft202012Validator.FORMAT_CHECKER,
+        ).validate(self.weak_manifest)
+
+        self.assertEqual(self.weak_manifest["capability_id"], WEAK_CAPABILITY_ID)
+        self.assertEqual(self.weak_manifest["capability_type"], "SLM")
+        artifact = self.weak_manifest["artifacts"][0]
+        self.assertEqual(
+            artifact["revision"]["identifier"],
+            "23749fefcc72300e3a2ad315e1317431b06b590a",
+        )
+        self.assertEqual(artifact["hash"]["digest"], WEAK_MODEL_SHA256)
+        self.assertEqual(
+            artifact["acquisition"]["storage_location"], WEAK_MODEL_STORAGE
+        )
+        self.assertEqual(artifact["license"]["expression"], "Apache-2.0")
+
+        selected = self.weak_provenance["selected_artifact"]
+        self.assertEqual(selected["upstream_byte_size"], WEAK_MODEL_SIZE)
+        self.assertEqual(selected["upstream_lfs_sha256"], WEAK_MODEL_SHA256)
+        observed = self.weak_provenance["local_observation"]
+        self.assertEqual(observed["byte_size"], WEAK_MODEL_SIZE)
+        self.assertEqual(observed["sha256"], WEAK_MODEL_SHA256)
+        self.assertTrue(observed["upstream_identity_match"])
+        self.assertEqual(
+            self.weak_provenance["candidate_role"]["role"],
+            "WEAK_LOCAL_ANCHOR",
+        )
+        standing = self.weak_provenance["current_standing"]
+        self.assertEqual(
+            standing,
+            {
+                "aurea_admission": "NOT_ADMITTED",
+                "score_export": "NOT_AUTHORIZED",
+                "trust_export": "NOT_AUTHORIZED",
+                "corroboration_export": "NOT_AUTHORIZED",
+                "arbitration_export": "NOT_AUTHORIZED",
+            },
+        )
+
+    def test_weak_anchor_local_payload_matches_frozen_identity(self) -> None:
+        payload = REPOSITORY_ROOT / WEAK_MODEL_STORAGE
+        self.assertTrue(payload.is_file())
+        self.assertEqual(payload.stat().st_size, WEAK_MODEL_SIZE)
+        digest = hashlib.sha256()
+        with payload.open("rb") as handle:
+            for block in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(block)
+        self.assertEqual(digest.hexdigest(), WEAK_MODEL_SHA256)
+
+    def test_weak_anchor_runtime_compatibility_remains_not_tested(self) -> None:
+        self.assertEqual(
+            self.weak_runtime["runtime_id"],
+            "RUNTIME-LLAMA-CPP-B10330-WIN-VULKAN-X64",
+        )
+        self.assertEqual(
+            self.weak_runtime["model_runtime_compatibility"], "NOT_TESTED"
+        )
+        self.assertFalse(self.weak_runtime["model_loaded"])
+        self.assertFalse(self.weak_runtime["model_backed_server_started"])
+        self.assertFalse(self.weak_runtime["generative_inference_performed"])
+
     def test_acquired_payload_locations_are_ignored_but_records_are_not(self) -> None:
-        for payload in (MODEL_STORAGE, RUNTIME_STORAGE):
+        for payload in (MODEL_STORAGE, RUNTIME_STORAGE, WEAK_MODEL_STORAGE):
             with self.subTest(payload=payload):
                 ignored = _git("check-ignore", "--no-index", "--quiet", "--", payload)
                 self.assertEqual(ignored.returncode, 0)
@@ -149,6 +242,15 @@ class CapabilityAcquisitionTests(unittest.TestCase):
             "check-ignore", "--no-index", "--quiet", "--", record, check=False
         )
         self.assertEqual(not_ignored.returncode, 1)
+
+    def test_no_weak_anchor_experiment_output_exists(self) -> None:
+        experiments_root = REPOSITORY_ROOT / "experiments"
+        weak_paths = [
+            path
+            for path in experiments_root.rglob("*")
+            if "qwen3-0.6b" in path.as_posix().lower()
+        ]
+        self.assertEqual(weak_paths, [])
 
     def test_no_model_or_runtime_payload_is_tracked(self) -> None:
         tracked = _git("ls-files", "-z").stdout.split("\0")

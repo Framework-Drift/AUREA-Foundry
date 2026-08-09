@@ -192,7 +192,7 @@ One candidate capability is acquired reproducibly and has a complete, honest man
 
 # Phase 5 — Pilot experiment
 
-**Status: CALIBRATION HARDENING BUILT / INDEPENDENT HARDENING REVIEW NEXT**
+**Status: CALIBRATION HARDENING REVIEW PASSED / WEAK LOCAL ANCHOR ACQUIRED / INDEPENDENT ACQUISITION REVIEW NEXT**
 
 Run the first real capability against the applicable accepted corpus cases.
 
@@ -445,7 +445,7 @@ Preserve older experiment history rather than overwriting it.
 
 # Current position
 
-As of the Phase 5 calibration-hardening pass on 2026-08-08:
+As of the weak-local-anchor acquisition pass on 2026-08-08:
 
 ```text
 Phase 0  Governance / boundary          COMPLETE
@@ -453,7 +453,7 @@ Phase 1  Schema foundation              COMPLETE
 Phase 2  Capability corpus              COMPLETE
 Phase 3  Evaluation harness             COMPLETE
 Phase 4  First capability acquisition   COMPLETE
-Phase 5  Pilot experiment               CALIBRATION HARDENING / REVIEW NEXT  ← WE ARE HERE
+Phase 5  Pilot experiment               WEAK ANCHOR ACQUIRED / REVIEW NEXT  ← WE ARE HERE
 Phase 6  First dossier                  PLANNED
 Phase 7  Comparative program            PLANNED / ONGOING
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
@@ -464,7 +464,9 @@ Phase 11 Re-evaluation                  ONGOING LATER
 
 Revision-1 and revision-2 histories remain immutable. The calibration census preserves their strict measurements, identifies the exact observed wrapper contamination separately, and records only derived diagnostic reassessment. Neither experiment history nor diagnostic measurement grants the model standing.
 
-The next work is independent review of the calibration hardening, source manifest, corpus-validity artifact, contrastive transformations, and collision-safe variant controls. After that review, the likely sequence remains a separately authorized weak-local-anchor acquisition and review, a separately frozen weak-anchor experiment, proven-active constrained-decoding design, an explicit external-data boundary before any remote frontier anchor/critic, and dossier work only after the calibration stopping criterion is met. None of those later gates is authorized here.
+The calibration-hardening pass at `44d9f16ad130ed01a4f565c234f8e2c8a4122c84` has passed independent review. Weak local anchor `CAP-QWEN3-0.6B-GGUF-Q8-0-001` now identifies the exact official Qwen `Qwen3-0.6B-Q8_0.gguf` artifact from immutable revision `23749fefcc72300e3a2ad315e1317431b06b590a`; acquisition is complete pending independent acquisition review. The model has not been loaded or run, actual model/runtime compatibility remains `NOT_TESTED`, no seed or metamorphic case has been executed, and no weak-anchor experiment is authorized.
+
+The next work is independent review of this acquisition. After that review, the likely sequence remains a separately frozen and authorized weak-anchor experiment, proven-active constrained-decoding design, an explicit external-data boundary before any remote frontier anchor/critic, and dossier work only after the calibration stopping criterion is met. None of those later gates is authorized here.
 
 ## Open decisions carried forward
 

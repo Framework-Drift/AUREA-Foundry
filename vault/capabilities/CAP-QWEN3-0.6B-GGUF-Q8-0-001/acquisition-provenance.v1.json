@@ -1,0 +1,70 @@
+{
+  "record_version": "1.0.0",
+  "record_kind": "WEAK_LOCAL_ANCHOR_ACQUISITION_PROVENANCE",
+  "capability_id": "CAP-QWEN3-0.6B-GGUF-Q8-0-001",
+  "candidate_role": {
+    "role": "WEAK_LOCAL_ANCHOR",
+    "classification": "EXPERIMENTAL_ROLE_ONLY",
+    "proposed_use": "A future, separately reviewed intermediate comparison point in the Foundry calibration ladder.",
+    "measurement_status": "NOT_EVALUATED"
+  },
+  "selection_question": "Which deliberately sub-1B instruction-capable local model provides a reproducible, license-clear contrast with Qwen3-4B while minimizing unrelated family and runtime differences?",
+  "selected_artifact": {
+    "publisher": "Qwen",
+    "repository": "Qwen/Qwen3-0.6B-GGUF",
+    "immutable_revision": "23749fefcc72300e3a2ad315e1317431b06b590a",
+    "model_family": "Qwen3",
+    "source_model_repository": "Qwen/Qwen3-0.6B",
+    "source_model_relationship": "The exact publisher model card declares Qwen/Qwen3-0.6B as base_model; this repository is Qwen's official Q8_0 GGUF publication of that model.",
+    "model_card_locator": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/blob/23749fefcc72300e3a2ad315e1317431b06b590a/README.md",
+    "model_card_sha256": "44adabae2153c3a7bb741b86fbffd48736bc95118831935fdfc4d3cc1854f2f5",
+    "model_card_byte_size": 6236,
+    "filename": "Qwen3-0.6B-Q8_0.gguf",
+    "format": "GGUF",
+    "quantization": "Q8_0",
+    "upstream_byte_size": 639446688,
+    "upstream_lfs_sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+    "upstream_lfs_pointer_locator": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/raw/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf",
+    "acquisition_locator": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf",
+    "license": {
+      "expression": "Apache-2.0",
+      "locator": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/blob/23749fefcc72300e3a2ad315e1317431b06b590a/LICENSE",
+      "sha256": "5de36594c10839788a8c589443a8ef9d8b8d17c65a1b5807206ae037fc36c6bd",
+      "byte_size": 11544
+    }
+  },
+  "local_observation": {
+    "observed_at": "2026-08-09T01:15:40Z",
+    "storage_location": "vault/models/qwen3-0.6b-gguf/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf",
+    "byte_size": 639446688,
+    "sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+    "upstream_identity_match": true,
+    "git_ignored": true,
+    "git_tracked": false
+  },
+  "hardware_feasibility": {
+    "known_local_baseline": "Windows; AMD Ryzen 5 7600; Radeon RX 7600 with 8 GB VRAM; 16 GB system RAM; one generative model at a time; approximately 4K starting context.",
+    "inference": "A 639,446,688-byte Q8_0 weight artifact is an obviously smaller acquisition burden than the existing 2,497,280,256-byte Qwen3-4B Q4_K_M artifact and is plausibly practical on the known machine.",
+    "unmeasured": "Actual model load, compatibility, context-cache allocation, RAM, VRAM, latency, stability, and output behavior remain unmeasured. No exact resource-consumption claim is made."
+  },
+  "current_standing": {
+    "aurea_admission": "NOT_ADMITTED",
+    "score_export": "NOT_AUTHORIZED",
+    "trust_export": "NOT_AUTHORIZED",
+    "corroboration_export": "NOT_AUTHORIZED",
+    "arbitration_export": "NOT_AUTHORIZED"
+  },
+  "prohibited_authority_roles": [
+    "AUREA architectural authority",
+    "arbitration authority",
+    "corroboration authority",
+    "trust authority",
+    "admitted capability"
+  ],
+  "limitations": [
+    "Expected weakness is selection reasoning, not a measured capability result.",
+    "No capability-evaluation case or metamorphic variant was executed.",
+    "No model was loaded, no candidate response was generated, and no model-backed server was started.",
+    "No experiment, dossier, production normalization, constrained decoding, or AUREA integration is authorized by acquisition."
+  ]
+}
