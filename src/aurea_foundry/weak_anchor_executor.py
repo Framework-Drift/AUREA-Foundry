@@ -76,15 +76,15 @@ from .weak_anchor import (
 
 WEAK_ANCHOR_PRODUCTION_PROTOCOL_PATH = Path(
     "experiments/qwen3-0.6b-weak-anchor-v1/protocol/"
-    "weak-anchor-production-protocol.v1.1.json"
+    "weak-anchor-production-protocol.v1.2.json"
 )
 WEAK_ANCHOR_PRODUCTION_DIGEST_PATH = Path(
     "experiments/qwen3-0.6b-weak-anchor-v1/protocol/"
-    "weak-anchor-production-protocol.v1.1.sha256"
+    "weak-anchor-production-protocol.v1.2.sha256"
 )
-WEAK_ANCHOR_PRODUCTION_PROTOCOL_ID = "PILOT-QWEN3-0.6B-WEAK-ANCHOR-V1.1"
-WEAK_ANCHOR_PRODUCTION_PROTOCOL_VERSION = "1.1.0"
-WEAK_ANCHOR_PRODUCTION_IMPLEMENTATION_VERSION = "1.1.0"
+WEAK_ANCHOR_PRODUCTION_PROTOCOL_ID = "PILOT-QWEN3-0.6B-WEAK-ANCHOR-V1.2"
+WEAK_ANCHOR_PRODUCTION_PROTOCOL_VERSION = "1.2.0"
+WEAK_ANCHOR_PRODUCTION_IMPLEMENTATION_VERSION = "1.2.0"
 WEAK_ANCHOR_EXPERIMENT_ID = "EXP-QWEN3-0.6B-WEAK-ANCHOR-PRIMARY-001"
 WEAK_ANCHOR_INITIAL_REVISION = 1
 WEAK_ANCHOR_PATH_SCOPE = "WA"
@@ -249,6 +249,16 @@ def validate_weak_anchor_production_protocol(data: dict[str, Any]) -> None:
         raise PilotProtocolError("weak-anchor adapter identity changed")
     if data["production_entrypoint"] != "src/run_weak_anchor_pilot.py":
         raise PilotProtocolError("weak-anchor production entrypoint changed")
+    architecture = data["architecture"]
+    if architecture["production_entrypoint"] != "src/run_weak_anchor_pilot.py":
+        raise PilotProtocolError("architecture production entrypoint changed")
+    if architecture["executor"] != {
+        "module": "src/aurea_foundry/weak_anchor_executor.py",
+        "class": "WeakAnchorProductionEngine",
+    }:
+        raise PilotProtocolError("architecture production executor binding changed")
+    if "DEFERRED" in json.dumps(architecture) or "FUTURE" in json.dumps(architecture):
+        raise PilotProtocolError("architecture retained a deferred production binding")
     if data["capability"]["capability_id"] != "CAP-QWEN3-0.6B-GGUF-Q8-0-001":
         raise PilotProtocolError("weak-anchor capability changed")
     model = data["capability"]["model"]
@@ -881,6 +891,17 @@ class WeakAnchorProductionEngine(PilotExecutionEngine):
             "18-seed plus nine-variant surface?"
         )
         record["parameters"]["case_count_per_attempt"] = 27
+        inherited_linked_limitation = (
+            "The linked condition is reported separately and is not aggregated."
+        )
+        record["limitations"] = [
+            limitation
+            for limitation in record["limitations"]
+            if limitation != inherited_linked_limitation
+        ]
+        record["limitations"].append(
+            "This is a one-condition experiment; no linked experiment relationship exists."
+        )
         record["case_refs"] = list(protocol.data["corpus"]["case_refs"])
         for result in record["results"]["case_results"]:
             result["case_ref"] = reference_map[result["case_ref"]]

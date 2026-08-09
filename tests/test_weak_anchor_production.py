@@ -19,6 +19,7 @@ from src.aurea_foundry.real_model_pilot import (
     FrozenPilotProtocol,
     INFORMATION_STATE_TOKENS,
     PilotIntegrityError,
+    PilotProtocolError,
     PreflightApproval,
     TransportResult,
     canonical_json_bytes,
@@ -226,6 +227,12 @@ class WeakAnchorProductionTests(unittest.TestCase):
             self.assertEqual(54, len(condition.experiment["results"]["case_results"]))
             self.assertTrue(condition.experiment["repeatability"]["identical_observations"])
             self.assertEqual([], condition.experiment["repeatability"]["related_experiment_refs"])
+            self.assertFalse(
+                any("linked condition" in item.lower() for item in condition.experiment["limitations"])
+            )
+            self.assertTrue(
+                any("one-condition experiment" in item for item in condition.experiment["limitations"])
+            )
             self.assertEqual(2, len(transports))
             observation_ids = [
                 item.execution.observation.observation_id for item in condition.histories
@@ -268,13 +275,22 @@ class WeakAnchorProductionTests(unittest.TestCase):
         ):
             self.assertIn(required, source_files)
         self.assertEqual(
-            "1.0.0",
+            "1.1.0",
             self.protocol.data["supersession"]["historical_protocol_version"],
         )
         self.assertFalse(self.protocol.data["supersession"]["treatment_changed"])
+        v11 = (
+            ROOT
+            / "experiments/qwen3-0.6b-weak-anchor-v1/protocol/"
+            "weak-anchor-production-protocol.v1.1.json"
+        )
+        self.assertEqual(
+            "43c5649de7b6e657f6faee9e0e47f71b4ab7d9d5f1dc891b1e54812040fe8915",
+            hashlib.sha256(v11.read_bytes()).hexdigest(),
+        )
 
     def test_production_protocol_regenerates_byte_identically(self) -> None:
-        from src.freeze_weak_anchor_production_protocol import build_protocol
+        from src.freeze_weak_anchor_production_protocol_v1_2 import build_protocol
 
         regenerated = (
             json.dumps(build_protocol(ROOT), indent=2, ensure_ascii=False).encode("utf-8")
@@ -289,6 +305,32 @@ class WeakAnchorProductionTests(unittest.TestCase):
         self.assertIn('"--approved-protocol-sha256"', source)
         self.assertIn("required=True", source)
         self.assertNotIn("default=", source)
+
+    def test_architecture_production_bindings_are_closed_and_fire(self) -> None:
+        from src.aurea_foundry.weak_anchor_executor import (
+            validate_weak_anchor_production_protocol,
+        )
+
+        architecture = self.protocol.data["architecture"]
+        self.assertEqual(
+            "src/run_weak_anchor_pilot.py", architecture["production_entrypoint"]
+        )
+        self.assertEqual(
+            {
+                "module": "src/aurea_foundry/weak_anchor_executor.py",
+                "class": "WeakAnchorProductionEngine",
+            },
+            architecture["executor"],
+        )
+        mutations = (
+            ("production_entrypoint", "DEFERRED_UNTIL_REVIEW"),
+            ("executor", "FUTURE_WEAK_ANCHOR_EXECUTOR"),
+        )
+        for field, value in mutations:
+            altered = json.loads(json.dumps(self.protocol.data))
+            altered["architecture"][field] = value
+            with self.subTest(field=field), self.assertRaises(PilotProtocolError):
+                validate_weak_anchor_production_protocol(altered)
 
     def test_candidate_failure_paths_fire_through_actual_adapter(self) -> None:
         expected = {
@@ -382,6 +424,18 @@ class WeakAnchorProductionTests(unittest.TestCase):
                 experiment = raised.exception.result.conditions[0].experiment
                 self.assertEqual("FAILED", experiment["status"])
                 self.assertNotIn("repeatability", experiment)
+                self.assertFalse(
+                    any(
+                        "linked condition" in item.lower()
+                        for item in experiment["limitations"]
+                    )
+                )
+                self.assertTrue(
+                    any(
+                        "one-condition experiment" in item
+                        for item in experiment["limitations"]
+                    )
+                )
                 if label != "finalization":
                     self.assertEqual([], experiment["results"]["case_results"])
 

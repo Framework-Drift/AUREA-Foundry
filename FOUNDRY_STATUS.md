@@ -120,8 +120,9 @@ Phase 5 open / weak-anchor production protocol corrected and fully dress-rehears
 - A deterministic no-model rehearsal exercised the real serialization, extraction, observation, assessor, derivation, identity, reference, failure, and Windows path-budget surfaces: 54/54 ORACLE control histories matched. Exact local payload hashes and non-inference runtime probes passed; model/runtime compatibility remains `NOT_TESTED`.
 - The frozen protocol and rehearsal are calibration/design artifacts only. They grant no standing and do not authorize model loading, server startup, inference, experiment history, dossier work, or Phase 6.
 - Corrective review of protocol v1.0 at `e1870efd8f1b5bd7c7174d975944472169596461` retained its accepted one-condition treatment but found it was not execution-ready: no production executor or complete same-path production dress rehearsal existed. Protocol v1.0 remains immutable historical evidence.
-- Production protocol `PILOT-QWEN3-0.6B-WEAK-ANCHOR-V1.1` now binds the separately owned weak-anchor executor, deliberate CLI, all relevant schemas/orchestration/acquisition bytes, one experiment record `EXP-QWEN3-0.6B-WEAK-ANCHOR-PRIMARY-001` beginning at revision 1, and actual generated/durable path geometry.
-- The actual production executor passed an injected-boundary no-model dress rehearsal with 54 histories, schema-valid derivations/experiment record, byte-exact promotion, 904 planned generated/durable paths, and deliberate failure controls. This corrective pass still requires independent review before any real execution can be proposed.
+- Production protocol v1.1 at `33c6e8e042af8453dd0f729a392955833334eb9b` established the accepted production-engine foundation, but independent review found two consistency blockers: stale deferred/future architecture bindings and a false inherited linked-condition limitation in prospective one-condition records. Protocol v1.1 remains immutable reviewed-with-blocker evidence.
+- Corrected protocol `PILOT-QWEN3-0.6B-WEAK-ANCHOR-V1.2` mechanically binds `src/run_weak_anchor_pilot.py`, `src/aurea_foundry/weak_anchor_executor.py`, and `WeakAnchorProductionEngine`; completed and failed prospective records now state one-condition truth and contain no fabricated linked relationship.
+- The actual production executor passed a new injected-boundary v1.2 no-model dress rehearsal with 54 histories, schema-valid derivations/experiment record, byte-exact promotion, 904 planned generated/durable paths, and the complete deliberate failure slate. Protocol v1.2 awaits independent review; no real execution is authorized.
 
 ## Independent schema re-review result
 
@@ -238,7 +239,7 @@ Independent review accepted the exact v1.5 protocol/source identity and separate
 
 ## Not completed
 
-- The weak local anchor acquisition has not yet passed independent acquisition review and establishes identity only, not capability quality.
+- The weak local anchor acquisition passed independent acquisition review at `e4d8f875b99135e676ddcc59a77a18fd4dfe3f5e`; acquisition establishes identity only, not capability quality.
 - Semantic normalization, wrapper acceptance, general substantive-equivalence rules, and production parsing remain unruled.
 - The exact 18-case corpus-validity review is complete at current revisions; future case changes or additions make that review stale and require a new review.
 - Phase 5 remains open; the calibration-hardening review has passed, but the weak-anchor acquisition and any later experiment remain separately gated.
@@ -248,7 +249,7 @@ Independent review accepted the exact v1.5 protocol/source identity and separate
 
 ## Next phase
 
-Independent corrective review of weak-anchor production protocol v1.1 and the actual production-engine dress rehearsal: source binding, external digest order, 18+9 identity topology, governed failure history, exact evidence promotion, and 904-path Windows geometry.
+Independent review of consistency-corrected weak-anchor production protocol v1.2 and its newly versioned actual production-engine dress rehearsal: architecture bindings, one-condition record truth, source binding, external digest order, 18+9 identity topology, governed failure history, exact evidence promotion, and 904-path Windows geometry.
 
 Do not state that real weak-anchor execution is next until this corrective pass is independently accepted. Do not run the weak model, execute seed or metamorphic cases, build constrained decoding, acquire a remote frontier anchor, rerun the 4B pilot, execute revision 3, decide semantic normalization, create a dossier, or advance to Phase 6. No candidate execution is authorized.
 

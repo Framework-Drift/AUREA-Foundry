@@ -1,0 +1,80 @@
+{
+  "rehearsal_id": "REHEARSAL-QWEN3-0.6B-WEAK-ANCHOR-PRODUCTION-V1.2",
+  "rehearsal_version": "1.2.0",
+  "mode": "ACTUAL_PRODUCTION_EXECUTOR_WITH_INJECTED_NON_MODEL_BOUNDARIES",
+  "protocol_id": "PILOT-QWEN3-0.6B-WEAK-ANCHOR-V1.2",
+  "protocol_sha256": "58fe3eaf3ed4782979a2f9278121f9200513bdeea5c0b822459bddca86c37d61",
+  "execution_source_aggregate_sha256": "71b37f47fb3db6c4585e23249be082375c15b656ead38a1981f0299ea573117c",
+  "experiment_id": "EXP-QWEN3-0.6B-WEAK-ANCHOR-PRIMARY-001",
+  "initial_revision": 1,
+  "topology": {
+    "condition_count": 1,
+    "attempt_count": 2,
+    "seed_case_count": 18,
+    "active_variant_count": 9,
+    "items_per_attempt": 27,
+    "successful_history_count": 54
+  },
+  "production_bindings": {
+    "entrypoint": "src/run_weak_anchor_pilot.py",
+    "executor_module": "src/aurea_foundry/weak_anchor_executor.py",
+    "executor_class": "WeakAnchorProductionEngine",
+    "deferred_or_future_binding_present": false
+  },
+  "one_condition_record_truth": {
+    "completed_related_experiment_refs": [],
+    "completed_linked_condition_limitation_present": false,
+    "failed_repeatability_present": false,
+    "failed_linked_condition_limitation_present": false
+  },
+  "production_path_geometry": {
+    "run_id_witness": "WEAK-P5-R1",
+    "planned_generated_and_durable_path_count": 904,
+    "longest_path_characters": 204,
+    "longest_destination": "generated",
+    "longest_surface": "candidate_message",
+    "maximum_absolute_path_characters": 259,
+    "maximum_component_characters": 255
+  },
+  "forced_production_paths": [
+    "ARCHITECTURE_ENTRYPOINT_BINDING_REJECTION",
+    "ARCHITECTURE_EXECUTOR_BINDING_REJECTION",
+    "FAILED_STARTUP",
+    "FAILED_READINESS",
+    "FAILED_TRANSPORT",
+    "FAILED_TIMEOUT",
+    "FAILED_HTTP",
+    "FAILED_EXTRACTION",
+    "FAILED_TRUNCATION",
+    "FAILED_SERVER_TERMINATION",
+    "FAILED_SHUTDOWN",
+    "FAILED_FINALIZATION",
+    "FAILED_PROMOTION",
+    "RESOURCE_MEASUREMENT_NOT_DETERMINABLE_FROM_RECORD",
+    "EXTERNAL_PROTOCOL_DIGEST_REJECTION",
+    "PAYLOAD_IDENTITY_REJECTION",
+    "TRANSFORMED_CASE_SCHEMA_REJECTION",
+    "PATH_BUDGET_REJECTION",
+    "CREATE_ONLY_ROOT_REJECTION",
+    "EXECUTION_ORDER_REJECTION"
+  ],
+  "proofs": {
+    "actual_production_executor_exercised": true,
+    "strict_verbatim_extractor_exercised": true,
+    "nonempty_reasoning_content_rejected": true,
+    "schema_valid_experiment_record": true,
+    "schema_valid_derivations": 54,
+    "promoted_references_resolve_byte_for_byte": true,
+    "model_loaded": false,
+    "model_backed_server_started": false,
+    "candidate_or_remote_api_request_performed": false,
+    "model_runtime_compatibility": "NOT_TESTED"
+  },
+  "standing": {
+    "candidate_experiment_record": false,
+    "grants_standing": false,
+    "authorizes_real_execution": false,
+    "authorizes_dossier": false
+  },
+  "history_statement": "Protocol v1.0, protocol v1.1, and rehearsal v1 remain immutable. This consistency-corrected rehearsal creates no candidate experiment result."
+}
