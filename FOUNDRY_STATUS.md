@@ -4,7 +4,7 @@
 
 Phase 5 — COMPLETE / calibration stopping criterion satisfied
 
-Phase 6 — NEXT / First capability dossier
+Phase 6 — NEXT / First capability dossier blocked pending independent dossier-schema v2 review
 
 ## Remote repository
 
@@ -27,6 +27,7 @@ Phase 6 — NEXT / First capability dossier
 - `requirements-dev.txt` includes runtime requirements and currently adds no development-only package.
 - Durable operational roadmap established in `FOUNDRY_BUILD_PATH.md`.
 - Versioned JSON Schema foundations established for capability manifests, experiment records, derivation chains, capability dossiers, capability-evaluation cases, and AUREA evaluation cases.
+- Capability-dossier schema v2 corrects representability defects exposed by accepted Phase-5 history: explicit unavailable failure derivation provenance, exact experiment-revision-scoped repeatability, and measured-or-unavailable resource evidence. Schema v1 remains immutable historical evidence; v2 awaits independent review before any dossier is created.
 - The AUREA evaluation-case schema remains anchored to the live Ruling 77 runner field surface without copying its governed path or fact vocabularies.
 - Schema validation uses the real Draft 2020-12 `jsonschema` validator while retaining separate semantic fires-controls for cross-step derivation properties.
 - Pre-acquisition manifests can record an explicit unresolved hash without fabrication; acquired artifacts require a concrete hash.
@@ -257,6 +258,7 @@ Independent review accepted the exact v1.5 protocol/source identity and separate
 - Semantic normalization, wrapper acceptance, general substantive-equivalence rules, and production parsing remain unruled.
 - The exact 18-case corpus-validity review is complete at current revisions; future case changes or additions make that review stale and require a new review.
 - No capability dossier has been created.
+- First dossier creation is blocked pending independent review of capability-dossier schema v2; this prerequisite does not reopen Phase 1 or Phase 5.
 - No AUREA integration exists.
 - No external AUREA evaluation case has been authored.
 
@@ -270,6 +272,6 @@ Constrained decoding is not required to calibrate the current instrument. Any fu
 
 ## Next phase
 
-Phase 6 — First capability dossier. This is a roadmap transition only: Phase 6 is not implemented, no dossier is created by this closeout, and no capability has gained standing. Candidate-role, BAR, admission, trust, corroboration, arbitration, integration, and dossier-schema decisions remain outside this pass.
+Phase 6 — First capability dossier remains next. Creation is blocked pending independent review of capability-dossier schema v2. This schema representability correction was discovered by accepted real Phase-5 history; it does not reopen Phase 1 or Phase 5, create a dossier, or grant capability standing. Candidate-role, BAR, admission, trust, corroboration, arbitration, and integration decisions remain outside this pass.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.

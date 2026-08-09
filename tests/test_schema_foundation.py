@@ -18,7 +18,8 @@ SCHEMA_FILES = {
     "capability_manifest": "capability-manifest.v1.schema.json",
     "experiment_record": "experiment-record.v1.schema.json",
     "derivation_chain": "derivation-chain.v1.schema.json",
-    "capability_dossier": "capability-dossier.v1.schema.json",
+    "capability_dossier_v1": "capability-dossier.v1.schema.json",
+    "capability_dossier_v2": "capability-dossier.v2.schema.json",
     "capability_case": "capability-evaluation-case.v1.schema.json",
     "aurea_case": "aurea-evaluation-case.ruling77.v1.schema.json",
 }
@@ -103,6 +104,14 @@ def _assert_derivation_preserves_upstream(chain: dict[str, Any]) -> None:
                     f"{step['step_id']} changed {upstream_id} from "
                     f"{actual_status} to {preserved_status}"
                 )
+
+
+def _assert_repeatability_scopes_are_unique(dossier: dict[str, Any]) -> None:
+    """Refuse two repeatability summaries for one experiment revision."""
+
+    scopes = [record["experiment_ref"] for record in dossier["repeatability"]]
+    if len(scopes) != len(set(scopes)):
+        raise AssertionError("repeatability scopes must be unique experiment histories")
 
 
 def _synthetic_records() -> dict[str, dict[str, Any]]:
@@ -250,7 +259,7 @@ def _synthetic_records() -> dict[str, dict[str, Any]]:
                 },
             },
         },
-        "capability_dossier": {
+        "capability_dossier_v1": {
             "schema_version": "1.0.0",
             "dossier_id": "DOS-SYNTHETIC-001",
             "revision": 1,
@@ -278,6 +287,87 @@ def _synthetic_records() -> dict[str, dict[str, Any]]:
                 "notes": "Synthetic single-attempt fixture.",
             },
             "candidate_roles": ["candidate synthetic formatter"],
+            "prohibited_roles": ["truth arbiter"],
+            "bar_implications": {"status": "NOT_ASSESSED", "items": []},
+            "derivation_chain_refs": ["DERIV-SYNTHETIC-001"],
+            "standing": {
+                "admitted_to_aurea": False,
+                "score_exportable_to_arbitration": False,
+                "trust_weight_exportable": False,
+                "corroboration_weight_exportable": False,
+            },
+        },
+        "capability_dossier_v2": {
+            "schema_version": "2.0.0",
+            "dossier_id": "DOS-SYNTHETIC-V2-001",
+            "revision": 1,
+            "capability_ref": "CAP-SYNTHETIC-001",
+            "manifest_ref": "manifest:CAP-SYNTHETIC-001",
+            "evidence": {
+                "experiment_refs": [
+                    "EXP-SYNTHETIC-COMPLETED-001@1",
+                    "EXP-SYNTHETIC-FAILED-001@1",
+                ],
+                "case_refs": ["CEC-SYNTHETIC-001"],
+                "artifact_refs": ["ART-SYNTHETIC-001"],
+            },
+            "failures": [
+                {
+                    "failure_ref": "FAIL-SYNTHETIC-DERIVED-001",
+                    "experiment_ref": "EXP-SYNTHETIC-COMPLETED-001@1",
+                    "case_ref": "CEC-SYNTHETIC-001",
+                    "description": "A candidate-derived failure with provenance.",
+                    "derivation_chain_refs": ["DERIV-SYNTHETIC-001"],
+                },
+                {
+                    "failure_ref": "FAIL-SYNTHETIC-PROCEDURE-001",
+                    "experiment_ref": "EXP-SYNTHETIC-FAILED-001@1",
+                    "case_ref": "CEC-SYNTHETIC-001",
+                    "description": "A pre-derivation procedure failure.",
+                    "derivation_chain_refs": {
+                        "state": "NOT_DETERMINABLE_FROM_RECORD",
+                        "reason": "The procedure failed before candidate derivation existed.",
+                    },
+                },
+            ],
+            "resource_use": [
+                {
+                    "resource": "candidate invocation duration",
+                    "observation_state": "MEASURED",
+                    "value": 1,
+                    "unit": "ms",
+                    "experiment_ref": "EXP-SYNTHETIC-COMPLETED-001@1",
+                    "measurement_ref": "MEAS-SYNTHETIC-DURATION-001",
+                },
+                {
+                    "resource": "peak process-attributable Vulkan VRAM",
+                    "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+                    "value": {
+                        "state": "NOT_DETERMINABLE_FROM_RECORD",
+                        "reason": "No reviewed process-attributable VRAM surface exists.",
+                    },
+                    "unit": "bytes",
+                    "experiment_ref": "EXP-SYNTHETIC-COMPLETED-001@1",
+                    "measurement_ref": "MEAS-SYNTHETIC-VRAM-001",
+                },
+            ],
+            "repeatability": [
+                {
+                    "experiment_ref": "EXP-SYNTHETIC-COMPLETED-001@1",
+                    "assessment": "REPEATED_IDENTICALLY",
+                    "attempt_count": 2,
+                    "notes": "Two accepted attempts were identical within this condition.",
+                },
+                {
+                    "experiment_ref": "EXP-SYNTHETIC-FAILED-001@1",
+                    "assessment": {
+                        "state": "NOT_DETERMINABLE_FROM_RECORD",
+                        "reason": "The procedure failed before repeatability was established.",
+                    },
+                    "notes": "No cross-condition repeatability is inferred.",
+                },
+            ],
+            "candidate_roles": [],
             "prohibited_roles": ["truth arbiter"],
             "bar_implications": {"status": "NOT_ASSESSED", "items": []},
             "derivation_chain_refs": ["DERIV-SYNTHETIC-001"],
@@ -372,13 +462,27 @@ class SchemaFoundationTests(unittest.TestCase):
                 "derivation_chain_id",
                 "steps",
             },
-            "capability_dossier": {
+            "capability_dossier_v1": {
                 "schema_version",
                 "dossier_id",
                 "capability_ref",
                 "evidence",
                 "failures",
                 "measured_resource_use",
+                "repeatability",
+                "candidate_roles",
+                "prohibited_roles",
+                "bar_implications",
+                "derivation_chain_refs",
+                "standing",
+            },
+            "capability_dossier_v2": {
+                "schema_version",
+                "dossier_id",
+                "capability_ref",
+                "evidence",
+                "failures",
+                "resource_use",
                 "repeatability",
                 "candidate_roles",
                 "prohibited_roles",
@@ -403,7 +507,8 @@ class SchemaFoundationTests(unittest.TestCase):
                 self.assertEqual(
                     schema["$schema"], "https://json-schema.org/draft/2020-12/schema"
                 )
-                self.assertIn(":1.0.0", schema["$id"])
+                expected_version = "2.0.0" if name == "capability_dossier_v2" else "1.0.0"
+                self.assertIn(f":{expected_version}", schema["$id"])
                 self.assertEqual(schema["type"], "object")
                 self.assertIs(schema["additionalProperties"], False)
                 self.assertTrue(expected_required[name].issubset(set(schema["required"])))
@@ -606,22 +711,228 @@ class SchemaFoundationTests(unittest.TestCase):
             _validate(schema, unresolved_started_at)
 
     def test_dossier_standing_and_export_flags_cannot_be_true(self) -> None:
-        schema = self.schemas["capability_dossier"]
-        standing_schema = schema["properties"]["standing"]
         expected_flags = {
             "admitted_to_aurea",
             "score_exportable_to_arbitration",
             "trust_weight_exportable",
             "corroboration_weight_exportable",
         }
-        self.assertEqual(set(standing_schema["properties"]), expected_flags)
-        for flag in expected_flags:
-            self.assertIs(standing_schema["properties"][flag]["const"], False)
+        for dossier_name in ("capability_dossier_v1", "capability_dossier_v2"):
+            schema = self.schemas[dossier_name]
+            standing_schema = schema["properties"]["standing"]
+            self.assertEqual(set(standing_schema["properties"]), expected_flags)
+            for flag in expected_flags:
+                self.assertIs(standing_schema["properties"][flag]["const"], False)
 
-            fires_control = copy.deepcopy(self.records["capability_dossier"])
-            fires_control["standing"][flag] = True
-            with self.assertRaises(ValidationError):
-                _validate(schema, fires_control)
+                fires_control = copy.deepcopy(self.records[dossier_name])
+                fires_control["standing"][flag] = True
+                with self.assertRaises(ValidationError):
+                    _validate(schema, fires_control)
+
+    def test_dossier_v2_failure_derivation_provenance_is_honest(self) -> None:
+        schema = self.schemas["capability_dossier_v2"]
+        dossier = self.records["capability_dossier_v2"]
+        _validate(schema, dossier)
+
+        self.assertIsInstance(dossier["failures"][0]["derivation_chain_refs"], list)
+        self.assertEqual(
+            dossier["failures"][1]["derivation_chain_refs"]["state"],
+            "NOT_DETERMINABLE_FROM_RECORD",
+        )
+
+        disguised_missing = copy.deepcopy(dossier)
+        disguised_missing["failures"][1]["derivation_chain_refs"] = []
+        with self.assertRaises(ValidationError):
+            _validate(schema, disguised_missing)
+
+        missing_reason = copy.deepcopy(dossier)
+        del missing_reason["failures"][1]["derivation_chain_refs"]["reason"]
+        with self.assertRaises(ValidationError):
+            _validate(schema, missing_reason)
+
+    def test_dossier_v2_repeatability_is_scoped_to_one_exact_history(self) -> None:
+        schema = self.schemas["capability_dossier_v2"]
+        dossier = self.records["capability_dossier_v2"]
+        refs = [item["experiment_ref"] for item in dossier["repeatability"]]
+        self.assertEqual(len(refs), len(set(refs)))
+        self.assertTrue(all("@" in ref for ref in refs))
+        _validate(schema, dossier)
+        _assert_repeatability_scopes_are_unique(dossier)
+
+        apparent_aggregate = copy.deepcopy(dossier)
+        apparent_aggregate["repeatability"][0]["experiment_ref"] = refs
+        with self.assertRaises(ValidationError):
+            _validate(schema, apparent_aggregate)
+
+        missing_revision = copy.deepcopy(dossier)
+        missing_revision["repeatability"][0]["experiment_ref"] = (
+            "EXP-SYNTHETIC-COMPLETED-001"
+        )
+        with self.assertRaises(ValidationError):
+            _validate(schema, missing_revision)
+
+        collapsed_duplicate = copy.deepcopy(dossier)
+        collapsed_duplicate["repeatability"][1]["experiment_ref"] = refs[0]
+        collapsed_duplicate["repeatability"][1]["notes"] = "Different wording."
+        _validate(schema, collapsed_duplicate)
+        with self.assertRaises(AssertionError):
+            _assert_repeatability_scopes_are_unique(collapsed_duplicate)
+
+    def test_dossier_v2_resource_evidence_separates_measured_and_missing(self) -> None:
+        schema = self.schemas["capability_dossier_v2"]
+        dossier = self.records["capability_dossier_v2"]
+        _validate(schema, dossier)
+        measured, unavailable = dossier["resource_use"]
+        self.assertIsInstance(measured["value"], (int, float))
+        self.assertEqual(
+            unavailable["value"]["state"], "NOT_DETERMINABLE_FROM_RECORD"
+        )
+
+        fabricated_zero = copy.deepcopy(dossier)
+        fabricated_zero["resource_use"][1]["value"] = 0
+        with self.assertRaises(ValidationError):
+            _validate(schema, fabricated_zero)
+
+        measured_boolean = copy.deepcopy(dossier)
+        measured_boolean["resource_use"][0]["value"] = True
+        with self.assertRaises(ValidationError):
+            _validate(schema, measured_boolean)
+
+        prohibited_numeric_authority_fields = {
+            "arbitration_weight",
+            "capability_ranking",
+            "collapse_pressure",
+            "confidence",
+            "corroboration_weight",
+            "trust_weight",
+        }
+        self.assertFalse(
+            prohibited_numeric_authority_fields & _declared_property_names(schema)
+        )
+
+    def test_qwen3_4b_history_classes_are_representable_without_a_dossier(self) -> None:
+        records_root = REPOSITORY_ROOT / "experiments" / "qwen3-4b-pilot-v1" / "records"
+        record_paths = [
+            records_root
+            / "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001"
+            / "revision-1"
+            / "experiment-record.v1.json",
+            records_root
+            / "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001"
+            / "revision-2"
+            / "experiment-record.v1.json",
+            records_root
+            / "EXP-QWEN3-4B-FOUNDATION-TEMPZERO-001"
+            / "revision-1"
+            / "experiment-record.v1.json",
+            records_root
+            / "EXP-QWEN3-4B-FOUNDATION-TEMPZERO-001"
+            / "revision-2"
+            / "experiment-record.v1.json",
+        ]
+        histories = [
+            json.loads(path.read_text(encoding="utf-8")) for path in record_paths
+        ]
+        by_ref = {
+            f"{record['experiment_id']}@{record['revision']}": record
+            for record in histories
+        }
+        failed_ref = "EXP-QWEN3-4B-FOUNDATION-TEMPZERO-001@1"
+        failed = by_ref[failed_ref]
+        self.assertEqual(failed["status"], "FAILED")
+        self.assertNotIn("repeatability", failed)
+
+        witness = copy.deepcopy(self.records["capability_dossier_v2"])
+        witness["evidence"]["experiment_refs"] = list(by_ref)
+        source_failure = failed["results"]["failures"][0]
+        witness["failures"] = [
+            {
+                "failure_ref": source_failure["failure_id"],
+                "experiment_ref": failed_ref,
+                "case_ref": source_failure["case_ref"],
+                "description": source_failure["description"],
+                "derivation_chain_refs": source_failure["derivation_chain_refs"],
+            }
+        ]
+        witness["repeatability"] = []
+        for experiment_ref, record in by_ref.items():
+            if record["status"] == "COMPLETED":
+                repeatability = record["repeatability"]
+                witness["repeatability"].append(
+                    {
+                        "experiment_ref": experiment_ref,
+                        "assessment": (
+                            "REPEATED_IDENTICALLY"
+                            if repeatability["identical_observations"]
+                            else "REPEATED_WITH_VARIATION"
+                        ),
+                        "attempt_count": repeatability["attempt_count"],
+                        "notes": repeatability["variation_notes"],
+                    }
+                )
+            else:
+                witness["repeatability"].append(
+                    {
+                        "experiment_ref": experiment_ref,
+                        "assessment": {
+                            "state": "NOT_DETERMINABLE_FROM_RECORD",
+                            "reason": "The accepted failed procedure did not establish repeatability.",
+                        },
+                        "notes": "Unavailable for this exact failed experiment revision.",
+                    }
+                )
+
+        completed_ref = "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2"
+        completed_measurements = by_ref[completed_ref]["results"]["measurements"]
+        measured_names = {
+            "candidate invocation duration",
+            "server PeakWorkingSetSize",
+            "server PrivateUsage",
+        }
+        measured_sources = [
+            next(
+                measurement
+                for measurement in completed_measurements
+                if measurement["name"] == name
+            )
+            for name in sorted(measured_names)
+        ]
+        missing_source = next(
+            measurement
+            for measurement in completed_measurements
+            if measurement["name"] == "peak process-attributable Vulkan VRAM"
+        )
+        witness["resource_use"] = [
+            {
+                "resource": measured_source["name"],
+                "observation_state": "MEASURED",
+                "value": measured_source["value"],
+                "unit": measured_source["unit"],
+                "experiment_ref": completed_ref,
+                "measurement_ref": measured_source["measurement_id"],
+            }
+            for measured_source in measured_sources
+        ] + [
+            {
+                "resource": missing_source["name"],
+                "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+                "value": {
+                    "state": "NOT_DETERMINABLE_FROM_RECORD",
+                    "reason": missing_source["unit"]["reason"],
+                },
+                "unit": missing_source["unit"],
+                "experiment_ref": completed_ref,
+                "measurement_ref": missing_source["measurement_id"],
+            },
+        ]
+        witness["derivation_chain_refs"] = by_ref[
+            "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2"
+        ]["derivation_chain_refs"]
+        _validate(self.schemas["capability_dossier_v2"], witness)
+        _assert_repeatability_scopes_are_unique(witness)
+        self.assertFalse(
+            (REPOSITORY_ROOT / "dossiers" / "DOS-QWEN3-4B-001.json").exists()
+        )
 
     def test_capability_and_experiment_records_reject_authority_fields(self) -> None:
         for name in ("capability_manifest", "experiment_record"):

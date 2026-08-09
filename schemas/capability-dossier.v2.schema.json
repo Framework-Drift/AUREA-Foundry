@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aurea-foundry:schema:capability-dossier:2.0.0",
+  "title": "AUREA Foundry Capability Dossier v2",
+  "description": "A durable evidence record for a capability. Version 2 preserves unavailable derivation provenance, experiment-scoped repeatability, and measured-or-unavailable resource evidence. A dossier records evidence and cannot grant AUREA standing or export weights.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "dossier_id",
+    "revision",
+    "capability_ref",
+    "manifest_ref",
+    "evidence",
+    "failures",
+    "resource_use",
+    "repeatability",
+    "candidate_roles",
+    "prohibited_roles",
+    "bar_implications",
+    "derivation_chain_refs",
+    "standing"
+  ],
+  "properties": {
+    "schema_version": {"const": "2.0.0"},
+    "dossier_id": {"$ref": "#/$defs/nonempty_string"},
+    "revision": {"type": "integer", "minimum": 1},
+    "capability_ref": {"$ref": "#/$defs/nonempty_string"},
+    "manifest_ref": {"$ref": "#/$defs/nonempty_string"},
+    "evidence": {"$ref": "#/$defs/evidence"},
+    "failures": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/failure"}
+    },
+    "resource_use": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/resource_evidence"}
+    },
+    "repeatability": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/repeatability_record"}
+    },
+    "candidate_roles": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/nonempty_string"}
+    },
+    "prohibited_roles": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/nonempty_string"}
+    },
+    "bar_implications": {"$ref": "#/$defs/bar_implications"},
+    "derivation_chain_refs": {"$ref": "#/$defs/nonempty_refs"},
+    "limitations": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/nonempty_string"}
+    },
+    "standing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "admitted_to_aurea",
+        "score_exportable_to_arbitration",
+        "trust_weight_exportable",
+        "corroboration_weight_exportable"
+      ],
+      "properties": {
+        "admitted_to_aurea": {"const": false},
+        "score_exportable_to_arbitration": {"const": false},
+        "trust_weight_exportable": {"const": false},
+        "corroboration_weight_exportable": {"const": false}
+      }
+    }
+  },
+  "$defs": {
+    "nonempty_string": {"type": "string", "minLength": 1},
+    "experiment_history_ref": {
+      "type": "string",
+      "pattern": "^.+@[1-9][0-9]*$"
+    },
+    "nonempty_refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/nonempty_string"}
+    },
+    "missing_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "reason"],
+      "properties": {
+        "state": {
+          "enum": ["ABSENT", "UNKNOWN", "AMBIGUOUS", "NOT_DETERMINABLE_FROM_RECORD"]
+        },
+        "reason": {"$ref": "#/$defs/nonempty_string"}
+      }
+    },
+    "not_determinable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "reason"],
+      "properties": {
+        "state": {"const": "NOT_DETERMINABLE_FROM_RECORD"},
+        "reason": {"$ref": "#/$defs/nonempty_string"}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["experiment_refs", "case_refs", "artifact_refs"],
+      "properties": {
+        "experiment_refs": {"$ref": "#/$defs/nonempty_refs"},
+        "case_refs": {"$ref": "#/$defs/nonempty_refs"},
+        "artifact_refs": {"$ref": "#/$defs/nonempty_refs"}
+      }
+    },
+    "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["failure_ref", "experiment_ref", "case_ref", "description", "derivation_chain_refs"],
+      "properties": {
+        "failure_ref": {"$ref": "#/$defs/nonempty_string"},
+        "experiment_ref": {"$ref": "#/$defs/experiment_history_ref"},
+        "case_ref": {
+          "oneOf": [
+            {"$ref": "#/$defs/nonempty_string"},
+            {"$ref": "#/$defs/missing_state"}
+          ]
+        },
+        "description": {"$ref": "#/$defs/nonempty_string"},
+        "derivation_chain_refs": {
+          "oneOf": [
+            {"$ref": "#/$defs/nonempty_refs"},
+            {"$ref": "#/$defs/not_determinable"}
+          ]
+        }
+      }
+    },
+    "measured_resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resource", "observation_state", "value", "unit", "experiment_ref", "measurement_ref"],
+      "properties": {
+        "resource": {"$ref": "#/$defs/nonempty_string"},
+        "observation_state": {"const": "MEASURED"},
+        "value": {"type": "number"},
+        "unit": {"$ref": "#/$defs/nonempty_string"},
+        "experiment_ref": {"$ref": "#/$defs/experiment_history_ref"},
+        "measurement_ref": {"$ref": "#/$defs/nonempty_string"}
+      }
+    },
+    "unavailable_resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resource", "observation_state", "value", "unit", "experiment_ref", "measurement_ref"],
+      "properties": {
+        "resource": {"$ref": "#/$defs/nonempty_string"},
+        "observation_state": {"const": "NOT_DETERMINABLE_FROM_RECORD"},
+        "value": {"$ref": "#/$defs/not_determinable"},
+        "unit": {
+          "oneOf": [
+            {"$ref": "#/$defs/nonempty_string"},
+            {"$ref": "#/$defs/not_determinable"}
+          ]
+        },
+        "experiment_ref": {"$ref": "#/$defs/experiment_history_ref"},
+        "measurement_ref": {"$ref": "#/$defs/nonempty_string"}
+      }
+    },
+    "resource_evidence": {
+      "oneOf": [
+        {"$ref": "#/$defs/measured_resource"},
+        {"$ref": "#/$defs/unavailable_resource"}
+      ]
+    },
+    "repeatability_assessed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["experiment_ref", "assessment", "attempt_count", "notes"],
+      "properties": {
+        "experiment_ref": {"$ref": "#/$defs/experiment_history_ref"},
+        "assessment": {
+          "enum": ["REPEATED_IDENTICALLY", "REPEATED_WITH_VARIATION", "NOT_REPEATED"]
+        },
+        "attempt_count": {"type": "integer", "minimum": 1},
+        "notes": {"$ref": "#/$defs/nonempty_string"}
+      }
+    },
+    "repeatability_unavailable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["experiment_ref", "assessment", "notes"],
+      "properties": {
+        "experiment_ref": {"$ref": "#/$defs/experiment_history_ref"},
+        "assessment": {"$ref": "#/$defs/not_determinable"},
+        "notes": {"$ref": "#/$defs/nonempty_string"}
+      }
+    },
+    "repeatability_record": {
+      "oneOf": [
+        {"$ref": "#/$defs/repeatability_assessed"},
+        {"$ref": "#/$defs/repeatability_unavailable"}
+      ]
+    },
+    "bar_implication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bar_reference", "statement", "experiment_refs", "derivation_chain_refs"],
+      "properties": {
+        "bar_reference": {"$ref": "#/$defs/nonempty_string"},
+        "statement": {"$ref": "#/$defs/nonempty_string"},
+        "experiment_refs": {"$ref": "#/$defs/nonempty_refs"},
+        "derivation_chain_refs": {"$ref": "#/$defs/nonempty_refs"}
+      }
+    },
+    "bar_implications": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "items"],
+      "properties": {
+        "status": {"enum": ["RECORDED", "NONE_IDENTIFIED", "NOT_ASSESSED", "NOT_APPLICABLE"]},
+        "items": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/bar_implication"}
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"const": "RECORDED"}}, "required": ["status"]},
+          "then": {"properties": {"items": {"minItems": 1}}},
+          "else": {"properties": {"items": {"maxItems": 0}}}
+        }
+      ]
+    }
+  }
+}
