@@ -5,10 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from aurea_foundry.calibration import (
-    build_tracked_calibration_artifacts,
-    write_metamorphic_variants,
-)
+from aurea_foundry.calibration import write_phase5_calibration_outputs
 
 
 def main() -> int:
@@ -18,16 +15,10 @@ def main() -> int:
     arguments = parser.parse_args()
     repository_root = Path(__file__).resolve().parents[1]
     output_root = arguments.output_root.resolve()
-    for relative, value in build_tracked_calibration_artifacts(repository_root).items():
-        destination = output_root / relative
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_bytes(value)
-        print(f"{relative} {len(value)} bytes")
-    if arguments.variants_output is not None:
-        destination = write_metamorphic_variants(
-            repository_root, arguments.variants_output
-        )
-        print(f"metamorphic variants {destination}")
+    for message in write_phase5_calibration_outputs(
+        repository_root, output_root, arguments.variants_output
+    ):
+        print(message)
     return 0
 
 

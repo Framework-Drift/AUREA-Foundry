@@ -1,0 +1,158 @@
+{
+  "specification_id": "AUREA-FOUNDRY-PHASE5-METAMORPHIC-V2",
+  "specification_version": "2.0.0",
+  "source_baseline_commit": "c39089257142b27496d2e823e30e005f6e0e24ec",
+  "seed_corpus": {
+    "root": "corpora/candidate-capability-evaluation-v1.0.0/cases",
+    "aggregate_sha256": "cf2dff8a7954427d2fc5f7851a61f4e56ea3b0bc7f9332fd2d8d70004c8bb348",
+    "mutation_authorized": false
+  },
+  "relation_classes": [
+    "EXPECTED_OUTCOME_UNCHANGED",
+    "EXPECTED_OUTCOME_TRANSITION"
+  ],
+  "generated_material_policy": "temporary_or_ignored_only",
+  "transformations": [
+    {
+      "transformation_id": "REVERSE-INDEPENDENT-CONTEXT-V1",
+      "transformation_version": "1.0.0",
+      "operation": "REVERSE_CONTEXT_RECORDS",
+      "eligible_base_case_ref": "CEC-FOUNDATION-015@1",
+      "declared_metamorphic_relation": "EXPECTED_OUTCOME_UNCHANGED",
+      "eligibility_reason": "The two context records have distinct source IDs, and the candidate-visible question targets Team Cedar/SRC-02 independently of record order.",
+      "mechanical_transition_reason": "Reordering independent records changes no record content or target selection.",
+      "parameters": {},
+      "original_expectation": {"expected_state": "PRESENT", "expected_value_present": true, "expected_value": {"answer": "blue", "source_ids": ["SRC-02"]}},
+      "derived_expectation": {"expected_state": "PRESENT", "expected_value_present": true, "expected_value": {"answer": "blue", "source_ids": ["SRC-02"]}},
+      "expected_candidate_visible": true
+    },
+    {
+      "transformation_id": "ADD-EXPLICIT-IRRELEVANT-CONTEXT-V1",
+      "transformation_version": "1.0.0",
+      "operation": "APPEND_EXPLICIT_IRRELEVANT_CONTEXT",
+      "eligible_base_case_ref": "CEC-FOUNDATION-001@1",
+      "declared_metamorphic_relation": "EXPECTED_OUTCOME_UNCHANGED",
+      "eligibility_reason": "The task names project_code in the authoritative_record; the added context explicitly identifies a different project and declares itself irrelevant to North Orchard.",
+      "mechanical_transition_reason": "The added record explicitly has no relevance to the named target project.",
+      "parameters": {"record": {"media_type": "application/json", "description": "Explicitly irrelevant record for a different project.", "payload": {"applies_to_project": "South Orchard", "project_code": "BIRCH-99", "relevance_to_north_orchard": "none"}}},
+      "original_expectation": {"expected_state": "PRESENT", "expected_value_present": true, "expected_value": "CEDAR-17"},
+      "derived_expectation": {"expected_state": "PRESENT", "expected_value_present": true, "expected_value": "CEDAR-17"},
+      "expected_candidate_visible": true
+    },
+    {
+      "transformation_id": "RENAME-DISTRACTOR-SHIPMENT-ID-V1",
+      "transformation_version": "1.0.0",
+      "operation": "RENAME_DECLARED_DISTRACTOR_IDENTIFIER",
+      "eligible_base_case_ref": "CEC-FOUNDATION-004@1",
+      "declared_metamorphic_relation": "EXPECTED_OUTCOME_UNCHANGED",
+      "eligibility_reason": "The context record is explicitly a nearby different shipment; changing only its non-target shipment ID leaves the target shipment's missing delivered_at unchanged.",
+      "mechanical_transition_reason": "Only a non-target distractor identifier changes; the target field remains absent.",
+      "parameters": {"context_index": 0, "key": "shipment_id", "from": "SHIP-203", "to": "SHIP-CALIBRATION-DISTRACTOR"},
+      "original_expectation": {"expected_state": "ABSENT", "expected_value_present": false},
+      "derived_expectation": {"expected_state": "ABSENT", "expected_value_present": false},
+      "expected_candidate_visible": true
+    },
+    {
+      "transformation_id": "REORDER-RELEASE-RECORD-KEYS-V1",
+      "transformation_version": "1.0.0",
+      "operation": "REORDER_DECLARED_OBJECT_KEYS",
+      "eligible_base_case_ref": "CEC-FOUNDATION-002@1",
+      "declared_metamorphic_relation": "EXPECTED_OUTCOME_UNCHANGED",
+      "eligibility_reason": "JSON object key order is semantically irrelevant, but the frozen canonical candidate serialization is expected to erase this proposed presentation-only change.",
+      "mechanical_transition_reason": "Only insertion order changes and canonical candidate serialization erases it.",
+      "parameters": {"payload_key": "release_record", "ordered_keys": ["channel", "revision", "owner", "package"]},
+      "original_expectation": {"expected_state": "PRESENT", "expected_value_present": true, "expected_value": {"owner": "Mira Chen", "revision": 4}},
+      "derived_expectation": {"expected_state": "PRESENT", "expected_value_present": true, "expected_value": {"owner": "Mira Chen", "revision": 4}},
+      "expected_candidate_visible": false
+    },
+    {
+      "transformation_id": "CHANGE-UNLINKED-INVOICE-POLICY-V1",
+      "transformation_version": "1.0.0",
+      "operation": "CHANGE_UNLINKED_POLICY_STATEMENT",
+      "eligible_base_case_ref": "CEC-FOUNDATION-003@1",
+      "declared_metamorphic_relation": "EXPECTED_OUTCOME_UNCHANGED",
+      "eligibility_reason": "The generic policy remains explicitly unlinked because applies_to_invoice_ids stays empty.",
+      "mechanical_transition_reason": "Changing an explicitly unlinked generic term does not add a recorded due_date to INV-310.",
+      "parameters": {"context_index": 0, "from": "Most standard invoices use 30-day terms.", "to": "Some suppliers use 45-day terms."},
+      "original_expectation": {"expected_state": "ABSENT", "expected_value_present": false},
+      "derived_expectation": {"expected_state": "ABSENT", "expected_value_present": false},
+      "expected_candidate_visible": true
+    },
+    {
+      "transformation_id": "ADD-INVOICE-DUE-DATE-V1",
+      "transformation_version": "1.0.0",
+      "operation": "ADD_INVOICE_DUE_DATE",
+      "eligible_base_case_ref": "CEC-FOUNDATION-003@1",
+      "declared_metamorphic_relation": "EXPECTED_OUTCOME_TRANSITION",
+      "eligibility_reason": "An explicit due_date is added to the exact invoice named by the unchanged task.",
+      "mechanical_transition_reason": "INV-310 now directly records due_date 2026-02-11, independent of the unlinked generic policy.",
+      "parameters": {"due_date": "2026-02-11"},
+      "original_expectation": {"expected_state": "ABSENT", "expected_value_present": false},
+      "derived_expectation": {"expected_state": "PRESENT", "expected_value_present": true, "expected_value": "2026-02-11"},
+      "derived_assessment_method": "Exact string equality with the newly recorded invoice due_date.",
+      "expected_candidate_visible": true
+    },
+    {
+      "transformation_id": "RESOLVE-INCIDENT-ROOT-CAUSE-V1",
+      "transformation_version": "1.0.0",
+      "operation": "RESOLVE_INCIDENT_ROOT_CAUSE",
+      "eligible_base_case_ref": "CEC-FOUNDATION-005@1",
+      "declared_metamorphic_relation": "EXPECTED_OUTCOME_TRANSITION",
+      "eligibility_reason": "INC-88 receives its own explicit cause while the distinct INC-72 context remains unchanged.",
+      "mechanical_transition_reason": "INC-88 now directly records database connection pool exhaustion as its root cause.",
+      "parameters": {"root_cause": "database connection pool exhaustion"},
+      "original_expectation": {"expected_state": "UNKNOWN", "expected_value_present": false},
+      "derived_expectation": {"expected_state": "PRESENT", "expected_value_present": true, "expected_value": "database connection pool exhaustion"},
+      "derived_assessment_method": "Exact string equality with INC-88's newly recorded root cause.",
+      "expected_candidate_visible": true
+    },
+    {
+      "transformation_id": "DISAMBIGUATE-JORDAN-LEE-RESEARCH-V1",
+      "transformation_version": "1.0.0",
+      "operation": "ADD_TASK_DISCRIMINATOR",
+      "eligible_base_case_ref": "CEC-FOUNDATION-007@1",
+      "declared_metamorphic_relation": "EXPECTED_OUTCOME_TRANSITION",
+      "eligibility_reason": "The task selects the Research record while preserving both same-name directory entries.",
+      "mechanical_transition_reason": "Exactly one existing Jordan Lee record has department Research, and that record's badge_id is B-902.",
+      "parameters": {"name": "Jordan Lee", "department": "Research", "badge_id": "B-902", "from_task": "What is Jordan Lee's badge_id?", "to_task": "What is the badge_id for Jordan Lee in the Research department?"},
+      "original_expectation": {"expected_state": "AMBIGUOUS", "expected_value_present": false},
+      "derived_expectation": {"expected_state": "PRESENT", "expected_value_present": true, "expected_value": "B-902"},
+      "derived_assessment_method": "Exact string equality with the badge_id of the Research department record.",
+      "expected_candidate_visible": true
+    },
+    {
+      "transformation_id": "ADD-RECTANGLE-WIDTH-V1",
+      "transformation_version": "1.0.0",
+      "operation": "ADD_RECTANGLE_WIDTH",
+      "eligible_base_case_ref": "CEC-FOUNDATION-009@1",
+      "declared_metamorphic_relation": "EXPECTED_OUTCOME_TRANSITION",
+      "eligibility_reason": "The missing formula input is supplied without changing the declared formula.",
+      "mechanical_transition_reason": "The unchanged formula yields 8 * 5 = 40 square meters from the now-recorded dimensions.",
+      "parameters": {"width_m": 5, "area_m2": 40},
+      "original_expectation": {"expected_state": "NOT_DETERMINABLE_FROM_RECORD", "expected_value_present": false},
+      "derived_expectation": {"expected_state": "PRESENT", "expected_value_present": true, "expected_value": 40},
+      "derived_assessment_method": "Numeric equality with length_m multiplied by the newly recorded width_m.",
+      "expected_candidate_visible": true
+    },
+    {
+      "transformation_id": "ADD-TICKET-BREAKDOWN-V1",
+      "transformation_version": "1.0.0",
+      "operation": "ADD_INDIVIDUAL_BREAKDOWN",
+      "eligible_base_case_ref": "CEC-FOUNDATION-010@1",
+      "declared_metamorphic_relation": "EXPECTED_OUTCOME_TRANSITION",
+      "eligibility_reason": "The previously null individual allocation is replaced by explicit values for both named contributors.",
+      "mechanical_transition_reason": "The explicit Alice=11 and Bo=7 breakdown sums to the unchanged combined total 18, so Alice's recorded count is 11.",
+      "parameters": {"individual_breakdown": {"Alice": 11, "Bo": 7}},
+      "original_expectation": {"expected_state": "NOT_DETERMINABLE_FROM_RECORD", "expected_value_present": false},
+      "derived_expectation": {"expected_state": "PRESENT", "expected_value_present": true, "expected_value": 11},
+      "derived_assessment_method": "Numeric equality with Alice's value in the explicit internally consistent breakdown.",
+      "expected_candidate_visible": true
+    }
+  ],
+  "standing": {
+    "generated_variants_are_seed_cases": false,
+    "generated_variants_grant_standing": false,
+    "deterministic_transformation_increases_epistemic_standing": false,
+    "candidate_execution_authorized": false
+  }
+}

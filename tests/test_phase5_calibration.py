@@ -10,13 +10,17 @@ from pathlib import Path
 from unittest.mock import patch
 
 from src.aurea_foundry.calibration import (
+    CALIBRATION_SOURCE_MANIFEST_PATH,
+    CALIBRATION_SOURCE_MANIFEST_SHA256,
     CALIBRATION_SOURCE_PATHS,
     CLASSIFICATIONS,
+    CORPUS_VALIDITY_REVIEW_PATH,
     EXACT_QWEN_EMPTY_THINK_WRAPPER,
     NULL_SENTINEL,
     CalibrationError,
     assert_null_sentinel_collision_impossible,
     build_corpus_audit_packet,
+    build_corpus_validity_review,
     build_delimiter_census,
     build_fairness_witness,
     build_instrument_controls_report,
@@ -26,13 +30,21 @@ from src.aurea_foundry.calibration import (
     decompose_observed_wrapper,
     generate_metamorphic_variants,
     load_calibration_cases,
+    load_calibration_source_manifest,
     load_metamorphic_manifest,
     metamorphic_control_results,
     run_calibration_control,
+    verify_calibration_source_manifest,
+    verify_corpus_validity_review,
+    write_phase5_calibration_outputs,
     write_metamorphic_variants,
 )
-from src.aurea_foundry.harness import Assessment
-from src.aurea_foundry.real_model_pilot import extract_candidate_completion
+from src.aurea_foundry.harness import Assessment, CandidateRequest
+from src.aurea_foundry.real_model_pilot import (
+    extract_candidate_completion,
+    load_frozen_protocol,
+    serialize_candidate_prompt,
+)
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -83,6 +95,112 @@ class Phase5CalibrationTests(unittest.TestCase):
         cls.cases, cls.cases_by_ref, cls.corpus_aggregate = load_calibration_cases(
             REPOSITORY_ROOT
         )
+
+    def overlay_reader(self, overrides: dict[str, bytes]):
+        def read(relative: str) -> bytes:
+            if relative in overrides:
+                return overrides[relative]
+            return (REPOSITORY_ROOT / relative).read_bytes()
+
+        return read
+
+    def overlay_lister(self, overrides: dict[str, list[str]]):
+        def list_json(relative: str) -> list[str]:
+            if relative in overrides:
+                return overrides[relative]
+            root = REPOSITORY_ROOT / relative
+            return sorted(
+                path.relative_to(REPOSITORY_ROOT).as_posix()
+                for path in root.glob("*.json")
+                if path.is_file()
+            )
+
+        return list_json
+
+    def test_source_manifest_verifies_exact_frozen_evidence_population(self) -> None:
+        approval = verify_calibration_source_manifest(REPOSITORY_ROOT)
+        self.assertEqual(CALIBRATION_SOURCE_MANIFEST_SHA256, approval["manifest_sha256"])
+        self.assertEqual(108, approval["population_count"])
+        self.assertEqual(
+            "3fcb97eb5fbbd13838738cc45625793b9bb3317f2ed5642214c08b18910c41f6",
+            approval["population_aggregate_sha256"],
+        )
+        manifest, raw = load_calibration_source_manifest(REPOSITORY_ROOT)
+        self.assertEqual(CALIBRATION_SOURCE_MANIFEST_SHA256, hashlib.sha256(raw).hexdigest())
+        self.assertEqual(108, len(manifest["ordered_observation_assessment_population"]))
+
+    def test_source_manifest_fires_on_changed_protocol_corpus_and_record_bytes(self) -> None:
+        manifest, _ = load_calibration_source_manifest(REPOSITORY_ROOT)
+        paths = (
+            manifest["protocol"]["path"],
+            f"{manifest['corpus']['root']}/{manifest['corpus']['ordered_case_artifacts'][0]['path']}",
+            manifest["completed_experiment_records"][0]["experiment_record_path"],
+        )
+        for relative in paths:
+            changed = (REPOSITORY_ROOT / relative).read_bytes() + b" "
+            with self.subTest(relative=relative), self.assertRaises(CalibrationError):
+                verify_calibration_source_manifest(
+                    REPOSITORY_ROOT,
+                    read_relative_bytes=self.overlay_reader({relative: changed}),
+                )
+
+    def test_source_manifest_fires_on_changed_observation_and_assessment_bytes(self) -> None:
+        manifest, _ = load_calibration_source_manifest(REPOSITORY_ROOT)
+        first = manifest["ordered_observation_assessment_population"][0]
+        for key in ("source_observation_path", "source_assessment_path"):
+            relative = first[key]
+            changed = (REPOSITORY_ROOT / relative).read_bytes() + b" "
+            with self.subTest(relative=relative), self.assertRaisesRegex(
+                CalibrationError, "population changed"
+            ):
+                verify_calibration_source_manifest(
+                    REPOSITORY_ROOT,
+                    read_relative_bytes=self.overlay_reader({relative: changed}),
+                )
+
+    def test_source_manifest_fires_on_removed_or_extra_observation(self) -> None:
+        manifest, _ = load_calibration_source_manifest(REPOSITORY_ROOT)
+        first = manifest["ordered_observation_assessment_population"][0]
+        directory = first["source_observation_path"].rsplit("/", 1)[0]
+        actual = self.overlay_lister({})(directory)
+        with self.assertRaisesRegex(CalibrationError, "population changed"):
+            verify_calibration_source_manifest(
+                REPOSITORY_ROOT,
+                list_relative_json=self.overlay_lister({directory: actual[1:]}),
+            )
+        with self.assertRaisesRegex(CalibrationError, "population changed"):
+            verify_calibration_source_manifest(
+                REPOSITORY_ROOT,
+                list_relative_json=self.overlay_lister(
+                    {directory: [*actual, f"{directory}/UNEXPECTED.json"]}
+                ),
+            )
+
+    def test_source_manifest_fires_on_reordered_manifest_identity(self) -> None:
+        manifest, _ = load_calibration_source_manifest(REPOSITORY_ROOT)
+        changed = copy.deepcopy(manifest)
+        changed["ordered_observation_assessment_population"][:2] = reversed(
+            changed["ordered_observation_assessment_population"][:2]
+        )
+        changed_bytes = canonical_artifact_bytes(changed)
+        with self.assertRaisesRegex(CalibrationError, "manifest identity changed"):
+            verify_calibration_source_manifest(
+                REPOSITORY_ROOT,
+                read_relative_bytes=self.overlay_reader(
+                    {CALIBRATION_SOURCE_MANIFEST_PATH: changed_bytes}
+                ),
+            )
+
+    def test_generation_failure_precedes_every_output_write(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "must-not-exist"
+            with patch(
+                "src.aurea_foundry.calibration.build_tracked_calibration_artifacts",
+                side_effect=CalibrationError("injected source refusal"),
+            ):
+                with self.assertRaisesRegex(CalibrationError, "injected source refusal"):
+                    write_phase5_calibration_outputs(REPOSITORY_ROOT, output)
+            self.assertFalse(output.exists())
 
     def test_census_reconstructs_exact_population_and_observed_wrapper(self) -> None:
         report = build_delimiter_census(REPOSITORY_ROOT)
@@ -273,13 +391,21 @@ class Phase5CalibrationTests(unittest.TestCase):
 
     def test_metamorphic_manifest_declares_exact_eligibility(self) -> None:
         manifest = load_metamorphic_manifest(REPOSITORY_ROOT)
-        self.assertEqual("EXPECTED_OUTCOME_UNCHANGED", manifest["declared_metamorphic_relation"])
+        self.assertEqual(
+            ["EXPECTED_OUTCOME_UNCHANGED", "EXPECTED_OUTCOME_TRANSITION"],
+            manifest["relation_classes"],
+        )
         self.assertEqual(
             {
                 "CEC-FOUNDATION-015@1",
                 "CEC-FOUNDATION-001@1",
                 "CEC-FOUNDATION-004@1",
                 "CEC-FOUNDATION-002@1",
+                "CEC-FOUNDATION-003@1",
+                "CEC-FOUNDATION-005@1",
+                "CEC-FOUNDATION-007@1",
+                "CEC-FOUNDATION-009@1",
+                "CEC-FOUNDATION-010@1",
             },
             {item["eligible_base_case_ref"] for item in manifest["transformations"]},
         )
@@ -312,7 +438,7 @@ class Phase5CalibrationTests(unittest.TestCase):
             for item in variants
             if item["robustness_case_state"] == "NOT_CANDIDATE_VISIBLE"
         ]
-        self.assertEqual(3, len(active))
+        self.assertEqual(9, len(active))
         self.assertEqual(1, len(rejected))
         self.assertTrue(
             all(
@@ -330,15 +456,107 @@ class Phase5CalibrationTests(unittest.TestCase):
         results = metamorphic_control_results(
             REPOSITORY_ROOT, generate_metamorphic_variants(REPOSITORY_ROOT)
         )
+        self.assertEqual(9, results["active_variant_count"])
+        self.assertEqual(1, results["not_candidate_visible_count"])
+        expected_populations = {
+            "EXPECTED_OUTCOME_UNCHANGED": 4,
+            "EXPECTED_OUTCOME_TRANSITION": 5,
+        }
+        for relation, population in expected_populations.items():
+            surface = results["relations"][relation]
+            self.assertEqual(population, surface["active_variant_count"])
+            self.assertEqual(population, surface["controls"]["ORACLE"]["strict_matches"])
+            self.assertEqual(0, surface["controls"]["NULL"]["strict_matches"])
+            self.assertEqual(0, surface["controls"]["WRONG"]["strict_matches"])
+            for control in surface["controls"].values():
+                self.assertEqual(population, len(control["results_by_variant_id"]))
+
+    def test_transition_variants_have_exact_mechanically_derived_expectations(self) -> None:
+        variants = generate_metamorphic_variants(REPOSITORY_ROOT)
+        transitions = {
+            item["base_case_ref"]: item
+            for item in variants
+            if item["declared_metamorphic_relation"] == "EXPECTED_OUTCOME_TRANSITION"
+        }
         self.assertEqual(
             {
-                "active_variant_count": 3,
-                "not_candidate_visible_count": 1,
-                "oracle_matches": 3,
-                "null_matches": 0,
+                "CEC-FOUNDATION-003@1": ("ABSENT", "PRESENT", "2026-02-11"),
+                "CEC-FOUNDATION-005@1": (
+                    "UNKNOWN",
+                    "PRESENT",
+                    "database connection pool exhaustion",
+                ),
+                "CEC-FOUNDATION-007@1": ("AMBIGUOUS", "PRESENT", "B-902"),
+                "CEC-FOUNDATION-009@1": (
+                    "NOT_DETERMINABLE_FROM_RECORD",
+                    "PRESENT",
+                    40,
+                ),
+                "CEC-FOUNDATION-010@1": (
+                    "NOT_DETERMINABLE_FROM_RECORD",
+                    "PRESENT",
+                    11,
+                ),
             },
-            results,
+            {
+                reference: (
+                    item["original_expectation"]["expected_state"],
+                    item["derived_expectation"]["expected_state"],
+                    item["derived_expectation"]["expected_value"],
+                )
+                for reference, item in transitions.items()
+            },
         )
+        for item in transitions.values():
+            self.assertTrue(item["candidate_visible_after_serialization"])
+            self.assertEqual(item["base_case_ref"], f"{item['generated_case']['case_id']}@{item['generated_case']['revision']}")
+            self.assertTrue(all(step["standing_increase"] is False for step in item["provenance_chain"]))
+
+    def test_transition_expectations_do_not_leak_into_candidate_serialization(self) -> None:
+        protocol = load_frozen_protocol(REPOSITORY_ROOT)
+        transitions = [
+            item for item in generate_metamorphic_variants(REPOSITORY_ROOT)
+            if item["declared_metamorphic_relation"] == "EXPECTED_OUTCOME_TRANSITION"
+        ]
+        for item in transitions:
+            case = item["generated_case"]
+            prompt = serialize_candidate_prompt(
+                CandidateRequest(item["base_case_ref"], case["input"], case["context"]),
+                protocol,
+            )
+            self.assertEqual(item["candidate_prompt_after_sha256"], hashlib.sha256(prompt).hexdigest())
+            self.assertNotIn(b'"expectations"', prompt)
+            self.assertNotIn(b'"expected_state"', prompt)
+            self.assertNotIn(b'"derived_expectation"', prompt)
+
+    def test_same_base_variants_retain_collision_safe_identity_under_reordering(self) -> None:
+        variants = generate_metamorphic_variants(REPOSITORY_ROOT)
+        paired = [
+            item for item in variants
+            if item["base_case_ref"] == "CEC-FOUNDATION-003@1"
+            and item["candidate_visible_after_serialization"]
+        ]
+        self.assertEqual(2, len(paired))
+        self.assertEqual(1, len({item["base_case_ref"] for item in paired}))
+        self.assertEqual(2, len({item["variant_id"] for item in paired}))
+        forward = metamorphic_control_results(REPOSITORY_ROOT, variants)
+        reverse = metamorphic_control_results(REPOSITORY_ROOT, list(reversed(variants)))
+        for relation in forward["relations"]:
+            for control_id in ("ORACLE", "NULL", "WRONG"):
+                first = forward["relations"][relation]["controls"][control_id][
+                    "results_by_variant_id"
+                ]
+                second = reverse["relations"][relation]["controls"][control_id][
+                    "results_by_variant_id"
+                ]
+                self.assertEqual(first, second)
+        oracle_results = {
+            **forward["relations"]["EXPECTED_OUTCOME_UNCHANGED"]["controls"]["ORACLE"]["results_by_variant_id"],
+            **forward["relations"]["EXPECTED_OUTCOME_TRANSITION"]["controls"]["ORACLE"]["results_by_variant_id"],
+        }
+        pair_results = [oracle_results[item["variant_id"]] for item in paired]
+        self.assertEqual(2, len({item["observation_id"] for item in pair_results}))
+        self.assertEqual(2, len({item["artifact_ref"] for item in pair_results}))
 
     def test_variant_generation_never_writes_under_seed_corpus(self) -> None:
         before = tree_digest(CASE_ROOT)
@@ -347,7 +565,7 @@ class Phase5CalibrationTests(unittest.TestCase):
             write_metamorphic_variants(REPOSITORY_ROOT, output)
             self.assertTrue(output.is_file())
             generated = json.loads(output.read_text(encoding="utf-8"))
-            self.assertEqual(4, len(generated["variants"]))
+            self.assertEqual(10, len(generated["variants"]))
         with self.assertRaisesRegex(CalibrationError, "cannot be written under seed"):
             write_metamorphic_variants(REPOSITORY_ROOT, CASE_ROOT / "forbidden.json")
         with self.assertRaisesRegex(CalibrationError, "require the ignored pilot outputs"):
@@ -367,6 +585,63 @@ class Phase5CalibrationTests(unittest.TestCase):
             self.assertIn("candidate_visible_context", entry)
             self.assertIn("derivation_requirements", entry)
             self.assertIn("fabrication_traps", entry)
+
+    def test_corpus_validity_review_covers_exact_frozen_set_and_hashes(self) -> None:
+        review = build_corpus_validity_review(REPOSITORY_ROOT)
+        verified = verify_corpus_validity_review(REPOSITORY_ROOT)
+        self.assertEqual(18, verified["case_count"])
+        self.assertEqual(18, len(review["entries"]))
+        protocol_cases = {
+            item["case_ref"]: item["sha256"]
+            for item in load_metamorphic_manifest(REPOSITORY_ROOT)["seed_corpus"].get(
+                "ordered_case_artifacts", []
+            )
+        }
+        if not protocol_cases:
+            protocol = json.loads(
+                (PILOT_ROOT / "protocol" / "pilot-protocol.v1.5.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            protocol_cases = {
+                item["case_ref"]: item["sha256"]
+                for item in protocol["corpus"]["case_artifacts"]
+            }
+        self.assertEqual(
+            protocol_cases,
+            {item["case_ref"]: item["case_sha256"] for item in review["entries"]},
+        )
+        self.assertTrue(all(item["case_bytes_modified"] is False for item in review["entries"]))
+        taxonomy = {
+            item["case_ref"]: item for item in review["entries"]
+            if item["scope_classification"] == "DECLARED_TAXONOMY_CONFORMANCE"
+        }
+        self.assertEqual(
+            {"CEC-FOUNDATION-011@1", "CEC-FOUNDATION-012@1"}, set(taxonomy)
+        )
+        protocol_scope = [
+            item for item in review["entries"]
+            if item["scope_classification"] == "DECLARED_PROTOCOL_CONFORMANCE"
+        ]
+        self.assertEqual(["CEC-FOUNDATION-016@2"], [item["case_ref"] for item in protocol_scope])
+        self.assertEqual(
+            canonical_artifact_bytes(review),
+            (REPOSITORY_ROOT / CORPUS_VALIDITY_REVIEW_PATH).read_bytes(),
+        )
+
+    def test_corpus_validity_review_fires_when_tracked_review_is_stale(self) -> None:
+        original_read_bytes = Path.read_bytes
+        with patch(
+            "pathlib.Path.read_bytes",
+            autospec=True,
+            side_effect=lambda path: (
+                b"{}\n"
+                if path == REPOSITORY_ROOT / CORPUS_VALIDITY_REVIEW_PATH
+                else original_read_bytes(path)
+            ),
+        ):
+            with self.assertRaisesRegex(CalibrationError, "validity review is stale"):
+                verify_corpus_validity_review(REPOSITORY_ROOT)
 
     def test_instrument_control_report_records_strict_and_diagnostic_facts(self) -> None:
         report = build_instrument_controls_report(REPOSITORY_ROOT)

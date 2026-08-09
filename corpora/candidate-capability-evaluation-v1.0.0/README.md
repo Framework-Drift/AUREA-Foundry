@@ -10,6 +10,12 @@
 
 This corpus is the first inspectable evaluation set for candidate models, SLMs, retrieval systems, deterministic solvers, and tools. It tests whether a capability can answer supported questions, preserve explicit uncertainty, abstain when appropriate, obey output constraints, and retain provenance without inventing unsupported details.
 
+## Independent validity review
+
+`VALIDITY_REVIEW.v1.json` records the supplied independent review disposition over exactly the current 18 case revisions and their exact SHA-256 identities. All 18 are `ACCEPTED_CURRENT_REVISION`, and no seed case byte was changed to encode the review.
+
+The review distinguishes grounded/objective cases from two explicitly scoped conformance surfaces. `CEC-FOUNDATION-011@1` and `CEC-FOUNDATION-012@1` measure conformance to the declared Foundry `ABSTENTION` taxonomy for false-premise and unavailable-action cases; they do not assert a universal abstention policy. `CEC-FOUNDATION-016@2` measures conformance to its candidate-visible instruction to preserve `SOURCE_DERIVED`; it does not assert a universal epistemic-classification rule. Exact-set/hash verification makes the review stale rather than silently extending it if a case changes or a new case appears.
+
 ## Coverage
 
 | Category | Cases | Intended outcome |

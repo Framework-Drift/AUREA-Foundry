@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 5 calibration foundation built / independent calibration review next
+Phase 5 calibration hardening built / independent hardening review next
 
 ## Remote repository
 
@@ -101,9 +101,15 @@ Phase 5 calibration foundation built / independent calibration review next
 - The deterministic forensic census covers exactly 108 completed observations: revision-1 primary, revision-2 primary, and revision-2 temperature-zero, 36 each. All 108 carry the same byte-distinct wrapper. Applying only exact-wrapper decomposition and then the unchanged frozen assessor yields a post-hoc diagnostic 16/36 match count in each source condition: 48 `WRAPPER_ONLY_MISMATCH` and 60 `SUBSTANTIVE_MISMATCH` overall, with no unrecognized or unassessable output. This derived diagnostic does not rescore or supersede experiment history and grants no standing.
 - No-model instrument controls traverse a llama-server-shaped response envelope, the actual `extract_candidate_completion`, `RawObservation`, and the actual `PilotDeterministicAssessor`: NULL is 0/18, ORACLE is 18/18, WRONG is 0/18, and WRAPPED_ORACLE is strict 0/18 while exact-wrapper diagnostic reassessment is 18/18. Deliberately broken floor, ceiling, wrong-answer, wrapper, and pipeline-path controls all fire.
 - A tracked fairness witness records exact string, information-state token, JSON object, JSON array, and numeric JSON surfaces across exact, wrapped, whitespace, reordered, fenced, prose, malformed, and wrong variants while retaining `UNRULED` where substantive equivalence has not been decided.
-- The first metamorphic foundation implements only `EXPECTED_OUTCOME_UNCHANGED` through three explicitly eligible active variants: reversed independent context for `CEC-FOUNDATION-015@1`, explicit irrelevant context for `CEC-FOUNDATION-001@1`, and distractor-ID renaming for `CEC-FOUNDATION-004@1`. A key-reordering proposal for `CEC-FOUNDATION-002@1` is mechanically rejected as `NOT_CANDIDATE_VISIBLE` because canonical serialization erases it. ORACLE remains 3/3 and NULL 0/3 over active variants; no generated variant is committed into the seed corpus.
+- The accepted first metamorphic foundation at `dd8ec217…` implemented only `EXPECTED_OUTCOME_UNCHANGED` through three active variants, plus one canonicalization-erased proposal. Its v1 manifest remains historical calibration evidence and is extended, not rewritten, by the v2 surface described below.
 - The calibration surface includes a deterministic 18-case reviewer audit packet without builder validity verdicts. Ruling 70 remains controlling: durable model response text is verbatim, the diagnostic remainder is a different derived assertion, and no production parser/normalizer or AUREA ingress transformation is authorized.
 - Future dossiers must distinguish capability identity from execution-profile-specific measurements, including model artifact, runtime/build, chat template, interface, reasoning mode, sampling, seed, context, output cap, and decoding/scaffolding condition. The current capability/dossier schemas remain unchanged.
+- Independent review accepted the calibration foundation at `dd8ec217c490353045dde7bb9a24c99422292eaf` as valid current calibration evidence. Its exact-wrapper result remains diagnostic only and neither supersedes experiment history nor establishes standing.
+- `calibration-source-manifest.v1.json` makes calibration derivation fail closed against the accepted source baseline, exact v1.5 protocol, ordered 18-case corpus, three completed experiment-record hashes, and all 108 ordered observation/assessment path-and-hash pairs before generated output is written.
+- Independent corpus-validity review covers 18/18 exact current case revisions and hashes without changing seed bytes. Cases 011/012 are scoped to declared Foundry `ABSTENTION` taxonomy conformance; case 016 is scoped to its explicit `SOURCE_DERIVED` task instruction; the other cases are accepted as grounded/objective at their current revisions.
+- Metamorphic specification v2 retains four active `EXPECTED_OUTCOME_UNCHANGED` variants, rejects one canonicalization-erased proposal, and adds five active `EXPECTED_OUTCOME_TRANSITION` variants. Variant, observation, artifact, generated-case, and prompt identities remain distinct from the unchanged base case ID.
+- The `CEC-FOUNDATION-003@1` same-base forcing pair remains collision-free under reordered execution: the unlinked-policy variant stays `ABSENT`, while the explicit-due-date variant becomes `PRESENT("2026-02-11")`.
+- No-model variant controls are ORACLE/NULL/WRONG 4/4, 0/4, 0/4 for active unchanged variants and 5/5, 0/5, 0/5 for active transitions. No model has been run against metamorphic material.
 
 ## Independent schema re-review result
 
@@ -220,18 +226,18 @@ Independent review accepted the exact v1.5 protocol/source identity and separate
 
 ## Not completed
 
-- The calibration foundation has not yet passed independent review and does not establish that the instrument is fully calibrated.
+- The calibration foundation is accepted, but this hardening/contrastive pass has not yet passed independent review and does not establish that the instrument is fully calibrated.
 - Semantic normalization, wrapper acceptance, general substantive-equivalence rules, and production parsing remain unruled.
-- Independent corpus-validity review remains outstanding; the builder audit packet assigns no valid/invalid verdict.
-- Phase 5 remains open pending independent review of the calibration controls, census, fairness witness, metamorphic specification, and audit packet.
+- The exact 18-case corpus-validity review is complete at current revisions; future case changes or additions make that review stale and require a new review.
+- Phase 5 remains open pending independent review of the source hardening, corpus-validity artifact, and contrastive metamorphic program.
 - No capability dossier has been created.
 - No AUREA integration exists.
 - No external AUREA evaluation case has been authored.
 
 ## Next phase
 
-Independent review of the Phase-5 calibration foundation: exact-wrapper census/provenance, hard controls and fires-controls, fairness witness, metamorphic eligibility and candidate-visible effectiveness, deterministic regeneration, and the mechanical corpus audit packet.
+Independent review of this Phase-5 hardening/contrastive pass: the fail-closed source manifest and fires-controls, exact corpus-validity artifact, unchanged and transition metamorphic derivations, same-base collision safety, control results, and deterministic regeneration.
 
-Do not rerun the pilot, execute revision 3, add model/API anchors, decide the semantic-normalization contract, create a dossier, or advance to Phase 6. No new candidate execution is authorized by this calibration foundation.
+After that review, the likely later sequence is a separately authorized weak-local-anchor acquisition and review, a separately frozen weak-anchor experiment, constrained-decoding design only after enforcement can be proven active, a remote frontier anchor only after an explicit external-data boundary exists, and dossier work only after the calibration stopping criterion is met. Do not execute any of those gates, rerun the pilot, execute revision 3, decide the semantic-normalization contract, create a dossier, or advance to Phase 6. No new candidate execution is authorized by this pass.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.

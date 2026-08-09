@@ -192,7 +192,7 @@ One candidate capability is acquired reproducibly and has a complete, honest man
 
 # Phase 5 — Pilot experiment
 
-**Status: CALIBRATION FOUNDATION BUILT / INDEPENDENT CALIBRATION REVIEW NEXT**
+**Status: CALIBRATION HARDENING BUILT / INDEPENDENT HARDENING REVIEW NEXT**
 
 Run the first real capability against the applicable accepted corpus cases.
 
@@ -263,9 +263,11 @@ That single production execution exited `0`. Both linked revision-2 conditions a
 
 Independent post-run inspection then identified one exact empty Qwen wrapper form, `<think>\n\n</think>\n\n`, at the start of all 108 completed observations across revision-1 primary and both completed revision-2 conditions. The original strict 0/36 figures remain immutable experiment history and evidence of output-contract nonconformance. They are not silently replaced with a corrected score and are not sufficient alone to measure substantive-answer correctness.
 
-The Phase-5 calibration foundation provides a provenance-bound deterministic census, real-pipeline NULL/ORACLE/WRONG/WRAPPED_ORACLE controls, deliberate fires-controls, a strict-versus-diagnostic fairness surface, the first explicit `EXPECTED_OUTCOME_UNCHANGED` metamorphic specification, deterministic variant generation, candidate-visible effectiveness rejection, and an 18-case reviewer audit packet. The census diagnostic is 16/36 after exact-wrapper decomposition for each of the three completed source conditions, totaling 48 wrapper-only and 60 substantive mismatches; it remains a post-hoc derived diagnostic with no standing.
+Independent review accepted the Phase-5 calibration foundation as valid current calibration evidence. It provides a provenance-bound deterministic census, real-pipeline NULL/ORACLE/WRONG/WRAPPED_ORACLE controls, deliberate fires-controls, a strict-versus-diagnostic fairness surface, the first explicit `EXPECTED_OUTCOME_UNCHANGED` metamorphic specification, deterministic variant generation, candidate-visible effectiveness rejection, and an 18-case reviewer audit packet. The census diagnostic is 16/36 after exact-wrapper decomposition for each of the three completed source conditions, totaling 48 wrapper-only and 60 substantive mismatches; it remains a post-hoc derived diagnostic with no standing.
 
-Three declared metamorphic transformations are active and one proposed JSON key-order change is rejected because canonical candidate serialization erases it. Active-variant controls are ORACLE 3/3 and NULL 0/3. Generated variants remain temporary/ignored and do not create a second seed corpus. Ruling 70's verbatim model-ingress rule remains unchanged: no production wrapper stripping, parser, normalization, candidate rerun, or AUREA transformation is built.
+Calibration derivation now fails closed against a tracked source manifest that pins the accepted baseline, protocol, ordered 18-case corpus, three completed experiment records, and the ordered 108 observation/assessment population at byte level. The independent corpus-validity disposition covers 18/18 exact current case hashes, with cases 011/012 scoped to declared Foundry `ABSTENTION` taxonomy conformance and case 016 scoped to its explicit `SOURCE_DERIVED` task instruction.
+
+Four declared semantics-preserving transformations are candidate-visible and one proposed JSON key-order change is rejected because canonical candidate serialization erases it. Five separate `EXPECTED_OUTCOME_TRANSITION` variants mechanically convert absent, unknown, ambiguous, or underdetermined bases to answerable derived cases. Same-base variants retain distinct derived execution identities without changing seed case IDs. Active unchanged controls are ORACLE 4/4, NULL 0/4, and WRONG 0/4; transition controls are ORACLE 5/5, NULL 0/5, and WRONG 0/5. Generated variants remain temporary/ignored and do not create a second seed corpus. No model has run against them. Ruling 70's verbatim model-ingress rule remains unchanged: no production wrapper stripping, parser, normalization, candidate rerun, or AUREA transformation is built.
 
 Future dossiers must distinguish capability identity from execution-profile-specific measurements. The later design must preserve, where applicable, model artifact, runtime/build, chat template, fixed interface, reasoning mode, sampling, seed, context, output cap, and decoding/scaffolding condition. This is a carried design requirement only; capability/dossier schemas and Phase 6 remain unchanged and gated.
 
@@ -443,7 +445,7 @@ Preserve older experiment history rather than overwriting it.
 
 # Current position
 
-As of the Phase 5 calibration-foundation pass on 2026-08-08:
+As of the Phase 5 calibration-hardening pass on 2026-08-08:
 
 ```text
 Phase 0  Governance / boundary          COMPLETE
@@ -451,7 +453,7 @@ Phase 1  Schema foundation              COMPLETE
 Phase 2  Capability corpus              COMPLETE
 Phase 3  Evaluation harness             COMPLETE
 Phase 4  First capability acquisition   COMPLETE
-Phase 5  Pilot experiment               CALIBRATION FOUNDATION / REVIEW NEXT  ← WE ARE HERE
+Phase 5  Pilot experiment               CALIBRATION HARDENING / REVIEW NEXT  ← WE ARE HERE
 Phase 6  First dossier                  PLANNED
 Phase 7  Comparative program            PLANNED / ONGOING
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
@@ -462,13 +464,13 @@ Phase 11 Re-evaluation                  ONGOING LATER
 
 Revision-1 and revision-2 histories remain immutable. The calibration census preserves their strict measurements, identifies the exact observed wrapper contamination separately, and records only derived diagnostic reassessment. Neither experiment history nor diagnostic measurement grants the model standing.
 
-The next work is independent review of the calibration foundation and reviewer-facing corpus audit packet. No revision-3 run, weak/frontier anchor, remote critic, semantic parser, tuning, dossier, or Phase 6 work is authorized.
+The next work is independent review of the calibration hardening, source manifest, corpus-validity artifact, contrastive transformations, and collision-safe variant controls. After that review, the likely sequence remains a separately authorized weak-local-anchor acquisition and review, a separately frozen weak-anchor experiment, proven-active constrained-decoding design, an explicit external-data boundary before any remote frontier anchor/critic, and dossier work only after the calibration stopping criterion is met. None of those later gates is authorized here.
 
 ## Open decisions carried forward
 
 These are deliberately unresolved until the phase that owns them:
 
-- exact real-model adapter, prompt/interface, non-thinking mode, sampling, case order/content identity, condition-local repeatability, timeout, assessor, record mapping, failure/truncation semantics, startup guard, process-memory probe, external reviewed-protocol anchor, and evidence contract — unchanged from executed Phase 5 protocol v1.4.0; v1.5 changes only the production source identity and pre-execution path-budget guard and is now represented by completed revision-2 history pending independent post-run review;
+- exact real-model adapter, prompt/interface, non-thinking mode, sampling, case order/content identity, condition-local repeatability, timeout, assessor, record mapping, failure/truncation semantics, startup guard, process-memory probe, external reviewed-protocol anchor, and evidence contract — unchanged from executed Phase 5 protocol v1.4.0; v1.5 changes only the production source identity and pre-execution path-budget guard and is represented by completed, independently reviewed revision-2 history;
 - general `RUNNING` / `ABSTAINED` top-level experiment lifecycle semantics — unresolved until a future experiment requires them; the Phase 5 pilot's `FAILED` lifecycle is now narrowly frozen;
 - canonical packaging/base semantics for this real pilot's promoted evidence — frozen as revisioned record-relative byte-exact references in Phase 5 protocol v1.4.0; broader cross-experiment semantics remain unruled;
 - semantic normalization and the boundary between strict interface conformance and substantive equivalence — unresolved; the exact-wrapper census is diagnostic only and does not authorize production transformation;
