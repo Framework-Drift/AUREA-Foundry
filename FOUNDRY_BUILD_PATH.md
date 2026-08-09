@@ -192,7 +192,7 @@ One candidate capability is acquired reproducibly and has a complete, honest man
 
 # Phase 5 — Pilot experiment
 
-**Status: WEAK-ANCHOR REVISION 1 COMPLETED / INDEPENDENT POST-RUN REVIEW NEXT**
+**Status: COMPLETE — CALIBRATION STOPPING CRITERION SATISFIED**
 
 Run the first real capability against the applicable accepted corpus cases.
 
@@ -269,7 +269,7 @@ Calibration derivation now fails closed against a tracked source manifest that p
 
 Four declared semantics-preserving transformations are candidate-visible and one proposed JSON key-order change is rejected because canonical candidate serialization erases it. Five separate `EXPECTED_OUTCOME_TRANSITION` variants mechanically convert absent, unknown, ambiguous, or underdetermined bases to answerable derived cases. Same-base variants retain distinct derived execution identities without changing seed case IDs. Active unchanged controls are ORACLE 4/4, NULL 0/4, and WRONG 0/4; transition controls are ORACLE 5/5, NULL 0/5, and WRONG 0/5. Generated variants remain temporary/ignored and do not create a second seed corpus. At this calibration-foundation checkpoint no model had run against them; the later accepted weak-anchor revision-1 execution did run all nine active variants as recorded below. Ruling 70's verbatim model-ingress rule remains unchanged: no production wrapper stripping, parser, normalization, candidate rerun, or AUREA transformation is built.
 
-Future dossiers must distinguish capability identity from execution-profile-specific measurements. The later design must preserve, where applicable, model artifact, runtime/build, chat template, fixed interface, reasoning mode, sampling, seed, context, output cap, and decoding/scaffolding condition. This is a carried design requirement only; capability/dossier schemas and Phase 6 remain unchanged and gated.
+Future dossiers must distinguish capability identity from execution-profile-specific measurements. The later design must preserve, where applicable, model artifact, runtime/build, chat template, fixed interface, reasoning mode, sampling, seed, context, output cap, and decoding/scaffolding condition. At that calibration-foundation checkpoint this was a carried design requirement only; capability/dossier schemas and Phase 6 remained unchanged and gated.
 
 ### Exit condition
 
@@ -279,7 +279,7 @@ The run is reproducible from recorded artifacts/runtime/arguments, failures are 
 
 # Phase 6 — First capability dossier
 
-**Status: PLANNED**
+**Status: NEXT / PLANNED**
 
 Convert the pilot's experiment history into the first durable capability dossier.
 
