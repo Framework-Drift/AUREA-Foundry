@@ -274,7 +274,7 @@ class CapabilityAcquisitionTests(unittest.TestCase):
         self.assertTrue(
             (revisions / "revision-1" / "experiment-record.v1.json").is_file()
         )
-        allowed = {"README.md", "protocol", "records", "rehearsal"}
+        allowed = {"README.md", "calibration", "protocol", "records", "rehearsal"}
         if outputs.exists():
             allowed.add("outputs")
         self.assertEqual({path.name for path in weak_root.iterdir()}, allowed)

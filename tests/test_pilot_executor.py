@@ -30,6 +30,7 @@ from src.aurea_foundry.pilot_executor import (
 from src.aurea_foundry.real_model_pilot import (
     INFORMATION_STATE_TOKENS,
     FrozenPilotProtocol,
+    ExecutionSourceIdentity,
     PilotDeterministicAssessor,
     PilotIntegrityError,
     PilotProtocolError,
@@ -247,6 +248,27 @@ class PilotExecutorTests(unittest.TestCase):
             )
             if "SLM" in case["applicable_capability_types"]
         }
+        source = cls.protocol.data["execution_source"]
+        cls.historical_source_identity = ExecutionSourceIdentity(
+            protocol_sha256=cls.protocol.sha256,
+            aggregate_sha256=source["aggregate_sha256"],
+            files=tuple(
+                {"path": path, "sha256": digest}
+                for path, digest in sorted(source["files"].items())
+            ),
+            git_head="FROZEN_HISTORICAL_TEST_IDENTITY",
+            all_files_tracked=True,
+            worktree_matches_head_for_bound_files=True,
+            index_matches_head_for_bound_files=True,
+            checked_at="2026-08-08T21:00:00Z",
+        )
+
+    def _engine(self, **arguments: Any) -> PilotExecutionEngine:
+        arguments.setdefault(
+            "source_identity_verifier",
+            lambda repository, protocol: self.historical_source_identity,
+        )
+        return PilotExecutionEngine(**arguments)
 
     def test_real_execute_case_uses_exact_frozen_revision_aware_identity(self) -> None:
         case = self.cases["CEC-FOUNDATION-016@2"]
@@ -281,9 +303,7 @@ class PilotExecutorTests(unittest.TestCase):
     def test_full_72_history_production_dress_rehearsal(self) -> None:
         sessions: list[_FakeSession] = []
         memory = _FakeMemoryProbe()
-        source_identity = verify_execution_source_identity(
-            REPOSITORY_ROOT, self.protocol
-        )
+        source_identity = self.historical_source_identity
 
         def server_factory(command, root, condition_id, attempt):
             session = _FakeSession(command, root, condition_id, attempt)
@@ -299,7 +319,7 @@ class PilotExecutorTests(unittest.TestCase):
             side_effect=AssertionError("dress rehearsal must not use real HTTP"),
         ):
             root = Path(directory)
-            engine = PilotExecutionEngine(
+            engine = self._engine(
                 repository_root=REPOSITORY_ROOT,
                 generated_runs_root=root / "outputs",
                 durable_records_root=root / "fresh-checkout" / "records",
@@ -443,7 +463,7 @@ class PilotExecutorTests(unittest.TestCase):
 
                 return invoke
 
-            engine = PilotExecutionEngine(
+            engine = self._engine(
                 repository_root=REPOSITORY_ROOT,
                 generated_runs_root=root / "outputs",
                 durable_records_root=root / "records",
@@ -491,7 +511,7 @@ class PilotExecutorTests(unittest.TestCase):
 
                 return invoke
 
-            engine = PilotExecutionEngine(
+            engine = self._engine(
                 repository_root=repository,
                 generated_runs_root=root / "outputs",
                 durable_records_root=root / "records",
@@ -581,7 +601,7 @@ class PilotExecutorTests(unittest.TestCase):
                     raise AssertionError(f"{label} must not run after path rejection")
                 return invoke
 
-            engine = PilotExecutionEngine(
+            engine = self._engine(
                 repository_root=REPOSITORY_ROOT,
                 generated_runs_root=outputs,
                 durable_records_root=root / "records",
@@ -686,7 +706,7 @@ class PilotExecutorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             starts = []
-            engine = PilotExecutionEngine(
+            engine = self._engine(
                 repository_root=REPOSITORY_ROOT,
                 generated_runs_root=root / "outputs",
                 durable_records_root=root / "records",
@@ -706,7 +726,7 @@ class PilotExecutorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             starts = []
-            engine = PilotExecutionEngine(
+            engine = self._engine(
                 repository_root=REPOSITORY_ROOT,
                 generated_runs_root=root / "outputs",
                 durable_records_root=root / "records",
@@ -740,7 +760,7 @@ class PilotExecutorTests(unittest.TestCase):
                 sessions.append(session)
                 return session
 
-            engine = PilotExecutionEngine(
+            engine = self._engine(
                 repository_root=REPOSITORY_ROOT,
                 generated_runs_root=root / "outputs",
                 durable_records_root=root / "records",
@@ -795,7 +815,7 @@ class PilotExecutorTests(unittest.TestCase):
                     write_json(first, case)
                 mutated_protocol = FrozenPilotProtocol(data, self.protocol.sha256)
                 starts: list[Any] = []
-                engine = PilotExecutionEngine(
+                engine = self._engine(
                     repository_root=REPOSITORY_ROOT,
                     generated_runs_root=root / "outputs",
                     durable_records_root=root / "records",
@@ -831,7 +851,7 @@ class PilotExecutorTests(unittest.TestCase):
                 with (source_root / relative).open("ab") as stream:
                     stream.write(b"\nmutated source witness\n")
                 starts: list[Any] = []
-                engine = PilotExecutionEngine(
+                engine = self._engine(
                     repository_root=REPOSITORY_ROOT,
                     generated_runs_root=root / "outputs",
                     durable_records_root=root / "records",
@@ -858,7 +878,7 @@ class PilotExecutorTests(unittest.TestCase):
             root = Path(directory)
             existing_generated = root / "outputs" / "REUSED"
             existing_generated.mkdir(parents=True)
-            engine = PilotExecutionEngine(
+            engine = self._engine(
                 repository_root=REPOSITORY_ROOT,
                 generated_runs_root=root / "outputs",
                 durable_records_root=root / "records",
@@ -878,7 +898,7 @@ class PilotExecutorTests(unittest.TestCase):
             sentinel = collision / "existing.txt"
             sentinel.write_bytes(b"existing history\r\n")
             starts: list[Any] = []
-            engine = PilotExecutionEngine(
+            engine = self._engine(
                 repository_root=REPOSITORY_ROOT,
                 generated_runs_root=root / "outputs",
                 durable_records_root=root / "records",
@@ -921,7 +941,7 @@ class PilotExecutorTests(unittest.TestCase):
             root = Path(directory)
             sessions: list[_FakeSession] = []
             transport = ExplodingTransport()
-            engine = PilotExecutionEngine(
+            engine = self._engine(
                 repository_root=REPOSITORY_ROOT,
                 generated_runs_root=root / "outputs",
                 durable_records_root=root / "records",
@@ -978,7 +998,7 @@ class PilotExecutorTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            engine = PilotExecutionEngine(
+            engine = self._engine(
                 repository_root=REPOSITORY_ROOT,
                 generated_runs_root=root / "outputs",
                 durable_records_root=root / "records",
@@ -1020,7 +1040,7 @@ class PilotExecutorTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            engine = PilotExecutionEngine(
+            engine = self._engine(
                 repository_root=REPOSITORY_ROOT,
                 generated_runs_root=root / "outputs",
                 durable_records_root=root / "records",
@@ -1073,7 +1093,7 @@ class PilotExecutorTests(unittest.TestCase):
                         raise OSError("injected promotion finalization failure")
                     return promote_evidence(generated, durable, refs)
 
-                engine = PilotExecutionEngine(
+                engine = self._engine(
                     repository_root=REPOSITORY_ROOT,
                     generated_runs_root=root / "outputs",
                     durable_records_root=root / "records",

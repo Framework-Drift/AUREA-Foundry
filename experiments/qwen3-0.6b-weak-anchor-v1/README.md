@@ -1,6 +1,6 @@
 # Qwen3-0.6B weak-anchor experiment design
 
-Status: authorized revision 1 is `COMPLETED_AWAITING_INDEPENDENT_POST_RUN_REVIEW`. This directory contains the frozen protocols, no-model rehearsal evidence, and immutable revision-1 candidate history. It authorizes no rerun or later revision.
+Status: revision 1 is `COMPLETED_ACCEPTED_IMMUTABLE_HISTORY`; its no-inference post-run calibration incorporation awaits independent review. This directory authorizes no rerun or later revision.
 
 Protocol v1.0 remains immutable historical evidence from commit `e1870efd8f1b5bd7c7174d975944472169596461`. Corrective review retained its experiment treatment but found it was not execution-ready. Protocol v1.1 at `33c6e8e042af8453dd0f729a392955833334eb9b` established the accepted production foundation, then consistency review found stale architecture bindings and an inherited false linked-condition limitation. V1.2 corrects only those blockers; v1.0 and v1.1 remain unchanged.
 
@@ -33,6 +33,21 @@ The durable record at `records/EXP-QWEN3-0.6B-WEAK-ANCHOR-PRIMARY-001/revision-1
 
 Post-run validation resolved 111 unique durable references and proved that all 450 promoted files are byte-identical to the generated run tree. Observed server PeakWorkingSetSize ranged from 764,796,928 to 893,992,960 bytes and PrivateUsage from 1,323,720,704 to 1,437,765,632 bytes. Each of the 54 process-attributable Vulkan VRAM measurements remains explicitly `NOT_DETERMINABLE_FROM_RECORD`. The exact frozen model/runtime profile completed on the observed RX 7600 environment; this is profile-specific operational compatibility, not standing or a generalized capability conclusion.
 
-No candidate text was sent to AUREA Core or Ruling-70 ingress. No dossier, constrained-decoding pass, semantic-normalization rule, integration proposal, revision 2, or Phase 6 work was created. Independent post-run review is required before any later experiment decision.
+No candidate text was sent to AUREA Core or Ruling-70 ingress. No dossier, constrained-decoding pass, semantic-normalization rule, integration proposal, revision 2, or Phase 6 work was created. Independent post-run review accepted revision 1 as immutable experiment evidence without standing.
+
+## Post-run calibration incorporation
+
+The tracked `calibration/` surface binds accepted history source commit `93299fe85974b2f68153de8c14f3d484b8eb49a0`, exact protocol v1.2, the experiment record, 54 ordered observations/assessments/derivations, 18 seed cases, nine active metamorphic identities, and reused accepted Phase-5 calibration artifacts. Missing, added, changed, reordered, or substituted source material fails closed.
+
+The governed strict history remains 0/54. The exact recognized wrapper `<think>\n\n</think>\n\n` occurs in all 54 outputs. Exact-wrapper-only diagnostic reassessment produces 4 `WRAPPER_ONLY_MISMATCH` and 50 `SUBSTANTIVE_MISMATCH` classifications, split identically across attempts at 2 and 25. Seed items produce 4/36 diagnostic matches; unchanged variants produce 0/8 strict and diagnostic matches; transition variants produce 0/10 strict and diagnostic matches.
+
+Tracked calibration artifacts:
+
+- `post-run-calibration-source-manifest.v1.json`: byte-level provenance freeze.
+- `post-run-exact-wrapper-diagnostic.v1.json`: per-observation, per-attempt, unique-item, seed, and metamorphic facts.
+- `contrast-qwen3-4b.v1.json`: deterministic measured-surface contrast preserving Q8_0 versus Q4_K_M as a confound.
+- `post-run-calibration-controls.v1.json`: exact-wrapper, substantive-error, wrong-state, and transition forcing witnesses.
+
+These artifacts are derived diagnostics only. They do not replace 0/54, authorize production wrapper stripping, create standing, or authorize revision 2, another model execution, a dossier, or Phase 6.
 
 Ruling 70 remains controlling: any future candidate response entering AUREA is verbatim. This design adds no normalization, wrapper stripping, semantic parser, standing, dossier authority, trust, corroboration, or arbitration weight.

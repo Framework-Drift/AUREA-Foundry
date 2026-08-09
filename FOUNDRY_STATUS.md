@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 5 open / weak-anchor revision-1 execution completed / independent post-run review next
+Phase 5 open / weak-anchor revision-1 history independently accepted / post-run calibration incorporated / next calibration gate requires review
 
 ## Remote repository
 
@@ -128,7 +128,11 @@ Phase 5 open / weak-anchor revision-1 execution completed / independent post-run
 - The frozen deterministic assessor recorded 0/54 expectation matches. This is an experiment measurement only; it grants no standing and was not normalized, rescored, or reinterpreted during this execution pass.
 - Post-run validation resolved all 111 unique cited durable references and proved exact generated-to-promoted identity across 450 files. Peak server `PeakWorkingSetSize` ranged from 764,796,928 to 893,992,960 bytes; peak server `PrivateUsage` ranged from 1,323,720,704 to 1,437,765,632 bytes. All 54 peak process-attributable Vulkan VRAM measurements remain explicitly `NOT_DETERMINABLE_FROM_RECORD`.
 - The exact acquired Qwen3-0.6B artifact and pinned llama.cpp execution profile loaded and completed both attempts on the observed RX 7600 environment. This establishes operational compatibility only for that frozen execution profile, not generalized capability or standing.
-- No candidate output entered AUREA Core or Ruling-70 ingress. No dossier, constrained-decoding pass, semantic-normalization rule, integration proposal, revision 2, or Phase 6 work was created. The immutable revision-1 history now awaits independent post-run review.
+- No candidate output entered AUREA Core or Ruling-70 ingress. No dossier, constrained-decoding pass, semantic-normalization rule, integration proposal, revision 2, or Phase 6 work was created. Independent post-run review accepted the immutable revision-1 history as experiment evidence without standing.
+- The provenance-bound weak-anchor calibration extension pins accepted source commit `93299fe85974b2f68153de8c14f3d484b8eb49a0`, protocol v1.2, the exact experiment record, all 54 ordered observations/assessments/derivations, 18 seed cases, nine active metamorphic identities, and the reused accepted Phase-5 calibration artifacts. The commit is an integrity/provenance source, not epistemic authority.
+- The strict weak-anchor history remains exactly 0/54 matches, two attempts, `identical_observations: true`, zero execution failures, and zero abstention records. The exact recognized `<think>\n\n</think>\n\n` wrapper is present in 54/54 observations. Exact-wrapper-only diagnostic reassessment classifies 4 observations as `WRAPPER_ONLY_MISMATCH` and 50 as `SUBSTANTIVE_MISMATCH`; each attempt contributes 2 and 25 respectively.
+- Seed cases account for all four diagnostic matches (4/36). The four active `EXPECTED_OUTCOME_UNCHANGED` variants record 0/8 strict and 0/8 diagnostic matches across attempts; the five `EXPECTED_OUTCOME_TRANSITION` variants record 0/10 strict and 0/10 diagnostic matches. A changed answer counts only when it satisfies the frozen derived expectation.
+- The deterministic 0.6B/4B contrast preserves Q8_0 versus Q4_K_M as a confound and reports only measured surfaces. It creates no global score, trust claim, architectural ranking, or standing. No rerun or weak-anchor revision 2 is authorized; Phase 6 remains gated.
 
 ## Independent schema re-review result
 
@@ -257,6 +261,6 @@ Independent review accepted the exact v1.5 protocol/source identity and separate
 
 Independent review of consistency-corrected weak-anchor production protocol v1.2 and its newly versioned actual production-engine dress rehearsal: architecture bindings, one-condition record truth, source binding, external digest order, 18+9 identity topology, governed failure history, exact evidence promotion, and 904-path Windows geometry.
 
-Do not state that real weak-anchor execution is next until this corrective pass is independently accepted. Do not run the weak model, execute seed or metamorphic cases, build constrained decoding, acquire a remote frontier anchor, rerun the 4B pilot, execute revision 3, decide semantic normalization, create a dossier, or advance to Phase 6. No candidate execution is authorized.
+The historical pre-execution instruction not to state that weak-anchor execution was next was satisfied by independent protocol review and the separately authorized revision-1 run. Current state authorizes no further candidate execution: do not rerun the weak model, create revision 2, build constrained decoding, acquire a remote frontier anchor, rerun the 4B pilot, execute revision 3, decide semantic normalization, create a dossier, or advance to Phase 6.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.
