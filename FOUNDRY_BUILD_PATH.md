@@ -318,7 +318,7 @@ A reviewer can reconstruct what was tested, what failed, what remains unknown, a
 
 # Phase 7 — Comparative capability program
 
-**Status: COMPARATIVE SURFACE PROPOSAL IMPLEMENTED / INDEPENDENT REVIEW PENDING**
+**Status: COMPARATIVE SURFACE FOUNDATION ACCEPTED / REPRESENTATION DECISION NEXT**
 
 Repeat Phases 4–6 for additional capability classes and versions:
 
@@ -329,7 +329,11 @@ Repeat Phases 4–6 for additional capability classes and versions:
 - runtimes;
 - datasets where dataset quality itself is being evaluated.
 
-Before another capability is selected, `references/phase7-comparative-surface-proposal.md` defines a review-pending foundation for the comparison unit, direct-comparability requirements, per-dimension comparison classes, heterogeneous evidence dimensions, strict/diagnostic separation, failure taxonomy, weak-anchor asymmetry, source provenance, and presentation-versus-record alternatives. It deliberately leaves representation, aggregation, peer treatment, and candidate selection unresolved and creates no schema, engine, score, ranking, standing, or execution authorization.
+Independent review accepts commit `53d758cc00754ff461f2ca63a78af5df3fb8f0a2` as the Phase-7 comparative-surface foundation. It establishes distinct capability, execution-profile, experiment-history, dossier, and comparative-view levels; exact-source comparability requirements; per-dimension `DIRECTLY_COMPARABLE`, `CONTEXTUAL_ONLY`, `NOT_COMPARABLE`, and `NOT_DETERMINABLE_FROM_RECORD` classifications; deterministic verification where mechanically possible; independent review where equivalence requires interpretation; and no candidate-authored comparability authority.
+
+The accepted foundation preserves strict-versus-diagnostic separation, diagnostics with provenance and inherited epistemic status but no standing, execution stage separate from causal attribution, explicit unavailable attribution, and exclusion of procedure or infrastructure failures from candidate-performance denominators unless durable evidence supports candidate attribution. Comparison remains multidimensional and source-, provenance-, and derivation-bound; it creates no total ordering, score, ranking, winner, admission, trust, arbitration or corroboration weight, collapse pressure, integration authorization, schema, engine, or execution authorization.
+
+The next reviewer/architect decision is the durable representation before implementation. Alternatives remain A, a generated human-readable report only; B, a machine-validatable comparison record plus generated report; and C, another composition, including a small source-bound manifest plus dimension-level typed records and generated views. No alternative is selected here. Formal weak-anchor peer treatment, permission for any convenience aggregate, the first comparative question, next capability selection, and future comparison schema, engine, and source-freeze mechanics remain unresolved.
 
 Comparisons may report dimensions such as:
 
@@ -451,7 +455,7 @@ Preserve older experiment history rather than overwriting it.
 
 # Current position
 
-As of the accepted Phase-5 calibration closeout checkpoint on 2026-08-09:
+As of the accepted Phase-7 comparative-surface foundation checkpoint on 2026-08-09:
 
 ```text
 Phase 0  Governance / boundary          COMPLETE
@@ -461,7 +465,7 @@ Phase 3  Evaluation harness             COMPLETE
 Phase 4  First capability acquisition   COMPLETE
 Phase 5  Pilot experiment               COMPLETE — CALIBRATION STOPPING CRITERION SATISFIED
 Phase 6  First dossier                  COMPLETE — FIRST DURABLE DOSSIER ACCEPTED
-Phase 7  Comparative program            PROPOSAL IMPLEMENTED / REVIEW PENDING  ← WE ARE HERE
+Phase 7  Comparative program            FOUNDATION ACCEPTED / REPRESENTATION DECISION NEXT  ← WE ARE HERE
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
 Phase 9  Integration proposal           GATED
 Phase 10 Governed admission             GATED / NOT FOUNDRY AUTHORITY
@@ -490,7 +494,7 @@ Independent review accepted this representation correction at `e4d3e635b0e2efd6d
 
 Phase 6 is complete at the independently accepted first-dossier baseline. The accepted dossier remains evidence without standing, admission, consumer selection, integration authorization, or model-directed egress.
 
-The Phase-7 comparative-surface proposal is implemented and pending independent review. Comparison eligibility, presentation/record form, weak-anchor peer treatment, aggregation, and next-capability selection remain unresolved. No schema, engine, new capability, weak-anchor dossier, Phase-8 work, or Phase-9 work is selected by this foundation pass.
+Independent review accepts `53d758cc00754ff461f2ca63a78af5df3fb8f0a2` as the Phase-7 comparative-surface foundation. Representation option A, B, C, or another composition; formal weak-anchor peer treatment; whether any convenience aggregate is permissible; the first comparative question; next-capability selection; and future comparison schema, engine, and source-freeze mechanics remain unresolved. No representation, schema, engine, new capability, experiment, dossier, weak-anchor peer status, Phase-8 work, or Phase-9 work is selected by this closeout.
 
 ## Open decisions carried forward
 
