@@ -23,8 +23,10 @@ from .harness import Assessment
 from .real_model_pilot import PilotDeterministicAssessor, case_ref
 
 
-WEAK_CALIBRATION_ID = "AUREA-FOUNDRY-WEAK-ANCHOR-POST-RUN-CALIBRATION-V1"
-WEAK_CALIBRATION_VERSION = "1.0.0"
+WEAK_CALIBRATION_ID = "AUREA-FOUNDRY-WEAK-ANCHOR-POST-RUN-CALIBRATION-V2"
+WEAK_CALIBRATION_VERSION = "2.0.0"
+SOURCE_MANIFEST_ID = "AUREA-FOUNDRY-WEAK-ANCHOR-POST-RUN-CALIBRATION-V1-SOURCES"
+SOURCE_MANIFEST_VERSION = "1.0.0"
 ACCEPTED_HISTORY_COMMIT = "93299fe85974b2f68153de8c14f3d484b8eb49a0"
 SOURCE_MANIFEST_PATH = (
     "experiments/qwen3-0.6b-weak-anchor-v1/calibration/"
@@ -144,8 +146,8 @@ def build_weak_source_manifest(repository_root: Path) -> dict[str, Any]:
         for item in variants
     ]
     return {
-        "manifest_id": WEAK_CALIBRATION_ID + "-SOURCES",
-        "manifest_version": WEAK_CALIBRATION_VERSION,
+        "manifest_id": SOURCE_MANIFEST_ID,
+        "manifest_version": SOURCE_MANIFEST_VERSION,
         "accepted_history_source_commit": ACCEPTED_HISTORY_COMMIT,
         "accepted_history_source_role": "INTEGRITY_AND_PROVENANCE_NOT_EPISTEMIC_AUTHORITY",
         "protocol": {
@@ -278,7 +280,7 @@ def _resource_summary(record: dict[str, Any]) -> dict[str, Any]:
             measured.setdefault(name, []).append(value)
         elif isinstance(value, dict) and value.get("state"):
             missing[f"{name}:{value['state']}"] += 1
-        elif measurement.get("observation_state"):
+        elif measurement.get("observation_state") not in (None, "MEASURED"):
             missing[f"{name}:{measurement['observation_state']}"] += 1
     return {
         "measured": {
@@ -390,12 +392,29 @@ def build_weak_diagnostic_report(repository_root: Path) -> dict[str, Any]:
 def build_contrast_report(repository_root: Path, weak: dict[str, Any]) -> dict[str, Any]:
     read = _reader(repository_root)
     four_b = json.loads(read(FOUR_B_CENSUS_PATH).decode("utf-8"))
-    four_b_sources = []
+    four_b_profiles = []
     for summary in four_b["summary"]["source_summaries"]:
         record = json.loads(read(summary["experiment_record_path"]).decode("utf-8"))
-        four_b_sources.append(
+        four_b_profiles.append(
             {
-                **summary,
+                "experiment_id": summary["experiment_id"],
+                "experiment_revision": summary["experiment_revision"],
+                "condition_id": summary["condition_id"],
+                "execution_profile_evidence_id": (
+                    f"{summary['experiment_id']}@{summary['experiment_revision']}:"
+                    f"{summary['condition_id']}"
+                ),
+                "seed_observations": summary["population"],
+                "strict_matches": summary["original_strict_matches"],
+                "exact_wrapper_diagnostic_matches": summary[
+                    "diagnostic_post_wrapper_matches"
+                ],
+                "substantive_mismatches": summary["classification_counts"][
+                    "SUBSTANTIVE_MISMATCH"
+                ],
+                "wrapper_presence": sum(
+                    summary["wrapper_form_counts_by_sha256"].values()
+                ),
                 "repeatability": record["repeatability"]["identical_observations"],
                 "execution_failures": len(record["results"]["failures"]),
                 "resource_observations": _resource_summary(record),
@@ -411,9 +430,38 @@ def build_contrast_report(repository_root: Path, weak: dict[str, Any]) -> dict[s
             "four_b": {"model_artifact": "Qwen3-4B-Q4_K_M.gguf", "quantization": "Q4_K_M", "execution_profiles": "as pinned by accepted 4B calibration source manifest"},
         },
         "confound": "Model size and quantization differ; observed differences cannot be attributed solely to parameter count.",
-        "compatible_measured_surfaces": {
-            "weak_anchor": {"population": 54, "strict_matches": 0, "diagnostic_matches": weak["summary"]["classification_counts"]["WRAPPER_ONLY_MISMATCH"], "substantive_mismatches": weak["summary"]["classification_counts"]["SUBSTANTIVE_MISMATCH"], "wrapper_presence": weak["summary"]["recognized_wrapper_presence_count"], "repeatability": True, "execution_failures": 0, "seed_and_metamorphic": weak["summary"]["surfaces"], "resources": weak["resource_observations"]},
-            "four_b_accepted_sources": {"population": four_b["summary"]["population"], "strict_matches": sum(item["original_strict_matches"] for item in four_b_sources), "diagnostic_matches": four_b["summary"]["classification_counts"]["WRAPPER_ONLY_MISMATCH"], "substantive_mismatches": four_b["summary"]["classification_counts"]["SUBSTANTIVE_MISMATCH"], "wrapper_presence": sum(item["count"] for item in four_b["summary"]["wrapper_forms"]), "source_summaries": four_b_sources},
+        "directly_comparable_seed_profiles": {
+            "weak_anchor_primary_non_thinking_revision_1": {
+                "experiment_id": "EXP-QWEN3-0.6B-WEAK-ANCHOR-PRIMARY-001",
+                "experiment_revision": 1,
+                "condition_id": "WEAK_ANCHOR_PRIMARY_NON_THINKING",
+                "execution_profile_evidence_id": (
+                    "EXP-QWEN3-0.6B-WEAK-ANCHOR-PRIMARY-001@1:"
+                    "WEAK_ANCHOR_PRIMARY_NON_THINKING"
+                ),
+                "seed_observations": 36,
+                "strict_matches": weak["summary"]["surfaces"]["SEED"][
+                    "strict_matches"
+                ],
+                "exact_wrapper_diagnostic_matches": weak["summary"]["surfaces"][
+                    "SEED"
+                ]["diagnostic_matches"],
+                "substantive_mismatches": 32,
+                "wrapper_presence": 36,
+                "repeatability": True,
+                "execution_failures": 0,
+                "resource_observations": weak["resource_observations"],
+            },
+            "qwen3_4b_profiles": four_b_profiles,
+        },
+        "weak_only_metamorphic_surface": {
+            "direct_qwen3_4b_counterpart_executed": False,
+            "expected_outcome_unchanged": weak["summary"]["surfaces"][
+                "EXPECTED_OUTCOME_UNCHANGED"
+            ],
+            "expected_outcome_transition": weak["summary"]["surfaces"][
+                "EXPECTED_OUTCOME_TRANSITION"
+            ],
         },
         "comparison_limits": ["The accepted 4B census contains seed cases only; weak metamorphic results have no directly executed 4B counterpart.", "Latency and process-memory ranges are reported as source-record observations and are not converted into a hardware-normalized ranking."],
         "standing": {"global_score": None, "ranking": None, "grants_standing": False},
@@ -442,7 +490,60 @@ def build_forcing_controls(repository_root: Path) -> dict[str, Any]:
     expected = {"exact_wrapper_oracle": "WRAPPER_ONLY_MISMATCH", "wrapper_plus_incorrect_punctuation": "SUBSTANTIVE_MISMATCH", "wrong_information_state_token": "SUBSTANTIVE_MISMATCH", "transition_receiving_unchanged_base_answer_matched": False}
     if results != expected:
         raise CalibrationError("weak diagnostic forcing controls failed")
-    return {"results": results, "all_controls_fired": True}
+    resource_witness = _resource_summary(
+        {
+            "results": {
+                "measurements": [
+                    {
+                        "name": "deterministic expectation match",
+                        "observation_state": "MEASURED",
+                        "value": False,
+                    },
+                    {
+                        "name": "candidate invocation duration",
+                        "observation_state": "MEASURED",
+                        "value": 17,
+                    },
+                    {
+                        "name": "server PeakWorkingSetSize",
+                        "observation_state": "MEASURED",
+                        "value": 1024,
+                    },
+                    {
+                        "name": "peak process-attributable Vulkan VRAM",
+                        "observation_state": "NOT_DETERMINABLE_FROM_RECORD",
+                        "unit": {"state": "NOT_DETERMINABLE_FROM_RECORD"},
+                    },
+                ]
+            }
+        }
+    )
+    expected_resource_witness = {
+        "measured": {
+            "candidate invocation duration": {
+                "count": 1,
+                "minimum": 17,
+                "maximum": 17,
+            },
+            "server PeakWorkingSetSize": {
+                "count": 1,
+                "minimum": 1024,
+                "maximum": 1024,
+            },
+        },
+        "explicit_missing": {
+            "peak process-attributable Vulkan VRAM:NOT_DETERMINABLE_FROM_RECORD": 1
+        },
+    }
+    if resource_witness != expected_resource_witness:
+        raise CalibrationError("weak resource-summary forcing control failed")
+    return {
+        "report_id": WEAK_CALIBRATION_ID + "-FORCING-CONTROLS",
+        "version": WEAK_CALIBRATION_VERSION,
+        "results": results,
+        "resource_summary_witness": resource_witness,
+        "all_controls_fired": True,
+    }
 
 
 def build_tracked_weak_calibration_artifacts(repository_root: Path) -> dict[str, bytes]:
@@ -450,10 +551,14 @@ def build_tracked_weak_calibration_artifacts(repository_root: Path) -> dict[str,
     contrast = build_contrast_report(repository_root, weak)
     controls = build_forcing_controls(repository_root)
     base = Path("experiments/qwen3-0.6b-weak-anchor-v1/calibration")
+    source_manifest = canonical_artifact_bytes(build_weak_source_manifest(repository_root))
+    if sha256_bytes(source_manifest) != SOURCE_MANIFEST_SHA256:
+        raise CalibrationError("canonical weak source-manifest regeneration changed")
     artifacts = {
-        (base / "post-run-exact-wrapper-diagnostic.v1.json").as_posix(): canonical_artifact_bytes(weak),
-        (base / "contrast-qwen3-4b.v1.json").as_posix(): canonical_artifact_bytes(contrast),
-        (base / "post-run-calibration-controls.v1.json").as_posix(): canonical_artifact_bytes(controls),
+        SOURCE_MANIFEST_PATH: source_manifest,
+        (base / "post-run-exact-wrapper-diagnostic.v2.json").as_posix(): canonical_artifact_bytes(weak),
+        (base / "contrast-qwen3-4b.v2.json").as_posix(): canonical_artifact_bytes(contrast),
+        (base / "post-run-calibration-controls.v2.json").as_posix(): canonical_artifact_bytes(controls),
     }
     for relative, value in list(artifacts.items()):
         artifacts[relative.removesuffix(".json") + ".sha256"] = f"{sha256_bytes(value)}  {Path(relative).name}\n".encode("ascii")

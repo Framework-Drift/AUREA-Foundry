@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 5 open / weak-anchor revision-1 history independently accepted / post-run calibration incorporated / next calibration gate requires review
+Phase 5 open / weak-anchor revision-1 history independently accepted / calibration representation corrected / independent correction review next
 
 ## Remote repository
 
@@ -133,6 +133,9 @@ Phase 5 open / weak-anchor revision-1 history independently accepted / post-run 
 - The strict weak-anchor history remains exactly 0/54 matches, two attempts, `identical_observations: true`, zero execution failures, and zero abstention records. The exact recognized `<think>\n\n</think>\n\n` wrapper is present in 54/54 observations. Exact-wrapper-only diagnostic reassessment classifies 4 observations as `WRAPPER_ONLY_MISMATCH` and 50 as `SUBSTANTIVE_MISMATCH`; each attempt contributes 2 and 25 respectively.
 - Seed cases account for all four diagnostic matches (4/36). The four active `EXPECTED_OUTCOME_UNCHANGED` variants record 0/8 strict and 0/8 diagnostic matches across attempts; the five `EXPECTED_OUTCOME_TRANSITION` variants record 0/10 strict and 0/10 diagnostic matches. A changed answer counts only when it satisfies the frozen derived expectation.
 - The deterministic 0.6B/4B contrast preserves Q8_0 versus Q4_K_M as a confound and reports only measured surfaces. It creates no global score, trust claim, architectural ranking, or standing. No rerun or weak-anchor revision 2 is authorized; Phase 6 remains gated.
+- Independent review accepted the underlying post-run calibration findings and required a derived-report representation correction only. V1 diagnostic/contrast/control bytes remain historical evidence; corrected v2 reports remove the false `deterministic expectation match:MEASURED` missing-resource entry and preserve actual Vulkan VRAM unavailability.
+- The corrected contrast is seed-only and execution-profile-aware: weak primary revision 1 is 36 seed observations with 0 strict, 4 exact-wrapper diagnostic, and 32 substantive mismatches; 4B primary revisions 1 and 2 and temperature-zero revision 2 remain three separately identified 36-observation profiles, each with 0 strict, 16 diagnostic, and 20 substantive mismatches. Weak metamorphic observations remain a separate weak-only surface.
+- The complete deterministic package generator now reproduces the preserved v1 source manifest and sidecar plus the corrected v2 diagnostic, contrast, controls, and sidecars. Source-manifest SHA-256 remains `62d1a83c60e6c25e6f4f693ddc49b0faecb209599dd2d97ffc34a3782bc994d4`; its accepted source population did not change.
 
 ## Independent schema re-review result
 

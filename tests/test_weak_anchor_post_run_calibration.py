@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import tempfile
 import unittest
@@ -12,6 +13,7 @@ from src.aurea_foundry.weak_anchor_calibration import (
     ACCEPTED_HISTORY_COMMIT,
     SOURCE_MANIFEST_PATH,
     build_forcing_controls,
+    build_contrast_report,
     build_tracked_weak_calibration_artifacts,
     build_weak_diagnostic_report,
     verify_weak_source_manifest,
@@ -27,6 +29,10 @@ class WeakAnchorPostRunCalibrationTests(unittest.TestCase):
         approval = verify_weak_source_manifest(ROOT)
         self.assertEqual(ACCEPTED_HISTORY_COMMIT, approval["accepted_history_source_commit"])
         self.assertEqual(54, approval["population"])
+        self.assertEqual(
+            "62d1a83c60e6c25e6f4f693ddc49b0faecb209599dd2d97ffc34a3782bc994d4",
+            approval["manifest_sha256"],
+        )
 
     def test_source_hash_mutation_and_reordering_fail_closed(self) -> None:
         raw = (ROOT / SOURCE_MANIFEST_PATH).read_bytes()
@@ -61,6 +67,52 @@ class WeakAnchorPostRunCalibrationTests(unittest.TestCase):
     def test_forcing_controls_fire(self) -> None:
         controls = build_forcing_controls(ROOT)
         self.assertTrue(controls["all_controls_fired"])
+        missing = controls["resource_summary_witness"]["explicit_missing"]
+        measured = controls["resource_summary_witness"]["measured"]
+        self.assertNotIn("deterministic expectation match:MEASURED", missing)
+        self.assertEqual(
+            1,
+            missing[
+                "peak process-attributable Vulkan VRAM:"
+                "NOT_DETERMINABLE_FROM_RECORD"
+            ],
+        )
+        self.assertEqual(17, measured["candidate invocation duration"]["minimum"])
+        self.assertEqual(1024, measured["server PeakWorkingSetSize"]["maximum"])
+
+    def test_contrast_is_seed_only_and_profile_separated(self) -> None:
+        weak = build_weak_diagnostic_report(ROOT)
+        contrast = build_contrast_report(ROOT, weak)
+        surfaces = contrast["directly_comparable_seed_profiles"]
+        weak_profile = surfaces["weak_anchor_primary_non_thinking_revision_1"]
+        self.assertEqual((36, 0, 4, 32), (
+            weak_profile["seed_observations"],
+            weak_profile["strict_matches"],
+            weak_profile["exact_wrapper_diagnostic_matches"],
+            weak_profile["substantive_mismatches"],
+        ))
+        four_b = surfaces["qwen3_4b_profiles"]
+        self.assertEqual(3, len(four_b))
+        self.assertEqual(
+            [
+                ("PRIMARY_NON_THINKING", 1),
+                ("PRIMARY_NON_THINKING", 2),
+                ("TEMPERATURE_ZERO_REPEATABILITY", 2),
+            ],
+            [(item["condition_id"], item["experiment_revision"]) for item in four_b],
+        )
+        for profile in four_b:
+            self.assertEqual((36, 0, 16, 20), (
+                profile["seed_observations"],
+                profile["strict_matches"],
+                profile["exact_wrapper_diagnostic_matches"],
+                profile["substantive_mismatches"],
+            ))
+        self.assertFalse(
+            contrast["weak_only_metamorphic_surface"][
+                "direct_qwen3_4b_counterpart_executed"
+            ]
+        )
 
     def test_generation_is_byte_deterministic_and_does_not_touch_history(self) -> None:
         before = {p.relative_to(REVISION_ROOT).as_posix(): p.read_bytes() for p in REVISION_ROOT.rglob("*") if p.is_file()}
@@ -77,8 +129,17 @@ class WeakAnchorPostRunCalibrationTests(unittest.TestCase):
         self.assertEqual(before, after)
 
     def test_tracked_reports_match_deterministic_generation(self) -> None:
-        for relative, expected in build_tracked_weak_calibration_artifacts(ROOT).items():
+        generated = build_tracked_weak_calibration_artifacts(ROOT)
+        self.assertEqual(8, len(generated))
+        for relative, expected in generated.items():
             self.assertEqual(expected, (ROOT / relative).read_bytes(), relative)
+        manifest = generated[SOURCE_MANIFEST_PATH]
+        sidecar = generated[SOURCE_MANIFEST_PATH.removesuffix(".json") + ".sha256"]
+        self.assertEqual(
+            f"{hashlib.sha256(manifest).hexdigest()}  "
+            "post-run-calibration-source-manifest.v1.json\n".encode("ascii"),
+            sidecar,
+        )
 
 
 if __name__ == "__main__":

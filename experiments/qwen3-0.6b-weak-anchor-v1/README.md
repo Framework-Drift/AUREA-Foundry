@@ -1,6 +1,6 @@
 # Qwen3-0.6B weak-anchor experiment design
 
-Status: revision 1 is `COMPLETED_ACCEPTED_IMMUTABLE_HISTORY`; its no-inference post-run calibration incorporation awaits independent review. This directory authorizes no rerun or later revision.
+Status: revision 1 is `COMPLETED_ACCEPTED_IMMUTABLE_HISTORY`; the reviewed post-run calibration findings have a v2 representation correction awaiting independent review. This directory authorizes no rerun or later revision.
 
 Protocol v1.0 remains immutable historical evidence from commit `e1870efd8f1b5bd7c7174d975944472169596461`. Corrective review retained its experiment treatment but found it was not execution-ready. Protocol v1.1 at `33c6e8e042af8453dd0f729a392955833334eb9b` established the accepted production foundation, then consistency review found stale architecture bindings and an inherited false linked-condition limitation. V1.2 corrects only those blockers; v1.0 and v1.1 remain unchanged.
 
@@ -41,12 +41,16 @@ The tracked `calibration/` surface binds accepted history source commit `93299fe
 
 The governed strict history remains 0/54. The exact recognized wrapper `<think>\n\n</think>\n\n` occurs in all 54 outputs. Exact-wrapper-only diagnostic reassessment produces 4 `WRAPPER_ONLY_MISMATCH` and 50 `SUBSTANTIVE_MISMATCH` classifications, split identically across attempts at 2 and 25. Seed items produce 4/36 diagnostic matches; unchanged variants produce 0/8 strict and diagnostic matches; transition variants produce 0/10 strict and diagnostic matches.
 
-Tracked calibration artifacts:
+Independent review accepted the findings and required only a derived-report representation correction. V1 report bytes remain historical evidence. V2 removes a measured-boolean-as-missing defect, preserves unavailable Vulkan VRAM, and replaces the unlike-population contrast with a seed-only, profile-separated representation.
+
+Current tracked calibration package:
 
 - `post-run-calibration-source-manifest.v1.json`: byte-level provenance freeze.
-- `post-run-exact-wrapper-diagnostic.v1.json`: per-observation, per-attempt, unique-item, seed, and metamorphic facts.
-- `contrast-qwen3-4b.v1.json`: deterministic measured-surface contrast preserving Q8_0 versus Q4_K_M as a confound.
-- `post-run-calibration-controls.v1.json`: exact-wrapper, substantive-error, wrong-state, and transition forcing witnesses.
+- `post-run-exact-wrapper-diagnostic.v2.json`: corrected resource representation with unchanged per-observation classifications.
+- `contrast-qwen3-4b.v2.json`: seed-only, profile-aware contrast preserving three separate 4B condition/revision records and the Q8_0/Q4_K_M confound.
+- `post-run-calibration-controls.v2.json`: wrapper, substantive-error, wrong-state, transition, and resource-summary forcing witnesses.
+
+The generator reproduces all four current JSON artifacts and all four SHA-256 sidecars. The source manifest remains v1 because its immutable source population and canonical SHA-256 `62d1a83c60e6c25e6f4f693ddc49b0faecb209599dd2d97ffc34a3782bc994d4` did not change.
 
 These artifacts are derived diagnostics only. They do not replace 0/54, authorize production wrapper stripping, create standing, or authorize revision 2, another model execution, a dossier, or Phase 6.
 
