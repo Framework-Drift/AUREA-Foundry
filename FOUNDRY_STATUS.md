@@ -4,7 +4,9 @@
 
 Phase 5 — COMPLETE / calibration stopping criterion satisfied
 
-Phase 6 — IMPLEMENTED / First capability dossier review pending
+Phase 6 — COMPLETE / First durable dossier independently accepted
+
+Phase 7 — NEXT / Comparative program entry review
 
 ## Remote repository
 
@@ -28,7 +30,8 @@ Phase 6 — IMPLEMENTED / First capability dossier review pending
 - Durable operational roadmap established in `FOUNDRY_BUILD_PATH.md`.
 - Versioned JSON Schema foundations established for capability manifests, experiment records, derivation chains, capability dossiers, capability-evaluation cases, and AUREA evaluation cases.
 - Capability-dossier schema v2 corrects representability defects exposed by accepted Phase-5 history: explicit unavailable failure derivation provenance, exact experiment-revision-scoped repeatability, and measured-or-unavailable resource evidence. Schema v1 remains immutable historical evidence. At the correction checkpoint, v2 awaited independent review before any dossier could be created.
-- Independent review accepted capability-dossier schema v2. The first durable dossier, `DOS-QWEN3-4B-GGUF-Q4-K-M-001`, is deterministically assembled from exact accepted Qwen3-4B experiment revisions and a byte-level frozen source manifest. Production validation enforces source resolution, capability identity, failure provenance, scoped repeatability, source-exact resources, derivation resolution, weak-anchor exclusion, and false standing constants. The dossier awaits independent review and grants no standing.
+- Independent review accepted commit `b770307500ffb947d8f2a3fb7b51f17851db04ef` as the first durable Phase-6 dossier baseline for `CAP-QWEN3-4B-GGUF-Q4-K-M-001`: dossier `DOS-QWEN3-4B-GGUF-Q4-K-M-001`. Review accepted deterministic v2 assembly, Draft 2020-12 validation, production semantic/source validation, exact revision-scoped experiment and repeatability provenance, explicit unavailable TEMPZERO revision-1 derivation provenance, source-faithful resources including unavailable Vulkan VRAM, false-only standing, deterministic dossier-construction source freeze, and refuse-on-divergence durable generation. The construction freeze is not claimed as transitive closure over every deeper evidence reference.
+- The accepted dossier retains exactly `admitted_to_aurea: false`, `score_exportable_to_arbitration: false`, `trust_weight_exportable: false`, and `corroboration_weight_exportable: false`. It grants no admission, trust, arbitration or corroboration weight, consumer selection, integration authorization, or model-directed egress.
 - The AUREA evaluation-case schema remains anchored to the live Ruling 77 runner field surface without copying its governed path or fact vocabularies.
 - Schema validation uses the real Draft 2020-12 `jsonschema` validator while retaining separate semantic fires-controls for cross-step derivation properties.
 - Pre-acquisition manifests can record an explicit unresolved hash without fabrication; acquired artifacts require a concrete hash.
@@ -136,7 +139,7 @@ Phase 6 — IMPLEMENTED / First capability dossier review pending
 - The provenance-bound weak-anchor calibration extension pins accepted source commit `93299fe85974b2f68153de8c14f3d484b8eb49a0`, protocol v1.2, the exact experiment record, all 54 ordered observations/assessments/derivations, 18 seed cases, nine active metamorphic identities, and the reused accepted Phase-5 calibration artifacts. The commit is an integrity/provenance source, not epistemic authority.
 - The strict weak-anchor history remains exactly 0/54 matches, two attempts, `identical_observations: true`, zero execution failures, and zero abstention records. The exact recognized `<think>\n\n</think>\n\n` wrapper is present in 54/54 observations. Exact-wrapper-only diagnostic reassessment classifies 4 observations as `WRAPPER_ONLY_MISMATCH` and 50 as `SUBSTANTIVE_MISMATCH`; each attempt contributes 2 and 25 respectively.
 - Seed cases account for all four diagnostic matches (4/36). The four active `EXPECTED_OUTCOME_UNCHANGED` variants record 0/8 strict and 0/8 diagnostic matches across attempts; the five `EXPECTED_OUTCOME_TRANSITION` variants record 0/10 strict and 0/10 diagnostic matches. A changed answer counts only when it satisfies the frozen derived expectation.
-- The deterministic 0.6B/4B contrast preserves Q8_0 versus Q4_K_M as a confound and reports only measured surfaces. It creates no global score, trust claim, architectural ranking, or standing. No rerun or weak-anchor revision 2 is authorized; Phase 6 remains gated.
+- The deterministic 0.6B/4B contrast preserves Q8_0 versus Q4_K_M as a confound and reports only measured surfaces. It creates no global score, trust claim, architectural ranking, or standing. At that Phase-5 checkpoint no rerun or weak-anchor revision 2 was authorized and Phase 6 remained gated.
 - Independent review accepted the underlying post-run calibration findings and required a derived-report representation correction only. V1 diagnostic/contrast/control bytes remain historical evidence; corrected v2 reports remove the false `deterministic expectation match:MEASURED` missing-resource entry and preserve actual Vulkan VRAM unavailability.
 - The corrected contrast is seed-only and execution-profile-aware: weak primary revision 1 is 36 seed observations with 0 strict, 4 exact-wrapper diagnostic, and 32 substantive mismatches; 4B primary revisions 1 and 2 and temperature-zero revision 2 remain three separately identified 36-observation profiles, each with 0 strict, 16 diagnostic, and 20 substantive mismatches. Weak metamorphic observations remain a separate weak-only surface.
 - The complete deterministic package generator now reproduces the preserved v1 source manifest and sidecar plus the corrected v2 diagnostic, contrast, controls, and sidecars. Source-manifest SHA-256 remains `62d1a83c60e6c25e6f4f693ddc49b0faecb209599dd2d97ffc34a3782bc994d4`; its accepted source population did not change.
@@ -258,7 +261,7 @@ Independent review accepted the exact v1.5 protocol/source identity and separate
 
 - Semantic normalization, wrapper acceptance, general substantive-equivalence rules, and production parsing remain unruled.
 - The exact 18-case corpus-validity review is complete at current revisions; future case changes or additions make that review stale and require a new review.
-- The first capability dossier is implemented but has not passed independent dossier review; Phase 6 is not complete.
+- Phase-7 comparative-program entry design has not selected another capability, aggregate metric, comparison schema, or weak-anchor dossier.
 - No AUREA integration exists.
 - No external AUREA evaluation case has been authored.
 
@@ -272,6 +275,6 @@ Constrained decoding is not required to calibrate the current instrument. Any fu
 
 ## Next phase
 
-Phase 6 — First capability dossier is implemented and pending independent review. This does not complete Phase 6, advance Phase 7, admit the capability, select a consumer, authorize Ruling-70 ingress, or grant standing. Candidate-role, BAR, admission, trust, corroboration, arbitration, and integration decisions remain outside this pass.
+Phase 7 — Comparative program entry review. The next reviewer-led task may design entry into the existing comparative program, including the still-open comparison-presentation and aggregation question. No new capability, aggregate metric, comparison schema, weak-anchor dossier, model execution, standing, or integration decision is selected by this closeout.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.

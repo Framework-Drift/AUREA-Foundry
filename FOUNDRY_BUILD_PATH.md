@@ -279,13 +279,13 @@ The run is reproducible from recorded artifacts/runtime/arguments, failures are 
 
 # Phase 6 — First capability dossier
 
-**Status: IMPLEMENTED / FIRST DOSSIER REVIEW PENDING**
+**Status: COMPLETE / FIRST DURABLE DOSSIER INDEPENDENTLY ACCEPTED**
 
 Convert the pilot's experiment history into the first durable capability dossier.
 
 Accepted real Phase-5 history exposed three representability defects in historical capability-dossier schema v1: a pre-derivation procedure failure could not record unavailable derivation provenance without a placeholder; dossier-wide repeatability could collapse distinct condition/revision histories; and numeric-only resource entries could not preserve explicit unavailable Vulkan VRAM. Versioned schema v2 corrects only those evidence-representation defects while preserving v1 byte-for-byte. At that prerequisite checkpoint first dossier creation remained blocked pending independent review of v2. The prerequisite did not reopen Phase 1 or Phase 5 and created no dossier or standing.
 
-Independent review accepted schema v2. The first durable dossier for `CAP-QWEN3-4B-GGUF-Q4-K-M-001` is now implemented with deterministic production assembly, Draft 2020-12 validation, source-bound semantic validation, and an exact ordered SHA-256 source manifest. It remains evidence without standing and awaits independent dossier review before Phase 6 can close. No weak-anchor dossier, integration proposal, consumer selection, admission case, or Phase-7 advancement is created.
+Independent review accepted commit `b770307500ffb947d8f2a3fb7b51f17851db04ef` as the first durable dossier baseline for `CAP-QWEN3-4B-GGUF-Q4-K-M-001`, dossier `DOS-QWEN3-4B-GGUF-Q4-K-M-001`. The accepted implementation provides deterministic production assembly, Draft 2020-12 validation, semantic/source validation, exact revision-scoped provenance and repeatability, honest unavailable failure/resource states, false-only standing, a deterministic dossier-construction source freeze, and refuse-on-divergence durable generation. The construction freeze does not claim transitive closure over every raw artifact referenced deeper in accepted Phase-5 derivation lineage. Phase 6 is complete; no weak-anchor dossier, integration proposal, consumer selection, admission case, or standing is created.
 
 The dossier should preserve:
 
@@ -318,7 +318,7 @@ A reviewer can reconstruct what was tested, what failed, what remains unknown, a
 
 # Phase 7 — Comparative capability program
 
-**Status: PLANNED / ONGOING**
+**Status: NEXT / COMPARATIVE PROGRAM ENTRY REVIEW**
 
 Repeat Phases 4–6 for additional capability classes and versions:
 
@@ -458,8 +458,8 @@ Phase 2  Capability corpus              COMPLETE
 Phase 3  Evaluation harness             COMPLETE
 Phase 4  First capability acquisition   COMPLETE
 Phase 5  Pilot experiment               COMPLETE — CALIBRATION STOPPING CRITERION SATISFIED
-Phase 6  First dossier                  IMPLEMENTED / REVIEW PENDING  ← WE ARE HERE
-Phase 7  Comparative program            PLANNED / ONGOING
+Phase 6  First dossier                  COMPLETE — FIRST DURABLE DOSSIER ACCEPTED
+Phase 7  Comparative program            NEXT / COMPARATIVE PROGRAM ENTRY REVIEW  ← WE ARE HERE
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
 Phase 9  Integration proposal           GATED
 Phase 10 Governed admission             GATED / NOT FOUNDRY AUTHORITY
@@ -486,9 +486,9 @@ Independent review accepted those underlying findings and required only a repres
 
 Independent review accepted this representation correction at `e4d3e635b0e2efd6d106369637f21cf5c0163118` and determined that the Phase-5 calibration stopping criterion is satisfied. Phase 5 is complete. No further weak-anchor or 4B execution is authorized. Constrained decoding is not required for calibration of the current instrument; any future constrained-decoding experiment would be a distinct execution profile answering a new capability question under its own reviewed protocol and authorization.
 
-Phase 6 — First capability dossier is next on the roadmap. It is not implemented by this closeout, no dossier grants standing, and no candidate-role, BAR, admission, trust, corroboration, arbitration, or integration decision has been made.
+Phase 6 is complete at the independently accepted first-dossier baseline. The accepted dossier remains evidence without standing, admission, consumer selection, integration authorization, or model-directed egress.
 
-Capability-dossier schema v2 passed independent review, and the first dossier is implemented under it. Independent review of the durable dossier is now the Phase-6 gate; Phase 7 has not advanced.
+Phase 7 — Comparative program entry review is next. The comparison-presentation and aggregation question remains an explicit Phase-7 design decision. No new capability, aggregate metric, comparison schema, weak-anchor dossier, Phase-8 work, or Phase-9 work is selected by this closeout.
 
 ## Open decisions carried forward
 
