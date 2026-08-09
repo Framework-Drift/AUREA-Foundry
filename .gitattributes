@@ -2,6 +2,7 @@
 src/*.py text eol=lf
 src/aurea_foundry/*.py text eol=lf
 schemas/*.json text eol=lf
+dossiers/**/*.json text eol=lf
 corpora/candidate-capability-evaluation-v1.0.0/cases/*.json text eol=lf
 vault/capabilities/CAP-QWEN3-4B-GGUF-Q4-K-M-001/*.json text eol=lf
 src/aurea_foundry/synthetic.py text eol=lf
