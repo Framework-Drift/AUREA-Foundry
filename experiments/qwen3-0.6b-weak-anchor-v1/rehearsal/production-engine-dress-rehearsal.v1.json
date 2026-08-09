@@ -1,0 +1,66 @@
+{
+  "rehearsal_id": "REHEARSAL-QWEN3-0.6B-WEAK-ANCHOR-PRODUCTION-V1",
+  "rehearsal_version": "1.0.0",
+  "mode": "ACTUAL_PRODUCTION_EXECUTOR_WITH_INJECTED_NON_MODEL_BOUNDARIES",
+  "protocol_id": "PILOT-QWEN3-0.6B-WEAK-ANCHOR-V1.1",
+  "protocol_sha256": "43c5649de7b6e657f6faee9e0e47f71b4ab7d9d5f1dc891b1e54812040fe8915",
+  "execution_source_aggregate_sha256": "9293ea03d75325c5e02dc4d86027600addcd1ee595ffc11904e0bddb846c9861",
+  "experiment_id": "EXP-QWEN3-0.6B-WEAK-ANCHOR-PRIMARY-001",
+  "initial_revision": 1,
+  "topology": {
+    "condition_count": 1,
+    "attempt_count": 2,
+    "seed_case_count": 18,
+    "active_variant_count": 9,
+    "items_per_attempt": 27,
+    "successful_history_count": 54
+  },
+  "production_path_geometry": {
+    "run_id_witness": "WEAK-P5-R1",
+    "planned_generated_and_durable_path_count": 904,
+    "longest_path_characters": 204,
+    "longest_destination": "generated",
+    "longest_surface": "candidate_message",
+    "maximum_absolute_path_characters": 259,
+    "maximum_component_characters": 255
+  },
+  "forced_production_paths": [
+    "FAILED_STARTUP",
+    "FAILED_READINESS",
+    "FAILED_TRANSPORT",
+    "FAILED_TIMEOUT",
+    "FAILED_HTTP",
+    "FAILED_EXTRACTION",
+    "FAILED_TRUNCATION",
+    "FAILED_SERVER_TERMINATION",
+    "FAILED_SHUTDOWN",
+    "FAILED_FINALIZATION",
+    "FAILED_PROMOTION",
+    "RESOURCE_MEASUREMENT_NOT_DETERMINABLE_FROM_RECORD",
+    "EXTERNAL_PROTOCOL_DIGEST_REJECTION",
+    "PAYLOAD_IDENTITY_REJECTION",
+    "TRANSFORMED_CASE_SCHEMA_REJECTION",
+    "PATH_BUDGET_REJECTION",
+    "CREATE_ONLY_ROOT_REJECTION",
+    "EXECUTION_ORDER_REJECTION"
+  ],
+  "proofs": {
+    "actual_production_executor_exercised": true,
+    "strict_verbatim_extractor_exercised": true,
+    "nonempty_reasoning_content_rejected": true,
+    "schema_valid_experiment_record": true,
+    "schema_valid_derivations": 54,
+    "promoted_references_resolve_byte_for_byte": true,
+    "model_loaded": false,
+    "model_backed_server_started": false,
+    "candidate_or_remote_api_request_performed": false,
+    "model_runtime_compatibility": "NOT_TESTED"
+  },
+  "standing": {
+    "candidate_experiment_record": false,
+    "grants_standing": false,
+    "authorizes_real_execution": false,
+    "authorizes_dossier": false
+  },
+  "history_statement": "Protocol v1.0 remains immutable. This corrective diagnostic does not modify or supersede candidate experiment results because no candidate experiment occurred."
+}

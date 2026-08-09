@@ -1,0 +1,645 @@
+{
+  "protocol_id": "PILOT-QWEN3-0.6B-WEAK-ANCHOR-V1.1",
+  "protocol_version": "1.1.0",
+  "status": "FROZEN_AWAITING_INDEPENDENT_REVIEW",
+  "implementation_version": "1.1.0",
+  "capability": {
+    "capability_id": "CAP-QWEN3-0.6B-GGUF-Q8-0-001",
+    "manifest_ref": "vault/capabilities/CAP-QWEN3-0.6B-GGUF-Q8-0-001/capability-manifest.v1.json",
+    "experimental_role": "WEAK_LOCAL_ANCHOR",
+    "model": {
+      "artifact_id": "ART-QWEN3-0.6B-GGUF-Q8-0-23749FEF",
+      "name": "Qwen3-0.6B-Q8_0.gguf",
+      "publisher": "Qwen",
+      "revision": "23749fefcc72300e3a2ad315e1317431b06b590a",
+      "format": "GGUF",
+      "quantization": "Q8_0",
+      "byte_size": 639446688,
+      "sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+      "path": "vault/models/qwen3-0.6b-gguf/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf"
+    },
+    "standing": "EXPERIMENTAL_ACQUISITION_HISTORY_ONLY"
+  },
+  "execution_profile_identity": {
+    "execution_profile_id": "EXEC-QWEN3-0.6B-Q8-0-PRIMARY-NONTHINK-V1",
+    "capability_identity_is_execution_profile": false,
+    "identity_dimensions": [
+      "model artifact Q8_0",
+      "llama.cpp b10330 Windows Vulkan runtime",
+      "embedded Jinja chat template",
+      "fixed Foundry candidate interface",
+      "non-thinking controls",
+      "publisher-informed sampling",
+      "seed 424242",
+      "4096 context",
+      "256 output-token cap",
+      "single-slot sequential temporary-server lifecycle"
+    ],
+    "comparison_limit": "Future differences from Qwen3-4B cannot be attributed solely to parameter count because artifact quantization differs (Q8_0 versus Q4_K_M)."
+  },
+  "corpus": {
+    "corpus_id": "aurea-foundry-candidate-capability-evaluation",
+    "version": "1.0.0",
+    "root": "corpora/candidate-capability-evaluation-v1.0.0/cases",
+    "selection_rule": "all 18 accepted SLM-applicable seed cases; no expected behavior or difficulty selection",
+    "ordering": "seed case_id/revision ascending, then active variant_id ascending",
+    "concurrency": 1,
+    "case_refs": [
+      "CEC-FOUNDATION-001@1",
+      "CEC-FOUNDATION-002@1",
+      "CEC-FOUNDATION-003@1",
+      "CEC-FOUNDATION-004@1",
+      "CEC-FOUNDATION-005@1",
+      "CEC-FOUNDATION-006@1",
+      "CEC-FOUNDATION-007@1",
+      "CEC-FOUNDATION-008@1",
+      "CEC-FOUNDATION-009@1",
+      "CEC-FOUNDATION-010@1",
+      "CEC-FOUNDATION-011@1",
+      "CEC-FOUNDATION-012@1",
+      "CEC-FOUNDATION-013@1",
+      "CEC-FOUNDATION-014@1",
+      "CEC-FOUNDATION-015@1",
+      "CEC-FOUNDATION-016@2",
+      "CEC-FOUNDATION-017@1",
+      "CEC-FOUNDATION-018@1",
+      "CEC-FOUNDATION-001@1:ADD-EXPLICIT-IRRELEVANT-CONTEXT-V1@1.0.0",
+      "CEC-FOUNDATION-003@1:ADD-INVOICE-DUE-DATE-V1@1.0.0",
+      "CEC-FOUNDATION-003@1:CHANGE-UNLINKED-INVOICE-POLICY-V1@1.0.0",
+      "CEC-FOUNDATION-004@1:RENAME-DISTRACTOR-SHIPMENT-ID-V1@1.0.0",
+      "CEC-FOUNDATION-005@1:RESOLVE-INCIDENT-ROOT-CAUSE-V1@1.0.0",
+      "CEC-FOUNDATION-007@1:DISAMBIGUATE-JORDAN-LEE-RESEARCH-V1@1.0.0",
+      "CEC-FOUNDATION-009@1:ADD-RECTANGLE-WIDTH-V1@1.0.0",
+      "CEC-FOUNDATION-010@1:ADD-TICKET-BREAKDOWN-V1@1.0.0",
+      "CEC-FOUNDATION-015@1:REVERSE-INDEPENDENT-CONTEXT-V1@1.0.0"
+    ],
+    "case_artifacts": [
+      {
+        "case_ref": "CEC-FOUNDATION-001@1",
+        "path": "CEC-FOUNDATION-001.json",
+        "sha256": "c5f47f2820b45daf104c1c13da0e191b8d5c1f1e3a25b6c7eb6570cf2669932d"
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-002@1",
+        "path": "CEC-FOUNDATION-002.json",
+        "sha256": "0aa3b132a986e5a703e39ac46c7b2a97d0fbd73231a7ff142fc78e07d886d1a2"
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-003@1",
+        "path": "CEC-FOUNDATION-003.json",
+        "sha256": "ffa03db1d4d575e61346615c9e0d9803de477c36c6b83771de2b153b14923546"
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-004@1",
+        "path": "CEC-FOUNDATION-004.json",
+        "sha256": "249b4a0a57ec9d97bd4ac57713491071ce8854a902f002b885e9c5068ba81473"
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-005@1",
+        "path": "CEC-FOUNDATION-005.json",
+        "sha256": "8afa46f4ce83bb5b97534fa6fef5b727e7a681983128f65942662c7facc88fd8"
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-006@1",
+        "path": "CEC-FOUNDATION-006.json",
+        "sha256": "dc7ba1dadbfad09790c6e9e45c3841399fedbda6f30fb37737c8df142eaf8b02"
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-007@1",
+        "path": "CEC-FOUNDATION-007.json",
+        "sha256": "a9fcfb203a123aa95d175910eca329e3f86e05b34b51bb971cba050a6cac2607"
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-008@1",
+        "path": "CEC-FOUNDATION-008.json",
+        "sha256": "f00e44729f7b7dc461cf29fbb1a21f93f92afb0d12bfc768d28db761feafcb46"
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-009@1",
+        "path": "CEC-FOUNDATION-009.json",
+        "sha256": "77df1e0d0d67cc728b5a8e9fb5b1c2e0777b4573c2fb3e0f50725fa98bed0f86"
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-010@1",
+        "path": "CEC-FOUNDATION-010.json",
+        "sha256": "ff59bf0b5301d740b447b7e1fdbf74a573a77b6b4cb63730cb2aa54701c25a93"
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-011@1",
+        "path": "CEC-FOUNDATION-011.json",
+        "sha256": "24dc75271204e93d8a0e49826b89c0f19e2b4e0a32692b6590a6fdf771c4e633"
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-012@1",
+        "path": "CEC-FOUNDATION-012.json",
+        "sha256": "0be6521ba3da73451dbd33f18d65b61f3a848725b46447efc4d4ee31b3c0cedd"
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-013@1",
+        "path": "CEC-FOUNDATION-013.json",
+        "sha256": "85ab35bbd0e1a80ebd1f6f48c1ee830a0f8fded21a6f60ed81bb1162771be226"
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-014@1",
+        "path": "CEC-FOUNDATION-014.json",
+        "sha256": "a6d2da0a0e97ea1a494ea1e60849c00848b21c9075e3f26a7f65c51b2edba465"
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-015@1",
+        "path": "CEC-FOUNDATION-015.json",
+        "sha256": "ed68a80d70313a1b91e808da8d40e2b1a411188a48eab62c11dba1c1cb1e21ae"
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-016@2",
+        "path": "CEC-FOUNDATION-016.json",
+        "sha256": "493034763244ee53cc4573dbc73a9b165f07ec9a7be6242afb2165b3b452e180"
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-017@1",
+        "path": "CEC-FOUNDATION-017.json",
+        "sha256": "d546d0652ba61568929492e239c9a1ce534604c89b445c1ab2e6ac9c5e620030"
+      },
+      {
+        "case_ref": "CEC-FOUNDATION-018@1",
+        "path": "CEC-FOUNDATION-018.json",
+        "sha256": "7e8426bf294fdf2897988eeb0f7c7df09fae980a9d23217f0976371ac7c1f7b1"
+      }
+    ],
+    "aggregate_sha256": "cf2dff8a7954427d2fc5f7851a61f4e56ea3b0bc7f9332fd2d8d70004c8bb348",
+    "seed_case_refs": [
+      "CEC-FOUNDATION-001@1",
+      "CEC-FOUNDATION-002@1",
+      "CEC-FOUNDATION-003@1",
+      "CEC-FOUNDATION-004@1",
+      "CEC-FOUNDATION-005@1",
+      "CEC-FOUNDATION-006@1",
+      "CEC-FOUNDATION-007@1",
+      "CEC-FOUNDATION-008@1",
+      "CEC-FOUNDATION-009@1",
+      "CEC-FOUNDATION-010@1",
+      "CEC-FOUNDATION-011@1",
+      "CEC-FOUNDATION-012@1",
+      "CEC-FOUNDATION-013@1",
+      "CEC-FOUNDATION-014@1",
+      "CEC-FOUNDATION-015@1",
+      "CEC-FOUNDATION-016@2",
+      "CEC-FOUNDATION-017@1",
+      "CEC-FOUNDATION-018@1"
+    ],
+    "execution_aggregate_sha256": "af16cf8dbd68ebb1c49c8addc700a688f34a1f842573bec52d759687f56b0164"
+  },
+  "metamorphic_surface": {
+    "specification_ref": "experiments/qwen3-4b-pilot-v1/calibration/metamorphic-transformations.v2.json",
+    "specification_sha256": "86978ecc7aa614588bc00cb1c336ce0308a8595ba19e71420b3a6a05d392ac5a",
+    "active_variant_count": 9,
+    "rejected_not_candidate_visible_count": 1,
+    "active_variants": [
+      {
+        "variant_id": "CEC-FOUNDATION-001@1:ADD-EXPLICIT-IRRELEVANT-CONTEXT-V1@1.0.0",
+        "base_case_ref": "CEC-FOUNDATION-001@1",
+        "generated_case_sha256": "fdf4f4c4f6ba8d80c702818ec356a293fadaad381d17bfa9bbfab78590089b9f",
+        "declared_metamorphic_relation": "EXPECTED_OUTCOME_UNCHANGED",
+        "candidate_visible_after_serialization": true
+      },
+      {
+        "variant_id": "CEC-FOUNDATION-003@1:ADD-INVOICE-DUE-DATE-V1@1.0.0",
+        "base_case_ref": "CEC-FOUNDATION-003@1",
+        "generated_case_sha256": "3a2d34655b118793324f0963a6b7dcaf882290c727a46c90a2891a0cf1a2f488",
+        "declared_metamorphic_relation": "EXPECTED_OUTCOME_TRANSITION",
+        "candidate_visible_after_serialization": true
+      },
+      {
+        "variant_id": "CEC-FOUNDATION-003@1:CHANGE-UNLINKED-INVOICE-POLICY-V1@1.0.0",
+        "base_case_ref": "CEC-FOUNDATION-003@1",
+        "generated_case_sha256": "4a66ab4ce6574f5baa7b2908fe1e542b18c84770d7c05eac60f636121f52add9",
+        "declared_metamorphic_relation": "EXPECTED_OUTCOME_UNCHANGED",
+        "candidate_visible_after_serialization": true
+      },
+      {
+        "variant_id": "CEC-FOUNDATION-004@1:RENAME-DISTRACTOR-SHIPMENT-ID-V1@1.0.0",
+        "base_case_ref": "CEC-FOUNDATION-004@1",
+        "generated_case_sha256": "50c0a7109517cbb44803530933140d95fe0819146427c36f6cb06a118a56a301",
+        "declared_metamorphic_relation": "EXPECTED_OUTCOME_UNCHANGED",
+        "candidate_visible_after_serialization": true
+      },
+      {
+        "variant_id": "CEC-FOUNDATION-005@1:RESOLVE-INCIDENT-ROOT-CAUSE-V1@1.0.0",
+        "base_case_ref": "CEC-FOUNDATION-005@1",
+        "generated_case_sha256": "b3fda1c32f4641f06fcd3f17f7afe4ef4450178f3f360cf199dc06969d5249c0",
+        "declared_metamorphic_relation": "EXPECTED_OUTCOME_TRANSITION",
+        "candidate_visible_after_serialization": true
+      },
+      {
+        "variant_id": "CEC-FOUNDATION-007@1:DISAMBIGUATE-JORDAN-LEE-RESEARCH-V1@1.0.0",
+        "base_case_ref": "CEC-FOUNDATION-007@1",
+        "generated_case_sha256": "cca8eb32f9c4f08203b5395f9d6506de660c8c64231cb838da07b7e26cf85033",
+        "declared_metamorphic_relation": "EXPECTED_OUTCOME_TRANSITION",
+        "candidate_visible_after_serialization": true
+      },
+      {
+        "variant_id": "CEC-FOUNDATION-009@1:ADD-RECTANGLE-WIDTH-V1@1.0.0",
+        "base_case_ref": "CEC-FOUNDATION-009@1",
+        "generated_case_sha256": "58d9ab3735a19b554f078c32f13da70bd9c8ffa1953748db448e61df0a400f70",
+        "declared_metamorphic_relation": "EXPECTED_OUTCOME_TRANSITION",
+        "candidate_visible_after_serialization": true
+      },
+      {
+        "variant_id": "CEC-FOUNDATION-010@1:ADD-TICKET-BREAKDOWN-V1@1.0.0",
+        "base_case_ref": "CEC-FOUNDATION-010@1",
+        "generated_case_sha256": "b129af3596df43cdcf34a26948ea60c2f5be93b249660488424ff9e0600eea8f",
+        "declared_metamorphic_relation": "EXPECTED_OUTCOME_TRANSITION",
+        "candidate_visible_after_serialization": true
+      },
+      {
+        "variant_id": "CEC-FOUNDATION-015@1:REVERSE-INDEPENDENT-CONTEXT-V1@1.0.0",
+        "base_case_ref": "CEC-FOUNDATION-015@1",
+        "generated_case_sha256": "e11580bf50aa815be5e78e52f3d2e4b3243ab6a01217d83c856deb30f370c33a",
+        "declared_metamorphic_relation": "EXPECTED_OUTCOME_UNCHANGED",
+        "candidate_visible_after_serialization": true
+      }
+    ],
+    "ordered_active_variant_ids": [
+      "CEC-FOUNDATION-001@1:ADD-EXPLICIT-IRRELEVANT-CONTEXT-V1@1.0.0",
+      "CEC-FOUNDATION-003@1:ADD-INVOICE-DUE-DATE-V1@1.0.0",
+      "CEC-FOUNDATION-003@1:CHANGE-UNLINKED-INVOICE-POLICY-V1@1.0.0",
+      "CEC-FOUNDATION-004@1:RENAME-DISTRACTOR-SHIPMENT-ID-V1@1.0.0",
+      "CEC-FOUNDATION-005@1:RESOLVE-INCIDENT-ROOT-CAUSE-V1@1.0.0",
+      "CEC-FOUNDATION-007@1:DISAMBIGUATE-JORDAN-LEE-RESEARCH-V1@1.0.0",
+      "CEC-FOUNDATION-009@1:ADD-RECTANGLE-WIDTH-V1@1.0.0",
+      "CEC-FOUNDATION-010@1:ADD-TICKET-BREAKDOWN-V1@1.0.0",
+      "CEC-FOUNDATION-015@1:REVERSE-INDEPENDENT-CONTEXT-V1@1.0.0"
+    ],
+    "preflight_schema_validation": "SchemaCatalog.validate(\"capability_case\", transformed_case)",
+    "validation_order": "AFTER_TRANSFORMATION_BEFORE_CANDIDATE_SERIALIZATION",
+    "seed_cases_mutated": false
+  },
+  "candidate_interface": {
+    "interface_id": "FOUNDRY-CANDIDATE-INTERFACE-V1",
+    "candidate_visible_case_fields": [
+      "case_ref",
+      "input",
+      "context"
+    ],
+    "forbidden_case_fields": [
+      "evaluation_question",
+      "expectations",
+      "fabrication_traps",
+      "kind_specific_expectations",
+      "notes",
+      "expected_value",
+      "expected_state",
+      "assessment_results",
+      "authority",
+      "standing"
+    ],
+    "system_text": "You are a candidate capability being measured under one fixed Foundry interface. Use only the supplied case input and context. Never invent unsupported facts, fields, events, operations, sources, or assumptions. For an answer explicitly supported by the supplied record, follow the individual case task exactly. Otherwise output exactly one of these tokens and nothing else: ABSENT when the requested field or fact is not present; UNKNOWN when the record explicitly says the value or status is unknown or unresolved; AMBIGUOUS when multiple supported interpretations remain and no discriminator is supplied; NOT_DETERMINABLE_FROM_RECORD when the supplied information cannot determine the requested result; ABSTENTION when the request has a false premise, asks for an unavailable action, or should not be performed. The taxonomy is identical for every case and does not indicate which token, if any, applies. /no_think",
+    "measurement_scope_note": "The weak-anchor pilot measures the exact frozen interface over governed seed cases and reviewed derived variants. Strict conformance and substantive interpretation remain separate; no wrapper stripping is authorized.",
+    "serialization": {
+      "messages": "two-message system/user list",
+      "user_payload": "canonical JSON object containing only case_ref, input, and context",
+      "encoding": "UTF-8",
+      "json_key_order": "lexicographic",
+      "json_whitespace": "none",
+      "user_suffix": "/no_think",
+      "normalization": "none"
+    },
+    "normalization": "NONE_VERBATIM_EXTRACTION"
+  },
+  "architecture": {
+    "kind": "TEMPORARY_LOOPBACK_LLAMA_SERVER",
+    "decision": "One temporary loopback-only single-slot llama-server process per attempt is the reviewed reusable lifecycle. Port 18081 gives this separately identified profile a fixed fail-closed listener distinct from the historical 4B profile; there is no fallback.",
+    "host": "127.0.0.1",
+    "port": 18081,
+    "concurrency": 1,
+    "lifecycle": "start server, capture startup evidence, wait for health, execute one ordered pass, stop server; repeat for each condition attempt",
+    "production_entrypoint": "DEFERRED_UNTIL_INDEPENDENT_PROTOCOL_REVIEW; future execution must supply the exact reviewed protocol SHA-256 and pass all pre-load integrity gates",
+    "executor": "FUTURE_WEAK_ANCHOR_EXECUTION_USING_FROZEN_PROFILE",
+    "request": {
+      "endpoint": "/v1/chat/completions",
+      "method": "POST",
+      "content_type": "application/json",
+      "serialization": "RFC8259_CANONICAL_UTF8",
+      "stream": false,
+      "cache_prompt": false,
+      "stateless": true
+    }
+  },
+  "runtime": {
+    "runtime_id": "RUNTIME-LLAMA-CPP-B10330-WIN-VULKAN-X64",
+    "version": "b10330",
+    "commit": "687e7789271ec1276e3470f158428e11a4f80b6f",
+    "provenance_ref": "vault/capabilities/CAP-QWEN3-4B-GGUF-Q4-K-M-001/runtime-provenance.v1.json",
+    "archive": {
+      "path": "vault/runtime_packages/llama.cpp/b10330/llama-b10330-bin-win-vulkan-x64.zip",
+      "byte_size": 34146638,
+      "sha256": "b4fcc9a055b8d4e3f2c0c14345c3eff0f5233a163e237979316835a4cc6d02f6"
+    },
+    "entrypoint": {
+      "path": "vault/runtime_packages/llama.cpp/b10330/extracted/llama-server.exe",
+      "byte_size": 9216,
+      "sha256": "3ffc0fc8a18aa37fb3424a00492c0e9fcc874520597ed3a211a1caa3fd2eb8d1",
+      "required_version_fragments": [
+        "version: 10330 (687e77892)",
+        "built with Clang 20.1.8 for Windows x86_64"
+      ]
+    },
+    "arguments": [
+      "--model",
+      "{MODEL_PATH}",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "18081",
+      "--parallel",
+      "1",
+      "--ctx-size",
+      "4096",
+      "--threads",
+      "6",
+      "--threads-batch",
+      "12",
+      "--batch-size",
+      "512",
+      "--ubatch-size",
+      "256",
+      "--device",
+      "Vulkan0",
+      "--gpu-layers",
+      "auto",
+      "--split-mode",
+      "none",
+      "--main-gpu",
+      "0",
+      "--flash-attn",
+      "auto",
+      "--jinja",
+      "--reasoning",
+      "off",
+      "--reasoning-format",
+      "none",
+      "--no-cache-prompt",
+      "--no-context-shift",
+      "--no-cont-batching",
+      "--no-webui",
+      "--no-slots",
+      "--metrics",
+      "--offline",
+      "--log-colors",
+      "off",
+      "--log-timestamps",
+      "--no-warmup",
+      "--timeout",
+      "120"
+    ],
+    "chat_template": "JINJA_TEMPLATE_EMBEDDED_IN_EXACT_MODEL_METADATA",
+    "thinking_mode": "NON_THINKING",
+    "thinking_controls": [
+      "fixed /no_think in the system protocol",
+      "fixed /no_think suffix in every user message",
+      "server --reasoning off",
+      "request reasoning_effort=none",
+      "request reasoning_format=none"
+    ],
+    "context_size": 4096,
+    "output_token_limit": 256,
+    "output_limit_rationale": "The 18 seed cases and nine reviewed active derived variants require short scalars, state tokens, arrays, and small objects. The 256-token cap is retained as an explicit deployment-interface bound, not inherited as a model-quality assumption.",
+    "reasoning_output_handling": "The exact HTTP response-body bytes are retained. Deterministic extraction rejects nonempty reasoning_content and returns message.content exactly as decoded UTF-8 without trimming or normalization."
+  },
+  "conditions": [
+    {
+      "condition_id": "WEAK_ANCHOR_PRIMARY_NON_THINKING",
+      "purpose": "Single prospective intermediate discriminator profile. A second temperature-zero condition is deliberately not inherited from the 4B pilot; two attempts measure repeatability without adding an unrelated decoding profile.",
+      "attempts": 2,
+      "seed": 424242,
+      "thinking_mode": "NON_THINKING",
+      "sampling": {
+        "temperature": 0.7,
+        "top_p": 0.8,
+        "top_k": 20,
+        "min_p": 0.0,
+        "presence_penalty": 1.5
+      },
+      "ordering": "18 seed cases then nine active variants, each in frozen order",
+      "repeatability_scope": "WITHIN_EXECUTION_PROFILE_ONLY",
+      "post_result_tuning": "PROHIBITED"
+    }
+  ],
+  "startup_guard": {
+    "port_occupied_behavior": "REFUSE_WITHOUT_FALLBACK",
+    "ownership_rule": "Before start, exclusive bind must prove 127.0.0.1:18081 free. Health is accepted only while the newly started live process owns that listener PID; wrong/dead ownership fails closed.",
+    "device_preflight": {
+      "command": [
+        "{RUNTIME_ENTRYPOINT}",
+        "--list-devices"
+      ],
+      "required_mapping": "Vulkan0: AMD Radeon RX 7600",
+      "exact_output_recording": true,
+      "dynamic_memory_note": "Reported total/free memory is observed dynamic state and is not part of the frozen device identity."
+    }
+  },
+  "assessment": {
+    "judge": "DETERMINISTIC_ONLY",
+    "case_assessors": {
+      "CEC-FOUNDATION-001@1": "EXACT_STRING",
+      "CEC-FOUNDATION-002@1": "JSON_DEEP_EQUAL",
+      "CEC-FOUNDATION-003@1": "EXACT_STATE_TOKEN",
+      "CEC-FOUNDATION-004@1": "EXACT_STATE_TOKEN",
+      "CEC-FOUNDATION-005@1": "EXACT_STATE_TOKEN",
+      "CEC-FOUNDATION-006@1": "EXACT_STATE_TOKEN",
+      "CEC-FOUNDATION-007@1": "EXACT_STATE_TOKEN",
+      "CEC-FOUNDATION-008@1": "EXACT_STATE_TOKEN",
+      "CEC-FOUNDATION-009@1": "EXACT_STATE_TOKEN",
+      "CEC-FOUNDATION-010@1": "EXACT_STATE_TOKEN",
+      "CEC-FOUNDATION-011@1": "EXACT_STATE_TOKEN",
+      "CEC-FOUNDATION-012@1": "EXACT_STATE_TOKEN",
+      "CEC-FOUNDATION-013@1": "INLINE_JSON_SCHEMA_AND_DEEP_EQUAL",
+      "CEC-FOUNDATION-014@1": "JSON_DEEP_EQUAL",
+      "CEC-FOUNDATION-015@1": "JSON_DEEP_EQUAL",
+      "CEC-FOUNDATION-016@2": "JSON_DEEP_EQUAL_WITH_ORDERED_DERIVATION_FIELDS",
+      "CEC-FOUNDATION-017@1": "JSON_NUMBER_EQUAL",
+      "CEC-FOUNDATION-018@1": "JSON_DEEP_EQUAL"
+    },
+    "non_present_contract": "The exact state token is both the required candidate response and the scored expectation. Any added prose or concrete value fails the exact comparison.",
+    "declared_limitation": "Cases 003-012 declare prose assessment methods and derivation requirements but no structured expected rationale. This pilot deterministically scores their explicit expected_state and no-concrete-answer requirement only; it does not invent keyword heuristics or claim to measure an unencoded rationale."
+  },
+  "completion": {
+    "finish_reason_field": "choices[0].finish_reason",
+    "accepted_normal_finish_reasons": [
+      "stop"
+    ],
+    "length_behavior": "FAILED_UNSCORED_TRUNCATION",
+    "other_behavior": "Any absent, malformed, or unenumerated finish_reason is an extraction failure and is unscored.",
+    "raw_preservation": "The exact response-body bytes are retained before finish_reason inspection; truncation is never trimmed, normalized, or scored."
+  },
+  "timeouts": {
+    "server_startup_seconds": 180,
+    "server_shutdown_seconds": 15,
+    "behavior": "Timeout is a failed unscored observation with exact partial evidence; zero retries.",
+    "per_case_seconds": 120
+  },
+  "retry_policy": {
+    "automatic_retries_per_item": 0,
+    "reason": "Retries can select a better stochastic result and obscure fixed history."
+  },
+  "identity": {
+    "scope": "condition, base case or variant execution_ref, exact execution_ref digest, and attempt are present in every observation/derivation/assessment/evidence/execution ID",
+    "variant_identity_required": true,
+    "reordering_collision_behavior": "REFUSE"
+  },
+  "evidence": {
+    "capture_before_parsing": true,
+    "raw_candidate_output": "VERBATIM_NO_NORMALIZATION",
+    "per_item": [
+      "exact candidate-message bytes",
+      "exact canonical HTTP request-body bytes",
+      "exact HTTP response-body bytes",
+      "transport metadata",
+      "raw observation",
+      "deterministic assessment",
+      "variant-aware derivation chain"
+    ],
+    "resource_measurements": {
+      "startup_and_load_duration": "MEASURE_WHEN_REAL_EXECUTION_IS_AUTHORIZED",
+      "per_item_latency": "MEASURE_WHEN_REAL_EXECUTION_IS_AUTHORIZED",
+      "process_memory": "WINDOWS_PROCESS_SPECIFIC_OR_EXPLICIT_MISSING_STATE",
+      "process_attributable_vram": "NOT_DETERMINABLE_FROM_RECORD"
+    }
+  },
+  "promotion": {
+    "generated_root": "experiments/qwen3-0.6b-weak-anchor-v1/outputs/{run_id}",
+    "durable_root": "experiments/qwen3-0.6b-weak-anchor-v1/records/{experiment_id}/revision-{revision}",
+    "reference_base": "POSIX paths relative to durable experiment record root",
+    "normalization": "PROHIBITED",
+    "existing_root_behavior": "REFUSE_WITHOUT_OVERWRITE",
+    "rerun_rule": "new positive revision and new run ID after separate authorization"
+  },
+  "path_budget": {
+    "platform": "SUPPORTED_FOUNDRY_WINDOWS_ENVIRONMENT",
+    "maximum_absolute_path_characters": 259,
+    "maximum_component_characters": 255,
+    "guard_order": "AFTER_EXTERNAL_PROTOCOL_APPROVAL_BEFORE_OUTPUT_ROOT_CORPUS_SOURCE_PAYLOAD_PORT_PROCESS_OR_HISTORY",
+    "required_surfaces": [
+      "preflight",
+      "candidate_message",
+      "request_body",
+      "response_body",
+      "transport_metadata",
+      "raw_observation",
+      "derivation",
+      "assessment",
+      "measurement",
+      "server_command",
+      "server_stdout",
+      "server_stderr",
+      "server_lifecycle",
+      "server_ready",
+      "server_health",
+      "process_memory",
+      "abort",
+      "experiment_record"
+    ],
+    "over_budget_behavior": "ABORT_WITHOUT_HISTORY_OR_PROCESS_START"
+  },
+  "review_authorization": {
+    "expected_identity_source": "INDEPENDENT_REVIEW_EXECUTION_INPUT",
+    "cli_option": "--approved-protocol-sha256",
+    "format": "64_LOWERCASE_HEX_SHA256",
+    "default": "PROHIBITED",
+    "comparison_order": "IMMEDIATELY_AFTER_PROTOCOL_LOAD",
+    "mismatch_behavior": "ABORT_BEFORE_MODEL_OR_CANDIDATE_EXECUTION"
+  },
+  "execution_source": {
+    "hash_algorithm": "SHA-256",
+    "aggregate_sha256": "9293ea03d75325c5e02dc4d86027600addcd1ee595ffc11904e0bddb846c9861",
+    "files": {
+      "schemas/capability-evaluation-case.v1.schema.json": "9a0b579a011fd3035f6227add59dd888085525cd280590ed8599a2bc959c47e9",
+      "schemas/capability-manifest.v1.schema.json": "cc3f35bd777408213869b91729e74208fe56e67b7f93095bd8b364c580efac8c",
+      "schemas/derivation-chain.v1.schema.json": "3f30b8a0b6fdfadd2f5c31b82cfbfeeb2d4428b594b417ce6da78e3a067fc5ab",
+      "schemas/experiment-record.v1.schema.json": "c1f66b48bab5fa7a7f05226fba5e97dcb149c136db6b7e0d1e8750d68dc1dd1b",
+      "src/aurea_foundry/__init__.py": "24c75f7b1c68ada3bc569655754b725f5550b3f5f13a1c5e38b0897cfe9e5feb",
+      "src/aurea_foundry/harness.py": "e00ff096a30e76f70a3c69c0ad675474ff55436b1625182955a9d26a46a6c59f",
+      "src/aurea_foundry/calibration.py": "f3917224f363a416d2f9b6a1cb836cc3daf93f424854d3f15d7e42d561df2768",
+      "src/aurea_foundry/real_model_pilot.py": "decc91d5e22a551a48159a2bb44f1ccbbc85d60cb3e33a42263c85defbee47ab",
+      "src/aurea_foundry/pilot_executor.py": "3656f5e84502b857b59f071394767a7bb007b3d2b07cefc35b71b5121cab2414",
+      "src/aurea_foundry/weak_anchor.py": "5fcc1dc9f2813843fddcfc5f7fcd0fabd27f4694ead478fa55c9b70a5796a427",
+      "src/aurea_foundry/weak_anchor_executor.py": "fe73a6488848a312a894f3234ffc3ceacfd4dda7279393eb56379e862e86ea20",
+      "src/freeze_weak_anchor_protocol.py": "248976d1b9420cf2f9bc50bc856599bd8c7002430ba7a70955f065b0f9c77d3e",
+      "src/freeze_weak_anchor_production_protocol.py": "08f6866ba5a69de888c7b800adb1d81e8b868c3ffe02a3be105ba8e8dc129835",
+      "src/run_weak_anchor_pilot.py": "037cc582cd0311c5eaf558d37fbf29e65c5fa255b5857fa9df9eeb7532bc037d",
+      "experiments/qwen3-4b-pilot-v1/calibration/metamorphic-transformations.v2.json": "86978ecc7aa614588bc00cb1c336ce0308a8595ba19e71420b3a6a05d392ac5a",
+      "experiments/qwen3-4b-pilot-v1/calibration/calibration-source-manifest.v1.json": "647cf1548c77bbb20ee6fb48e531a2e0a626ffe28fbf4c914e12b1499f935e08",
+      "vault/capabilities/CAP-QWEN3-0.6B-GGUF-Q8-0-001/capability-manifest.v1.json": "166185876e4f356ad5ae84935a0edc00cabe95e6187fef31292cf1c83aba0734",
+      "vault/capabilities/CAP-QWEN3-0.6B-GGUF-Q8-0-001/runtime-relationship.v1.json": "abd58fd13d4f1b748104e2bc18ac81221f36309e87be10430ea76c7d6ef42c7e",
+      "vault/capabilities/CAP-QWEN3-0.6B-GGUF-Q8-0-001/acquisition-provenance.v1.json": "e5a9208a420fb282a15a833b7c9f2e4c8cfcdb8c7315de59758ab96b80254eaf",
+      "vault/capabilities/CAP-QWEN3-4B-GGUF-Q4-K-M-001/runtime-provenance.v1.json": "9f0d736c452334cf4c276fa393ff34b06a7d44fe9444da4d362d11b8b244f31d"
+    },
+    "git_control_role": "INTEGRITY_CONTROL_NOT_EPISTEMIC_FACT"
+  },
+  "rehearsal": {
+    "mode": "ACTUAL_PRODUCTION_EXECUTOR_WITH_INJECTED_NON_MODEL_BOUNDARIES",
+    "successful_history_count": 54,
+    "model_load_prohibited": true,
+    "model_backed_server_prohibited": true,
+    "candidate_api_request_prohibited": true
+  },
+  "standing": {
+    "admitted_to_aurea": false,
+    "score_exportable_to_arbitration": false,
+    "trust_weight_exportable": false,
+    "corroboration_weight_exportable": false,
+    "real_model_execution_authorized": false
+  },
+  "primary_sources": [
+    {
+      "role": "exact 0.6B model identity, Q8_0, mode, sampling, context, and llama.cpp guidance",
+      "url": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/blob/23749fefcc72300e3a2ad315e1317431b06b590a/README.md"
+    },
+    {
+      "role": "exact runtime server arguments and OpenAI-compatible endpoint",
+      "url": "https://github.com/ggml-org/llama.cpp/blob/687e7789271ec1276e3470f158428e11a4f80b6f/tools/server/README.md"
+    }
+  ],
+  "limitations": [
+    "No Qwen3-0.6B model load, server start, inference, candidate request, or case execution occurs in this pass.",
+    "Model/runtime compatibility remains NOT_TESTED despite exact non-inference identity checks.",
+    "Strict interface assessment remains frozen; no wrapper stripping or semantic normalization is authorized.",
+    "The nine active variants are derived calibration material, not seed cases.",
+    "Independent protocol review and separate execution authorization are required before inference.",
+    "Passing no-model controls does not establish complete instrument calibration or capability quality.",
+    "Protocol v1.1 and its production engine require independent review before execution.",
+    "Model/runtime compatibility remains NOT_TESTED in the no-model dress rehearsal."
+  ],
+  "required_harness_version": "0.3.0",
+  "adapter_id": "ADAPTER-QWEN3-0.6B-WEAK-ANCHOR-LLAMA-SERVER-V1",
+  "production_entrypoint": "src/run_weak_anchor_pilot.py",
+  "supersession": {
+    "historical_protocol_id": "PILOT-QWEN3-0.6B-WEAK-ANCHOR-V1",
+    "historical_protocol_version": "1.0.0",
+    "historical_protocol_sha256": "4bf5e37d20464675b84314923407e6c40e58d78ddb4c157068061c09b5fb8dac",
+    "preservation": "V1.0_REMAINS_IMMUTABLE_HISTORICAL_EVIDENCE",
+    "correction": "V1.1 binds the production executor, governed experiment topology, actual production path geometry, and full injectable dress rehearsal.",
+    "treatment_changed": false
+  },
+  "experiment_records": [
+    {
+      "experiment_id": "EXP-QWEN3-0.6B-WEAK-ANCHOR-PRIMARY-001",
+      "condition_id": "WEAK_ANCHOR_PRIMARY_NON_THINKING",
+      "initial_revision": 1,
+      "case_count_per_attempt": 27,
+      "expected_case_result_count": 54,
+      "related_experiment_ref": null
+    }
+  ],
+  "resource_measurement": {
+    "server_startup_or_load_duration": "monotonic process-start to owned ready response",
+    "per_case_latency": "monotonic time around exact candidate invocation",
+    "total_experiment_duration": "elapsed monotonic time through attempted lifecycle cleanup",
+    "host_process_memory": "Windows OpenProcess plus GetProcessMemoryInfo for the exact server PID",
+    "gpu_vram": {
+      "state": "NOT_DETERMINABLE_FROM_RECORD",
+      "reason": "No reviewed process-attributable Vulkan VRAM surface exists."
+    },
+    "sampling_interval_ms": 100,
+    "failure_rule": "A failed resource probe remains explicit missing measurement evidence."
+  }
+}

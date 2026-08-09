@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 5 open / weak-anchor protocol frozen and rehearsed without a model / independent protocol review next
+Phase 5 open / weak-anchor production protocol corrected and fully dress-rehearsed without a model / independent corrective review next
 
 ## Remote repository
 
@@ -113,12 +113,15 @@ Phase 5 open / weak-anchor protocol frozen and rehearsed without a model / indep
 - The Phase 5 calibration-hardening pass at reviewed baseline `44d9f16ad130ed01a4f565c234f8e2c8a4122c84` has passed independent review. Its calibration source manifest, corpus-validity review, contrastive metamorphic v2 specification, controls, and historical experiment evidence remain unchanged by the following acquisition.
 - Weak local anchor `CAP-QWEN3-0.6B-GGUF-Q8-0-001` acquires the publisher-controlled `Qwen3-0.6B-Q8_0.gguf` from immutable `Qwen/Qwen3-0.6B-GGUF` revision `23749fefcc72300e3a2ad315e1317431b06b590a` under ignored `vault/models/`.
 - The selected Apache-2.0 artifact is exactly 639,446,688 bytes. Its local SHA-256 exactly matches upstream Git LFS SHA-256 `9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031`.
-- The `WEAK_LOCAL_ANCHOR` designation is an experimental comparison role, not measured weakness, standing, admission, authority, trust, corroboration, or arbitration weight. Acquisition is complete pending independent acquisition review.
+- The `WEAK_LOCAL_ANCHOR` designation is an experimental comparison role, not measured weakness, standing, admission, authority, trust, corroboration, or arbitration weight. Acquisition at reviewed baseline `e4d8f875b99135e676ddcc59a77a18fd4dfe3f5e` passed independent acquisition review.
 - Pinned `llama.cpp` `b10330` version/device checks were repeated without a model path and still enumerate the RX 7600 as `Vulkan0`. Actual model/runtime compatibility remains `NOT_TESTED`.
 - No weak-anchor model load, model-backed server, inference, experiment, candidate output, seed-case execution, or metamorphic execution occurred. No weak-anchor experiment is authorized yet, and Phase 5 remains open.
 - The weak-anchor design now freezes one prospective non-thinking execution profile for all 18 seed cases plus nine reviewed active metamorphic variants, with two attempts and no inherited temperature-zero condition. Capability identity remains distinct from execution-profile identity.
 - A deterministic no-model rehearsal exercised the real serialization, extraction, observation, assessor, derivation, identity, reference, failure, and Windows path-budget surfaces: 54/54 ORACLE control histories matched. Exact local payload hashes and non-inference runtime probes passed; model/runtime compatibility remains `NOT_TESTED`.
 - The frozen protocol and rehearsal are calibration/design artifacts only. They grant no standing and do not authorize model loading, server startup, inference, experiment history, dossier work, or Phase 6.
+- Corrective review of protocol v1.0 at `e1870efd8f1b5bd7c7174d975944472169596461` retained its accepted one-condition treatment but found it was not execution-ready: no production executor or complete same-path production dress rehearsal existed. Protocol v1.0 remains immutable historical evidence.
+- Production protocol `PILOT-QWEN3-0.6B-WEAK-ANCHOR-V1.1` now binds the separately owned weak-anchor executor, deliberate CLI, all relevant schemas/orchestration/acquisition bytes, one experiment record `EXP-QWEN3-0.6B-WEAK-ANCHOR-PRIMARY-001` beginning at revision 1, and actual generated/durable path geometry.
+- The actual production executor passed an injected-boundary no-model dress rehearsal with 54 histories, schema-valid derivations/experiment record, byte-exact promotion, 904 planned generated/durable paths, and deliberate failure controls. This corrective pass still requires independent review before any real execution can be proposed.
 
 ## Independent schema re-review result
 
@@ -245,8 +248,8 @@ Independent review accepted the exact v1.5 protocol/source identity and separate
 
 ## Next phase
 
-Independent review of the frozen weak-anchor protocol and no-model rehearsal: exact capability/execution-profile separation, publisher-informed single-condition choice, 18+9 topology, transformed-case schema preflight, external protocol-digest anchor, variant-aware identities, failure semantics, evidence references, and Windows path budget.
+Independent corrective review of weak-anchor production protocol v1.1 and the actual production-engine dress rehearsal: source binding, external digest order, 18+9 identity topology, governed failure history, exact evidence promotion, and 904-path Windows geometry.
 
-Only after that review may a separately authorized pass execute the frozen weak-anchor protocol. Do not run the weak model, execute seed or metamorphic cases, build constrained decoding, acquire a remote frontier anchor, rerun the pilot, execute revision 3, decide semantic normalization, create a dossier, or advance to Phase 6. No candidate execution is authorized by this freeze.
+Do not state that real weak-anchor execution is next until this corrective pass is independently accepted. Do not run the weak model, execute seed or metamorphic cases, build constrained decoding, acquire a remote frontier anchor, rerun the 4B pilot, execute revision 3, decide semantic normalization, create a dossier, or advance to Phase 6. No candidate execution is authorized.
 
 See `FOUNDRY_BUILD_PATH.md` for the longer gated sequence beyond the next phase.

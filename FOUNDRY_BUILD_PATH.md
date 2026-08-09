@@ -453,7 +453,7 @@ Phase 1  Schema foundation              COMPLETE
 Phase 2  Capability corpus              COMPLETE
 Phase 3  Evaluation harness             COMPLETE
 Phase 4  First capability acquisition   COMPLETE
-Phase 5  Pilot experiment               WEAK PROTOCOL FROZEN / REVIEW NEXT  ← WE ARE HERE
+Phase 5  Pilot experiment               WEAK PRODUCTION CORRECTED / REVIEW NEXT  ← WE ARE HERE
 Phase 6  First dossier                  PLANNED
 Phase 7  Comparative program            PLANNED / ONGOING
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
@@ -464,9 +464,11 @@ Phase 11 Re-evaluation                  ONGOING LATER
 
 Revision-1 and revision-2 histories remain immutable. The calibration census preserves their strict measurements, identifies the exact observed wrapper contamination separately, and records only derived diagnostic reassessment. Neither experiment history nor diagnostic measurement grants the model standing.
 
-The calibration-hardening pass at `44d9f16ad130ed01a4f565c234f8e2c8a4122c84` has passed independent review. Weak local anchor `CAP-QWEN3-0.6B-GGUF-Q8-0-001` now identifies the exact official Qwen `Qwen3-0.6B-Q8_0.gguf` artifact from immutable revision `23749fefcc72300e3a2ad315e1317431b06b590a`; acquisition is complete pending independent acquisition review. The model has not been loaded or run, actual model/runtime compatibility remains `NOT_TESTED`, no seed or metamorphic case has been executed, and no weak-anchor experiment is authorized.
+The calibration-hardening pass at `44d9f16ad130ed01a4f565c234f8e2c8a4122c84` has passed independent review. Weak local anchor `CAP-QWEN3-0.6B-GGUF-Q8-0-001` identifies the exact official Qwen `Qwen3-0.6B-Q8_0.gguf` artifact from immutable revision `23749fefcc72300e3a2ad315e1317431b06b590a`; acquisition at `e4d8f875b99135e676ddcc59a77a18fd4dfe3f5e` passed independent acquisition review. The model has not been loaded or run, actual model/runtime compatibility remains `NOT_TESTED`, no seed or metamorphic case has been executed, and no weak-anchor experiment is authorized.
 
-The acquisition has now been followed by a prospective weak-anchor protocol freeze and deterministic no-model rehearsal. One publisher-informed non-thinking condition covers all 18 seed cases and nine reviewed active metamorphic variants for two attempts. The rehearsal proves the 54-history orchestration, strict extraction/assessment path, transformed-case schema preflight, identity/reference topology, failure controls, exact local payload identity, and Windows path budget without loading a model or starting a server. Independent review of these frozen bytes is next; real execution still requires separate authorization and an externally supplied approved digest.
+The weak-anchor acquisition at `e4d8f875b99135e676ddcc59a77a18fd4dfe3f5e` passed independent acquisition review. Protocol v1.0 at `e1870efd8f1b5bd7c7174d975944472169596461` preserved the accepted treatment but corrective review found it was not execution-ready because it lacked a production executor and complete same-path production dress rehearsal; v1.0 remains immutable evidence.
+
+Production protocol v1.1 now binds the actual weak-anchor executor and deliberate CLI, one governed experiment identity beginning at revision 1, all 18 seed plus nine active variant execution identities, payload/source/schema preflights, strict evidence semantics, durable incomplete-procedure handling, and actual create-only generated/durable geometry. The same production executor completed a 54-history injected-boundary ORACLE dress rehearsal and forced its transport, extraction, lifecycle, identity, path, payload, schema, finalization, shutdown, and promotion refusal paths without loading a model or starting a model-backed server. Independent corrective review is next; no real execution is authorized or identified as the next pass yet.
 
 After that review, the likely sequence remains a separately authorized weak-anchor execution, proven-active constrained-decoding design, an explicit external-data boundary before any remote frontier anchor/critic, and dossier work only after the calibration stopping criterion is met. None of those later gates is authorized here.
 
