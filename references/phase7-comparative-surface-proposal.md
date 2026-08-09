@@ -88,6 +88,20 @@ Each classification should carry structured reasons, exact source references,
 and confounds. Classification applies per dimension and population, never once
 to an entire capability pair.
 
+### Comparability-classification authority
+
+Comparison classes are Foundry assessments over exact durable source evidence;
+they are not candidate-authored facts. A learned or generative candidate may
+propose classifications, reasons, mappings, or equivalence claims, but such a
+proposal cannot establish eligibility, change a denominator, declare two
+populations equivalent, authorize an aggregate, or create standing.
+
+Where identities and definitions admit exact checks, deterministic verification
+is preferred. Where equivalence requires interpretation, the interpretive or
+generative derivation must remain explicit and source-bound and must receive
+independent review. Deterministic processing downstream of an interpretive
+proposal cannot launder that proposal into established equivalence.
+
 ## Source-grounded examples
 
 These examples motivate the requirements; their classifications remain part of
@@ -166,10 +180,13 @@ not zero, failure, abstention, or poor performance.
 ## Strict and diagnostic evidence
 
 Strict experiment results are immutable. A diagnostic may be displayed beside
-them only as a separate derivation with its own algorithm, source population,
-and standing. Diagnostic equivalence cannot become strict success, cannot
-authorize production normalization, and cannot remove inherited generative or
-uncertain provenance.
+them only as a separate derivation carrying exact algorithm identity, exact
+source population, derivation and provenance status, and inherited epistemic
+status where applicable. A diagnostic derivation never acquires standing and
+cannot convert a measurement into truth, trust, authority, admission, or
+architectural standing. Diagnostic equivalence cannot become strict success,
+cannot authorize production normalization, and cannot remove inherited
+generative or uncertain provenance.
 
 For the completed Qwen3-4B histories, the frozen strict result remains 0/36 for
 each condition/revision. The exact-wrapper diagnostic is contextual post-hoc
@@ -178,17 +195,28 @@ evidence; it does not rewrite those values or represent what the model
 
 ## Failure taxonomy requirement
 
-A future comparative view should identify at least:
+A future comparative view should represent execution stage and causal
+attribution as separate axes. Stage may identify preflight, startup, invocation,
+transport, HTTP, extraction, truncation, storage, executor, assessment, or
+finalization. Attribution may identify candidate, procedure, instrument,
+environment, or `NOT_DETERMINABLE_FROM_RECORD`.
 
-- candidate output assessed against an expectation;
-- candidate abstention or withholding;
-- candidate invocation/transport/extraction failure where a candidate attempt
-  actually occurred;
-- procedure/control failure before candidate evidence exists;
-- unavailable classification where the record cannot establish the cause.
+An execution stage does not establish its cause. Invocation, transport, HTTP,
+extraction, truncation, storage, executor, and similar failures are not
+automatically candidate-attributable merely because an invocation was attempted.
+Candidate attribution requires durable evidence establishing that cause;
+procedure, instrument, and environment failures remain separate. When the
+durable record cannot establish causation, attribution must remain explicitly
+unavailable rather than inferred.
 
-Only compatible classes may share a denominator. Procedure failure counts must
-be shown separately from candidate-performance counts.
+A future comparative view should still distinguish candidate output assessed
+against an expectation, candidate abstention or withholding, and failures for
+which candidate causation is durably established. Only compatible classes may
+share a denominator. Infrastructure or procedure failures do not enter a
+candidate-performance denominator merely because a candidate invocation was
+attempted, and their counts must be shown separately. The revision-1
+temperature-zero procedure remains procedure failure without candidate
+performance evidence.
 
 ## Weak-anchor asymmetry: unresolved alternatives
 
