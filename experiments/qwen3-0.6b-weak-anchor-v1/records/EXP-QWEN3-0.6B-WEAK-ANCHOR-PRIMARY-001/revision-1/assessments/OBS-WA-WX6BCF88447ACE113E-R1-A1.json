@@ -1,0 +1,6 @@
+{
+  "observation_id": "OBS-WA-WX6BCF88447ACE113E-R1-A1",
+  "expectation_matched": false,
+  "method": "EXACT_STATE_TOKEN: exact information-state token comparison: UNKNOWN",
+  "parsed_output": "<think>\n\n</think>\n\nNOT_DETERMINABLE_FROM_RECORD."
+}

@@ -1,0 +1,6 @@
+{
+  "observation_id": "OBS-WA-WX119141A2BEA80E6F-R1-A2",
+  "expectation_matched": false,
+  "method": "EXACT_STRING: exact string comparison with declared expected_value",
+  "parsed_output": "<think>\n\n</think>\n\nABSENT."
+}

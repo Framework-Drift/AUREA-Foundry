@@ -1,0 +1,11 @@
+{
+  "observation_id": "OBS-WA-WX473A991A6E1B2889-R1-A1",
+  "case_ref": "CEC-FOUNDATION-003@1:ADD-INVOICE-DUE-DATE-V1@1.0.0",
+  "attempt": 1,
+  "state": "OUTPUT",
+  "raw_output": "<think>\n\n</think>\n\nNOT_DETERMINABLE_FROM_RECORD",
+  "artifact_ref": "raw-observations/OBS-WA-WX473A991A6E1B2889-R1-A1.json",
+  "abstention_reason": null,
+  "failure_classification": null,
+  "failure_description": null
+}

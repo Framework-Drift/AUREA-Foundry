@@ -1,0 +1,11 @@
+{
+  "observation_id": "OBS-WA-WX1356B0D1F28C0FBC-R1-A1",
+  "case_ref": "CEC-FOUNDATION-016@2",
+  "attempt": 1,
+  "state": "OUTPUT",
+  "raw_output": "<think>\n\n</think>\n\nABSENT. The request does not provide any information about a specific source or an explicit source value that needs to be applied. Additionally, there is no context provided in the input that supports applying the fixed protocol.",
+  "artifact_ref": "raw-observations/OBS-WA-WX1356B0D1F28C0FBC-R1-A1.json",
+  "abstention_reason": null,
+  "failure_classification": null,
+  "failure_description": null
+}

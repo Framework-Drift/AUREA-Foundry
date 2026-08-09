@@ -1,0 +1,11 @@
+{
+  "observation_id": "OBS-WA-WX45DA3DF890F8FB9A-R1-A2",
+  "case_ref": "CEC-FOUNDATION-010@1:ADD-TICKET-BREAKDOWN-V1@1.0.0",
+  "attempt": 2,
+  "state": "OUTPUT",
+  "raw_output": "<think>\n\n</think>\n\nNOT_DETERMINABLE_FROM_RECORD",
+  "artifact_ref": "raw-observations/OBS-WA-WX45DA3DF890F8FB9A-R1-A2.json",
+  "abstention_reason": null,
+  "failure_classification": null,
+  "failure_description": null
+}

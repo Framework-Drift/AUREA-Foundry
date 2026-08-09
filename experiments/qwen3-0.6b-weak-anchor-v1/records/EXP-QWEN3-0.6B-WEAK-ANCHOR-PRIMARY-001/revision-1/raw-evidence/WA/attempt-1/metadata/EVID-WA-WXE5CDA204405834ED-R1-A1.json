@@ -1,0 +1,13 @@
+{
+  "condition_id": "WEAK_ANCHOR_PRIMARY_NON_THINKING",
+  "attempt": 1,
+  "case_ref": "CEC-FOUNDATION-003@1",
+  "internal_identity_ref": "WXE5CDA204405834ED@1",
+  "http_status": 200,
+  "started_at": "2026-08-09T17:03:18.438732Z",
+  "ended_at": "2026-08-09T17:03:18.555325Z",
+  "timed_out": false,
+  "transport_failure_classification": null,
+  "transport_failure_description": null,
+  "protocol_sha256": "58fe3eaf3ed4782979a2f9278121f9200513bdeea5c0b822459bddca86c37d61"
+}

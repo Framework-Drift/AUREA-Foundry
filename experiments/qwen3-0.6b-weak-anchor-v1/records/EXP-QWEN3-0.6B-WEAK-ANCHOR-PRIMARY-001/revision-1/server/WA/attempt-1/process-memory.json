@@ -1,0 +1,506 @@
+{
+  "pid": 19472,
+  "sampling_interval_ms": 100,
+  "samples": [
+    {
+      "monotonic_ns": 1906573398963700,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 784330752,
+      "private_usage_bytes": 1295331328,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906573510544400,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 785641472,
+      "private_usage_bytes": 1295433728,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906573612142900,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 796430336,
+      "private_usage_bytes": 1339060224,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906573686743900,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 796827648,
+      "private_usage_bytes": 1340960768,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906573727285400,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 796938240,
+      "private_usage_bytes": 1339232256,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906573828405400,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 796983296,
+      "private_usage_bytes": 1341063168,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906573839248200,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 796987392,
+      "private_usage_bytes": 1341067264,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906573944347700,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 797122560,
+      "private_usage_bytes": 1341165568,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906573968051500,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 797122560,
+      "private_usage_bytes": 1341165568,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906574044545000,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 797257728,
+      "private_usage_bytes": 1341267968,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906574061780000,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 797257728,
+      "private_usage_bytes": 1341267968,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906574144885400,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 797392896,
+      "private_usage_bytes": 1341366272,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906574183146300,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 797392896,
+      "private_usage_bytes": 1341366272,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906574245072500,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 797491200,
+      "private_usage_bytes": 1339633664,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906574314484200,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 797523968,
+      "private_usage_bytes": 1341464576,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906574359353900,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 797622272,
+      "private_usage_bytes": 1339731968,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906574412812300,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 797655040,
+      "private_usage_bytes": 1341562880,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906574462329700,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 797753344,
+      "private_usage_bytes": 1339830272,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906574526519500,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 797786112,
+      "private_usage_bytes": 1341657088,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906574563244400,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 797884416,
+      "private_usage_bytes": 1339924480,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906574678526900,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 797917184,
+      "private_usage_bytes": 1341755392,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906574679954400,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 797917184,
+      "private_usage_bytes": 1341755392,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906574780125400,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798040064,
+      "private_usage_bytes": 1341849600,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906574787262600,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798040064,
+      "private_usage_bytes": 1341849600,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906574894540300,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798162944,
+      "private_usage_bytes": 1341943808,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906574895849400,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798162944,
+      "private_usage_bytes": 1341943808,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906574996569800,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798191616,
+      "private_usage_bytes": 1341943808,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906575111919000,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798191616,
+      "private_usage_bytes": 1341943808,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906575131706900,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798191616,
+      "private_usage_bytes": 1341943808,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906575213031500,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798220288,
+      "private_usage_bytes": 1341943808,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906575270355000,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798220288,
+      "private_usage_bytes": 1341943808,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906575313368300,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798220288,
+      "private_usage_bytes": 1340112896,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906575375122200,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798244864,
+      "private_usage_bytes": 1341943808,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906575430243800,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798310400,
+      "private_usage_bytes": 1340178432,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906575478517700,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798339072,
+      "private_usage_bytes": 1342009344,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906575544418400,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798347264,
+      "private_usage_bytes": 1340178432,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906575645346000,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798371840,
+      "private_usage_bytes": 1342009344,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906575746296600,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798371840,
+      "private_usage_bytes": 1342009344,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906575753419500,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798371840,
+      "private_usage_bytes": 1342009344,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906575836518600,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798396416,
+      "private_usage_bytes": 1342861312,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906575860053300,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798396416,
+      "private_usage_bytes": 1342861312,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906575963479100,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798420992,
+      "private_usage_bytes": 1342861312,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906576026634900,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798420992,
+      "private_usage_bytes": 1342861312,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906576078128300,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798420992,
+      "private_usage_bytes": 1341030400,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906576179795900,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798445568,
+      "private_usage_bytes": 1342861312,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906576280739800,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798445568,
+      "private_usage_bytes": 1342861312,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906576314809300,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798445568,
+      "private_usage_bytes": 1342861312,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906576395622800,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798457856,
+      "private_usage_bytes": 1342861312,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906576435314000,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798461952,
+      "private_usage_bytes": 1342861312,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906576510729400,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798478336,
+      "private_usage_bytes": 1342861312,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906576540020500,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798478336,
+      "private_usage_bytes": 1342861312,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906576614518700,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798478336,
+      "private_usage_bytes": 1340571648,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906576713363500,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798494720,
+      "private_usage_bytes": 1342402560,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906576714873500,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 798494720,
+      "private_usage_bytes": 1342402560,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906576827937200,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 845623296,
+      "private_usage_bytes": 1389457408,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906576847280200,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 845623296,
+      "private_usage_bytes": 1389457408,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906576928580100,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 845692928,
+      "private_usage_bytes": 1389457408,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906576972403700,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 845717504,
+      "private_usage_bytes": 1389457408,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906577031561200,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 845737984,
+      "private_usage_bytes": 1389457408,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906577131898300,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 845742080,
+      "private_usage_bytes": 1389457408,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906577232147200,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 845742080,
+      "private_usage_bytes": 1389457408,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906577347468300,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 845742080,
+      "private_usage_bytes": 1389457408,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906577447851200,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 845742080,
+      "private_usage_bytes": 1389457408,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906577549692000,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 845742080,
+      "private_usage_bytes": 1389457408,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906577605998900,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 845742080,
+      "private_usage_bytes": 1389457408,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906577664553100,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 893956096,
+      "private_usage_bytes": 1435938816,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906577728849600,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 893980672,
+      "private_usage_bytes": 1437765632,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906577765018000,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 893980672,
+      "private_usage_bytes": 1435938816,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906577865160400,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 893992960,
+      "private_usage_bytes": 1437765632,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906577893448400,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 893992960,
+      "private_usage_bytes": 1437765632,
+      "reason": null
+    },
+    {
+      "monotonic_ns": 1906577894079200,
+      "observation_state": "MEASURED",
+      "peak_working_set_bytes": 893992960,
+      "private_usage_bytes": 1437765632,
+      "reason": null
+    }
+  ],
+  "observed_max_peak_working_set_bytes": 893992960,
+  "observed_max_private_usage_bytes": 1437765632,
+  "probe_failures_preserved": 0
+}

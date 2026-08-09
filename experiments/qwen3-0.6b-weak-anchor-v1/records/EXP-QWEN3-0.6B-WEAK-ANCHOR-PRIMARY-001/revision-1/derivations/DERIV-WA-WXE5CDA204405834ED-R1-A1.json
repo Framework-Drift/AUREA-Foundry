@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0.0",
+  "derivation_chain_id": "DERIV-WA-WXE5CDA204405834ED-R1-A1",
+  "steps": [
+    {
+      "step_id": "WA:WXE5CDA204405834ED:A1:VALIDATED_CASE",
+      "sequence": 0,
+      "operation_kind": "SOURCE",
+      "method": "load and Draft 2020-12 validate the accepted corpus case",
+      "input_refs": [
+        "case:WXE5CDA204405834ED@1"
+      ],
+      "output_ref": "validated-case:WA:WXE5CDA204405834ED@1",
+      "output_epistemic_status": "SOURCE_DERIVED",
+      "upstream_step_refs": [],
+      "preserved_upstream_statuses": [],
+      "notes": "execution_ref=CEC-FOUNDATION-003@1; base_case=CEC-FOUNDATION-003@1"
+    },
+    {
+      "step_id": "WA:WXE5CDA204405834ED:A1:SERIALIZATION",
+      "sequence": 1,
+      "operation_kind": "DETERMINISTIC",
+      "method": "project candidate fields and serialize canonical UTF-8 JSON",
+      "input_refs": [
+        "validated-case:WA:WXE5CDA204405834ED@1"
+      ],
+      "output_ref": "raw-evidence/WA/attempt-1/request-bodies/EVID-WA-WXE5CDA204405834ED-R1-A1.json",
+      "output_epistemic_status": "SOURCE_DERIVED",
+      "upstream_step_refs": [
+        "WA:WXE5CDA204405834ED:A1:VALIDATED_CASE"
+      ],
+      "preserved_upstream_statuses": [
+        {
+          "step_ref": "WA:WXE5CDA204405834ED:A1:VALIDATED_CASE",
+          "epistemic_status": "SOURCE_DERIVED",
+          "preservation": "PRESERVED"
+        }
+      ]
+    },
+    {
+      "step_id": "WA:WXE5CDA204405834ED:A1:GENERATION",
+      "sequence": 2,
+      "operation_kind": "GENERATIVE",
+      "method": "invoke accepted Qwen capability through frozen llama-server protocol",
+      "input_refs": [
+        "raw-evidence/WA/attempt-1/request-bodies/EVID-WA-WXE5CDA204405834ED-R1-A1.json"
+      ],
+      "output_ref": "raw-evidence/WA/attempt-1/response-bodies/EVID-WA-WXE5CDA204405834ED-R1-A1.bin",
+      "output_epistemic_status": "PREDICTED",
+      "upstream_step_refs": [
+        "WA:WXE5CDA204405834ED:A1:SERIALIZATION"
+      ],
+      "preserved_upstream_statuses": [
+        {
+          "step_ref": "WA:WXE5CDA204405834ED:A1:SERIALIZATION",
+          "epistemic_status": "SOURCE_DERIVED",
+          "preservation": "PRESERVED"
+        }
+      ]
+    },
+    {
+      "step_id": "WA:WXE5CDA204405834ED:A1:EXTRACTION",
+      "sequence": 3,
+      "operation_kind": "DETERMINISTIC",
+      "method": "validate normal finish_reason and extract exact assistant content",
+      "input_refs": [
+        "raw-evidence/WA/attempt-1/response-bodies/EVID-WA-WXE5CDA204405834ED-R1-A1.bin"
+      ],
+      "output_ref": "raw-observations/OBS-WA-WXE5CDA204405834ED-R1-A1.json",
+      "output_epistemic_status": "PREDICTED",
+      "upstream_step_refs": [
+        "WA:WXE5CDA204405834ED:A1:GENERATION"
+      ],
+      "preserved_upstream_statuses": [
+        {
+          "step_ref": "WA:WXE5CDA204405834ED:A1:GENERATION",
+          "epistemic_status": "PREDICTED",
+          "preservation": "PRESERVED"
+        }
+      ]
+    },
+    {
+      "step_id": "WA:WXE5CDA204405834ED:A1:ASSESSMENT",
+      "sequence": 4,
+      "operation_kind": "DETERMINISTIC",
+      "method": "EXACT_STATE_TOKEN: exact information-state token comparison: ABSENT",
+      "input_refs": [
+        "raw-observations/OBS-WA-WXE5CDA204405834ED-R1-A1.json"
+      ],
+      "output_ref": "assessment:WA:WXE5CDA204405834ED@1",
+      "output_epistemic_status": "PREDICTED",
+      "upstream_step_refs": [
+        "WA:WXE5CDA204405834ED:A1:EXTRACTION"
+      ],
+      "preserved_upstream_statuses": [
+        {
+          "step_ref": "WA:WXE5CDA204405834ED:A1:EXTRACTION",
+          "epistemic_status": "PREDICTED",
+          "preservation": "PRESERVED"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "observation_id": "OBS-WA-WX45DA3DF890F8FB9A-R1-A2",
+  "expectation_matched": false,
+  "method": "JSON_DEEP_EQUAL: JSON parse plus deep equality",
+  "parsed_output": null
+}

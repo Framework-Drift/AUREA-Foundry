@@ -192,7 +192,7 @@ One candidate capability is acquired reproducibly and has a complete, honest man
 
 # Phase 5 — Pilot experiment
 
-**Status: CALIBRATION HARDENING REVIEW PASSED / WEAK LOCAL ANCHOR ACQUIRED / INDEPENDENT ACQUISITION REVIEW NEXT**
+**Status: WEAK-ANCHOR REVISION 1 COMPLETED / INDEPENDENT POST-RUN REVIEW NEXT**
 
 Run the first real capability against the applicable accepted corpus cases.
 
@@ -453,7 +453,7 @@ Phase 1  Schema foundation              COMPLETE
 Phase 2  Capability corpus              COMPLETE
 Phase 3  Evaluation harness             COMPLETE
 Phase 4  First capability acquisition   COMPLETE
-Phase 5  Pilot experiment               WEAK PRODUCTION CORRECTED / REVIEW NEXT  ← WE ARE HERE
+Phase 5  Pilot experiment               WEAK REVISION 1 COMPLETE / POST-RUN REVIEW NEXT  ← WE ARE HERE
 Phase 6  First dossier                  PLANNED
 Phase 7  Comparative program            PLANNED / ONGOING
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
@@ -464,15 +464,19 @@ Phase 11 Re-evaluation                  ONGOING LATER
 
 Revision-1 and revision-2 histories remain immutable. The calibration census preserves their strict measurements, identifies the exact observed wrapper contamination separately, and records only derived diagnostic reassessment. Neither experiment history nor diagnostic measurement grants the model standing.
 
-The calibration-hardening pass at `44d9f16ad130ed01a4f565c234f8e2c8a4122c84` has passed independent review. Weak local anchor `CAP-QWEN3-0.6B-GGUF-Q8-0-001` identifies the exact official Qwen `Qwen3-0.6B-Q8_0.gguf` artifact from immutable revision `23749fefcc72300e3a2ad315e1317431b06b590a`; acquisition at `e4d8f875b99135e676ddcc59a77a18fd4dfe3f5e` passed independent acquisition review. The model has not been loaded or run, actual model/runtime compatibility remains `NOT_TESTED`, no seed or metamorphic case has been executed, and no weak-anchor experiment is authorized.
+The calibration-hardening pass at `44d9f16ad130ed01a4f565c234f8e2c8a4122c84` has passed independent review. Weak local anchor `CAP-QWEN3-0.6B-GGUF-Q8-0-001` identifies the exact official Qwen `Qwen3-0.6B-Q8_0.gguf` artifact from immutable revision `23749fefcc72300e3a2ad315e1317431b06b590a`; acquisition at `e4d8f875b99135e676ddcc59a77a18fd4dfe3f5e` passed independent acquisition review. At that checkpoint the model had not been loaded and compatibility was `NOT_TESTED`; the separately authorized revision-1 execution below supersedes only those execution-gating facts.
 
 The weak-anchor acquisition at `e4d8f875b99135e676ddcc59a77a18fd4dfe3f5e` passed independent acquisition review. Protocol v1.0 at `e1870efd8f1b5bd7c7174d975944472169596461` preserved the accepted treatment but corrective review found it was not execution-ready because it lacked a production executor and complete same-path production dress rehearsal; v1.0 remains immutable evidence.
 
 Production protocol v1.1 established the accepted executor lifecycle, governed experiment identity, 18+9 execution topology, payload/source/schema preflights, strict evidence semantics, durable incomplete-procedure handling, and create-only geometry. Independent review retained that foundation but found stale deferred/future architecture fields and a false linked-condition limitation inherited by prospective weak records. V1.1 remains immutable reviewed-with-blocker evidence.
 
-Consistency-corrected protocol v1.2 mechanically binds the production CLI, executor module, and `WeakAnchorProductionEngine` class and removes the inherited linked-condition claim from both completed and failed prospective records before validation. A newly versioned same-engine rehearsal again completed 54 ORACLE histories over 904 paths and forced the full refusal slate without model/server/API inference. Independent review of v1.2 is next; no real execution is authorized or identified as the next pass yet.
+Consistency-corrected protocol v1.2 mechanically binds the production CLI, executor module, and `WeakAnchorProductionEngine` class and removes the inherited linked-condition claim from both completed and failed prospective records before validation. A newly versioned same-engine rehearsal again completed 54 ORACLE histories over 904 paths and forced the full refusal slate without model/server/API inference. At that checkpoint v1.2 still awaited independent review and no execution was authorized.
 
-After that review, the likely sequence remains a separately authorized weak-anchor execution, proven-active constrained-decoding design, an explicit external-data boundary before any remote frontier anchor/critic, and dossier work only after the calibration stopping criterion is met. None of those later gates is authorized here.
+Independent review subsequently authorized one execution from exact baseline `db8a27cfbe3ae874c2c67431068da5938f3b06d8` with run ID `WEAK-P5-R1`, experiment revision `1`, and approved v1.2 SHA-256 `58fe3eaf3ed4782979a2f9278121f9200513bdeea5c0b822459bddca86c37d61`. The command ran once and exited `0`. `EXP-QWEN3-0.6B-WEAK-ANCHOR-PRIMARY-001@1` is durably `COMPLETED` with 54 measured histories, 54 schema-valid derivations, 273 measurements, no failures or abstentions, and exact two-attempt repeatability (`identical_observations: true`). The frozen assessor recorded 0/54 expectation matches; that strict measurement is preserved without normalization or reinterpretation and grants no standing.
+
+All 111 unique cited durable references resolve, and the 450-file promoted tree is byte-identical to its generated source. Observed server PeakWorkingSetSize ranged from 764,796,928 to 893,992,960 bytes and PrivateUsage from 1,323,720,704 to 1,437,765,632 bytes; 54 process-attributable Vulkan VRAM measurements remain explicitly unavailable. The model/runtime completed the exact frozen profile on the observed RX 7600 environment, establishing only profile-specific operational compatibility. No retry, Core ingress, dossier, semantic normalization, revision 2, or Phase 6 advancement occurred. Independent post-run review is the next gate; it is not authorized by this record.
+
+Independent post-run review is now the next gate. Constrained-decoding design, an external-data boundary before any remote frontier anchor/critic, dossier work, revision 2, and Phase 6 remain unauthorized.
 
 ## Open decisions carried forward
 

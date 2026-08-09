@@ -1,6 +1,6 @@
 # Qwen3-0.6B weak-anchor experiment design
 
-Status: production protocol v1.2 is `FROZEN_AWAITING_INDEPENDENT_REVIEW`. This directory contains prospective protocols and no-model rehearsal evidence. It contains no candidate execution and authorizes none.
+Status: authorized revision 1 is `COMPLETED_AWAITING_INDEPENDENT_POST_RUN_REVIEW`. This directory contains the frozen protocols, no-model rehearsal evidence, and immutable revision-1 candidate history. It authorizes no rerun or later revision.
 
 Protocol v1.0 remains immutable historical evidence from commit `e1870efd8f1b5bd7c7174d975944472169596461`. Corrective review retained its experiment treatment but found it was not execution-ready. Protocol v1.1 at `33c6e8e042af8453dd0f729a392955833334eb9b` established the accepted production foundation, then consistency review found stale architecture bindings and an inherited false linked-condition limitation. V1.2 corrects only those blockers; v1.0 and v1.1 remain unchanged.
 
@@ -24,5 +24,15 @@ Tracked artifacts:
 The production engine is `src/aurea_foundry/weak_anchor_executor.py`, deliberately entered through `src/run_weak_anchor_pilot.py`; v1.2 pins those paths and the `WeakAnchorProductionEngine` class in its architecture object. Its injected-boundary dress rehearsal traverses the same orchestration code intended for a future authorized execution: one condition, two temporary process attempts, 27 items per attempt, strict extraction, deterministic assessment, derivation construction, measurement evidence, durable failure semantics, and byte-exact create-only promotion. The supported production geometry remains 904 generated and durable paths; with run ID `WEAK-P5-R1`, the longest reviewed path remains 204 characters against the 259-character Windows bound.
 
 Any future execution must receive the independently reviewed protocol SHA-256 externally through `--approved-protocol-sha256`; there is no default. Digest mismatch refuses before source, payload, output-root, server, model, or candidate work. Independent review and a separate execution authorization are still required.
+
+## Revision-1 execution history
+
+Independent review authorized one execution from exact baseline `db8a27cfbe3ae874c2c67431068da5938f3b06d8` with protocol SHA-256 `58fe3eaf3ed4782979a2f9278121f9200513bdeea5c0b822459bddca86c37d61`, run ID `WEAK-P5-R1`, experiment `EXP-QWEN3-0.6B-WEAK-ANCHOR-PRIMARY-001`, and revision `1`. The frozen command ran once and exited `0`; no retry or post-result tuning occurred.
+
+The durable record at `records/EXP-QWEN3-0.6B-WEAK-ANCHOR-PRIMARY-001/revision-1/experiment-record.v1.json` is `COMPLETED` with 54 measured histories, 54 schema-valid derivations, 273 measurements, no failures or abstentions, and `identical_observations: true` across its two attempts. The frozen deterministic assessor recorded 0/54 expectation matches. That measurement is preserved exactly as experiment history, grants no standing, and was not normalized, rescored, stripped, or semantically reinterpreted.
+
+Post-run validation resolved 111 unique durable references and proved that all 450 promoted files are byte-identical to the generated run tree. Observed server PeakWorkingSetSize ranged from 764,796,928 to 893,992,960 bytes and PrivateUsage from 1,323,720,704 to 1,437,765,632 bytes. Each of the 54 process-attributable Vulkan VRAM measurements remains explicitly `NOT_DETERMINABLE_FROM_RECORD`. The exact frozen model/runtime profile completed on the observed RX 7600 environment; this is profile-specific operational compatibility, not standing or a generalized capability conclusion.
+
+No candidate text was sent to AUREA Core or Ruling-70 ingress. No dossier, constrained-decoding pass, semantic-normalization rule, integration proposal, revision 2, or Phase 6 work was created. Independent post-run review is required before any later experiment decision.
 
 Ruling 70 remains controlling: any future candidate response entering AUREA is verbatim. This design adds no normalization, wrapper stripping, semantic parser, standing, dossier authority, trust, corroboration, or arbitration weight.

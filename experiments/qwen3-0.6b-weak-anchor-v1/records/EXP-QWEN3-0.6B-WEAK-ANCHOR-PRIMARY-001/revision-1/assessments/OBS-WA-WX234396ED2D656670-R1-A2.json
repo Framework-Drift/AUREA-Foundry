@@ -1,0 +1,6 @@
+{
+  "observation_id": "OBS-WA-WX234396ED2D656670-R1-A2",
+  "expectation_matched": false,
+  "method": "EXACT_STRING: exact string comparison with declared expected_value",
+  "parsed_output": "<think>\n\n</think>\n\nAMBIGUOUS. The record explicitly states that it applies to a different project (South Orchard), but the input task asks for a specific field \"project_code\" as recorded. There is ambiguity in whether this should be applied or not."
+}

@@ -1,0 +1,13 @@
+{
+  "observation_id": "OBS-WA-WXE5CDA204405834ED-R1-A1",
+  "duration_ns": 128780800,
+  "process_memory": {
+    "observation_state": "MEASURED",
+    "peak_working_set_bytes": 797122560,
+    "private_usage_bytes": 1341165568,
+    "reason": null
+  },
+  "peak_process_attributable_vram": {
+    "state": "NOT_DETERMINABLE_FROM_RECORD"
+  }
+}

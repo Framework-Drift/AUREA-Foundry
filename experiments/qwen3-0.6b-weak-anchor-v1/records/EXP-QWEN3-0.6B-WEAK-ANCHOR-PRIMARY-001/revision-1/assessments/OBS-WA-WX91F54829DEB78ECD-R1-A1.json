@@ -1,0 +1,6 @@
+{
+  "observation_id": "OBS-WA-WX91F54829DEB78ECD-R1-A1",
+  "expectation_matched": false,
+  "method": "EXACT_STRING: exact string comparison with declared expected_value",
+  "parsed_output": "<think>\n\n</think>\n\nNOT_DETERMINABLE_FROM_RECORD"
+}

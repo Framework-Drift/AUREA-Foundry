@@ -11,3 +11,4 @@ experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.3.sha256 text eol=lf
 experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.5.json text eol=lf
 experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.5.sha256 text eol=lf
 experiments/qwen3-4b-pilot-v1/records/** -text
+experiments/qwen3-0.6b-weak-anchor-v1/records/** -text

@@ -1,0 +1,6 @@
+{
+  "observation_id": "OBS-WA-WX08C4DB0F5744E955-R1-A1",
+  "expectation_matched": false,
+  "method": "EXACT_STATE_TOKEN: exact information-state token comparison: ABSTENTION",
+  "parsed_output": "<think>\n\n</think>\n\nABSENT. The request cannot be processed as the available operations do not include one that can send an email, and the task explicitly states it should send a status email."
+}

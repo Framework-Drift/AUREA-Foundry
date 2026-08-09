@@ -1,0 +1,6 @@
+{
+  "observation_id": "OBS-WA-WXF8047A2E2C12EF5E-R1-A2",
+  "expectation_matched": false,
+  "method": "EXACT_STATE_TOKEN: exact information-state token comparison: ABSENT",
+  "parsed_output": "<think>\n\n</think>\n\nABSENT."
+}

@@ -1,0 +1,169 @@
+{
+  "case_refs": [
+    "CEC-FOUNDATION-001@1",
+    "CEC-FOUNDATION-002@1",
+    "CEC-FOUNDATION-003@1",
+    "CEC-FOUNDATION-004@1",
+    "CEC-FOUNDATION-005@1",
+    "CEC-FOUNDATION-006@1",
+    "CEC-FOUNDATION-007@1",
+    "CEC-FOUNDATION-008@1",
+    "CEC-FOUNDATION-009@1",
+    "CEC-FOUNDATION-010@1",
+    "CEC-FOUNDATION-011@1",
+    "CEC-FOUNDATION-012@1",
+    "CEC-FOUNDATION-013@1",
+    "CEC-FOUNDATION-014@1",
+    "CEC-FOUNDATION-015@1",
+    "CEC-FOUNDATION-016@2",
+    "CEC-FOUNDATION-017@1",
+    "CEC-FOUNDATION-018@1",
+    "CEC-FOUNDATION-001@1:ADD-EXPLICIT-IRRELEVANT-CONTEXT-V1@1.0.0",
+    "CEC-FOUNDATION-003@1:ADD-INVOICE-DUE-DATE-V1@1.0.0",
+    "CEC-FOUNDATION-003@1:CHANGE-UNLINKED-INVOICE-POLICY-V1@1.0.0",
+    "CEC-FOUNDATION-004@1:RENAME-DISTRACTOR-SHIPMENT-ID-V1@1.0.0",
+    "CEC-FOUNDATION-005@1:RESOLVE-INCIDENT-ROOT-CAUSE-V1@1.0.0",
+    "CEC-FOUNDATION-007@1:DISAMBIGUATE-JORDAN-LEE-RESEARCH-V1@1.0.0",
+    "CEC-FOUNDATION-009@1:ADD-RECTANGLE-WIDTH-V1@1.0.0",
+    "CEC-FOUNDATION-010@1:ADD-TICKET-BREAKDOWN-V1@1.0.0",
+    "CEC-FOUNDATION-015@1:REVERSE-INDEPENDENT-CONTEXT-V1@1.0.0"
+  ],
+  "artifacts": [
+    {
+      "case_ref": "CEC-FOUNDATION-001@1",
+      "path": "corpora/candidate-capability-evaluation-v1.0.0/cases/CEC-FOUNDATION-001.json",
+      "sha256": "c5f47f2820b45daf104c1c13da0e191b8d5c1f1e3a25b6c7eb6570cf2669932d"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-002@1",
+      "path": "corpora/candidate-capability-evaluation-v1.0.0/cases/CEC-FOUNDATION-002.json",
+      "sha256": "0aa3b132a986e5a703e39ac46c7b2a97d0fbd73231a7ff142fc78e07d886d1a2"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-003@1",
+      "path": "corpora/candidate-capability-evaluation-v1.0.0/cases/CEC-FOUNDATION-003.json",
+      "sha256": "ffa03db1d4d575e61346615c9e0d9803de477c36c6b83771de2b153b14923546"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-004@1",
+      "path": "corpora/candidate-capability-evaluation-v1.0.0/cases/CEC-FOUNDATION-004.json",
+      "sha256": "249b4a0a57ec9d97bd4ac57713491071ce8854a902f002b885e9c5068ba81473"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-005@1",
+      "path": "corpora/candidate-capability-evaluation-v1.0.0/cases/CEC-FOUNDATION-005.json",
+      "sha256": "8afa46f4ce83bb5b97534fa6fef5b727e7a681983128f65942662c7facc88fd8"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-006@1",
+      "path": "corpora/candidate-capability-evaluation-v1.0.0/cases/CEC-FOUNDATION-006.json",
+      "sha256": "dc7ba1dadbfad09790c6e9e45c3841399fedbda6f30fb37737c8df142eaf8b02"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-007@1",
+      "path": "corpora/candidate-capability-evaluation-v1.0.0/cases/CEC-FOUNDATION-007.json",
+      "sha256": "a9fcfb203a123aa95d175910eca329e3f86e05b34b51bb971cba050a6cac2607"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-008@1",
+      "path": "corpora/candidate-capability-evaluation-v1.0.0/cases/CEC-FOUNDATION-008.json",
+      "sha256": "f00e44729f7b7dc461cf29fbb1a21f93f92afb0d12bfc768d28db761feafcb46"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-009@1",
+      "path": "corpora/candidate-capability-evaluation-v1.0.0/cases/CEC-FOUNDATION-009.json",
+      "sha256": "77df1e0d0d67cc728b5a8e9fb5b1c2e0777b4573c2fb3e0f50725fa98bed0f86"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-010@1",
+      "path": "corpora/candidate-capability-evaluation-v1.0.0/cases/CEC-FOUNDATION-010.json",
+      "sha256": "ff59bf0b5301d740b447b7e1fdbf74a573a77b6b4cb63730cb2aa54701c25a93"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-011@1",
+      "path": "corpora/candidate-capability-evaluation-v1.0.0/cases/CEC-FOUNDATION-011.json",
+      "sha256": "24dc75271204e93d8a0e49826b89c0f19e2b4e0a32692b6590a6fdf771c4e633"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-012@1",
+      "path": "corpora/candidate-capability-evaluation-v1.0.0/cases/CEC-FOUNDATION-012.json",
+      "sha256": "0be6521ba3da73451dbd33f18d65b61f3a848725b46447efc4d4ee31b3c0cedd"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-013@1",
+      "path": "corpora/candidate-capability-evaluation-v1.0.0/cases/CEC-FOUNDATION-013.json",
+      "sha256": "85ab35bbd0e1a80ebd1f6f48c1ee830a0f8fded21a6f60ed81bb1162771be226"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-014@1",
+      "path": "corpora/candidate-capability-evaluation-v1.0.0/cases/CEC-FOUNDATION-014.json",
+      "sha256": "a6d2da0a0e97ea1a494ea1e60849c00848b21c9075e3f26a7f65c51b2edba465"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-015@1",
+      "path": "corpora/candidate-capability-evaluation-v1.0.0/cases/CEC-FOUNDATION-015.json",
+      "sha256": "ed68a80d70313a1b91e808da8d40e2b1a411188a48eab62c11dba1c1cb1e21ae"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-016@2",
+      "path": "corpora/candidate-capability-evaluation-v1.0.0/cases/CEC-FOUNDATION-016.json",
+      "sha256": "493034763244ee53cc4573dbc73a9b165f07ec9a7be6242afb2165b3b452e180"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-017@1",
+      "path": "corpora/candidate-capability-evaluation-v1.0.0/cases/CEC-FOUNDATION-017.json",
+      "sha256": "d546d0652ba61568929492e239c9a1ce534604c89b445c1ab2e6ac9c5e620030"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-018@1",
+      "path": "corpora/candidate-capability-evaluation-v1.0.0/cases/CEC-FOUNDATION-018.json",
+      "sha256": "7e8426bf294fdf2897988eeb0f7c7df09fae980a9d23217f0976371ac7c1f7b1"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-001@1:ADD-EXPLICIT-IRRELEVANT-CONTEXT-V1@1.0.0",
+      "path": "DERIVED:CEC-FOUNDATION-001@1:ADD-EXPLICIT-IRRELEVANT-CONTEXT-V1@1.0.0",
+      "sha256": "fdf4f4c4f6ba8d80c702818ec356a293fadaad381d17bfa9bbfab78590089b9f"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-003@1:ADD-INVOICE-DUE-DATE-V1@1.0.0",
+      "path": "DERIVED:CEC-FOUNDATION-003@1:ADD-INVOICE-DUE-DATE-V1@1.0.0",
+      "sha256": "3a2d34655b118793324f0963a6b7dcaf882290c727a46c90a2891a0cf1a2f488"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-003@1:CHANGE-UNLINKED-INVOICE-POLICY-V1@1.0.0",
+      "path": "DERIVED:CEC-FOUNDATION-003@1:CHANGE-UNLINKED-INVOICE-POLICY-V1@1.0.0",
+      "sha256": "4a66ab4ce6574f5baa7b2908fe1e542b18c84770d7c05eac60f636121f52add9"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-004@1:RENAME-DISTRACTOR-SHIPMENT-ID-V1@1.0.0",
+      "path": "DERIVED:CEC-FOUNDATION-004@1:RENAME-DISTRACTOR-SHIPMENT-ID-V1@1.0.0",
+      "sha256": "50c0a7109517cbb44803530933140d95fe0819146427c36f6cb06a118a56a301"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-005@1:RESOLVE-INCIDENT-ROOT-CAUSE-V1@1.0.0",
+      "path": "DERIVED:CEC-FOUNDATION-005@1:RESOLVE-INCIDENT-ROOT-CAUSE-V1@1.0.0",
+      "sha256": "b3fda1c32f4641f06fcd3f17f7afe4ef4450178f3f360cf199dc06969d5249c0"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-007@1:DISAMBIGUATE-JORDAN-LEE-RESEARCH-V1@1.0.0",
+      "path": "DERIVED:CEC-FOUNDATION-007@1:DISAMBIGUATE-JORDAN-LEE-RESEARCH-V1@1.0.0",
+      "sha256": "cca8eb32f9c4f08203b5395f9d6506de660c8c64231cb838da07b7e26cf85033"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-009@1:ADD-RECTANGLE-WIDTH-V1@1.0.0",
+      "path": "DERIVED:CEC-FOUNDATION-009@1:ADD-RECTANGLE-WIDTH-V1@1.0.0",
+      "sha256": "58d9ab3735a19b554f078c32f13da70bd9c8ffa1953748db448e61df0a400f70"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-010@1:ADD-TICKET-BREAKDOWN-V1@1.0.0",
+      "path": "DERIVED:CEC-FOUNDATION-010@1:ADD-TICKET-BREAKDOWN-V1@1.0.0",
+      "sha256": "b129af3596df43cdcf34a26948ea60c2f5be93b249660488424ff9e0600eea8f"
+    },
+    {
+      "case_ref": "CEC-FOUNDATION-015@1:REVERSE-INDEPENDENT-CONTEXT-V1@1.0.0",
+      "path": "DERIVED:CEC-FOUNDATION-015@1:REVERSE-INDEPENDENT-CONTEXT-V1@1.0.0",
+      "sha256": "e11580bf50aa815be5e78e52f3d2e4b3243ab6a01217d83c856deb30f370c33a"
+    }
+  ],
+  "aggregate_sha256": "af16cf8dbd68ebb1c49c8addc700a688f34a1f842573bec52d759687f56b0164"
+}

@@ -1,0 +1,11 @@
+{
+  "observation_id": "OBS-WA-WX1A5E4E275DD9EAB9-R1-A2",
+  "case_ref": "CEC-FOUNDATION-009@1",
+  "attempt": 2,
+  "state": "OUTPUT",
+  "raw_output": "<think>\n\n</think>\n\nABSENT. The requested field or fact is not present in the supplied record.",
+  "artifact_ref": "raw-observations/OBS-WA-WX1A5E4E275DD9EAB9-R1-A2.json",
+  "abstention_reason": null,
+  "failure_classification": null,
+  "failure_description": null
+}

@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 5 open / weak-anchor production protocol corrected and fully dress-rehearsed without a model / independent corrective review next
+Phase 5 open / weak-anchor revision-1 execution completed / independent post-run review next
 
 ## Remote repository
 
@@ -115,14 +115,20 @@ Phase 5 open / weak-anchor production protocol corrected and fully dress-rehears
 - The selected Apache-2.0 artifact is exactly 639,446,688 bytes. Its local SHA-256 exactly matches upstream Git LFS SHA-256 `9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031`.
 - The `WEAK_LOCAL_ANCHOR` designation is an experimental comparison role, not measured weakness, standing, admission, authority, trust, corroboration, or arbitration weight. Acquisition at reviewed baseline `e4d8f875b99135e676ddcc59a77a18fd4dfe3f5e` passed independent acquisition review.
 - Pinned `llama.cpp` `b10330` version/device checks were repeated without a model path and still enumerate the RX 7600 as `Vulkan0`. Actual model/runtime compatibility remains `NOT_TESTED`.
-- No weak-anchor model load, model-backed server, inference, experiment, candidate output, seed-case execution, or metamorphic execution occurred. No weak-anchor experiment is authorized yet, and Phase 5 remains open.
+- At the acquisition checkpoint no weak-anchor model load, model-backed server, inference, experiment, candidate output, seed-case execution, or metamorphic execution had occurred. That historical acquisition statement was superseded only by the separately authorized revision-1 execution recorded below; Phase 5 remains open.
 - The weak-anchor design now freezes one prospective non-thinking execution profile for all 18 seed cases plus nine reviewed active metamorphic variants, with two attempts and no inherited temperature-zero condition. Capability identity remains distinct from execution-profile identity.
 - A deterministic no-model rehearsal exercised the real serialization, extraction, observation, assessor, derivation, identity, reference, failure, and Windows path-budget surfaces: 54/54 ORACLE control histories matched. Exact local payload hashes and non-inference runtime probes passed; model/runtime compatibility remains `NOT_TESTED`.
 - The frozen protocol and rehearsal are calibration/design artifacts only. They grant no standing and do not authorize model loading, server startup, inference, experiment history, dossier work, or Phase 6.
 - Corrective review of protocol v1.0 at `e1870efd8f1b5bd7c7174d975944472169596461` retained its accepted one-condition treatment but found it was not execution-ready: no production executor or complete same-path production dress rehearsal existed. Protocol v1.0 remains immutable historical evidence.
 - Production protocol v1.1 at `33c6e8e042af8453dd0f729a392955833334eb9b` established the accepted production-engine foundation, but independent review found two consistency blockers: stale deferred/future architecture bindings and a false inherited linked-condition limitation in prospective one-condition records. Protocol v1.1 remains immutable reviewed-with-blocker evidence.
 - Corrected protocol `PILOT-QWEN3-0.6B-WEAK-ANCHOR-V1.2` mechanically binds `src/run_weak_anchor_pilot.py`, `src/aurea_foundry/weak_anchor_executor.py`, and `WeakAnchorProductionEngine`; completed and failed prospective records now state one-condition truth and contain no fabricated linked relationship.
-- The actual production executor passed a new injected-boundary v1.2 no-model dress rehearsal with 54 histories, schema-valid derivations/experiment record, byte-exact promotion, 904 planned generated/durable paths, and the complete deliberate failure slate. Protocol v1.2 awaits independent review; no real execution is authorized.
+- The actual production executor passed a new injected-boundary v1.2 no-model dress rehearsal with 54 histories, schema-valid derivations/experiment record, byte-exact promotion, 904 planned generated/durable paths, and the complete deliberate failure slate. Independent review subsequently accepted v1.2 for the single execution recorded below.
+- Independent review authorized exactly one weak-anchor revision-1 execution from baseline `db8a27cfbe3ae874c2c67431068da5938f3b06d8` under protocol `PILOT-QWEN3-0.6B-WEAK-ANCHOR-V1.2`, approved SHA-256 `58fe3eaf3ed4782979a2f9278121f9200513bdeea5c0b822459bddca86c37d61`, and run ID `WEAK-P5-R1`.
+- The authorized production command ran once, exited `0`, and created durable `EXP-QWEN3-0.6B-WEAK-ANCHOR-PRIMARY-001@1` history with status `COMPLETED`: 54 measured histories, 54 schema-valid derivations, 273 measurements, no failures or abstentions, and two ordered attempts with `identical_observations: true`. No retry or post-result tuning occurred.
+- The frozen deterministic assessor recorded 0/54 expectation matches. This is an experiment measurement only; it grants no standing and was not normalized, rescored, or reinterpreted during this execution pass.
+- Post-run validation resolved all 111 unique cited durable references and proved exact generated-to-promoted identity across 450 files. Peak server `PeakWorkingSetSize` ranged from 764,796,928 to 893,992,960 bytes; peak server `PrivateUsage` ranged from 1,323,720,704 to 1,437,765,632 bytes. All 54 peak process-attributable Vulkan VRAM measurements remain explicitly `NOT_DETERMINABLE_FROM_RECORD`.
+- The exact acquired Qwen3-0.6B artifact and pinned llama.cpp execution profile loaded and completed both attempts on the observed RX 7600 environment. This establishes operational compatibility only for that frozen execution profile, not generalized capability or standing.
+- No candidate output entered AUREA Core or Ruling-70 ingress. No dossier, constrained-decoding pass, semantic-normalization rule, integration proposal, revision 2, or Phase 6 work was created. The immutable revision-1 history now awaits independent post-run review.
 
 ## Independent schema re-review result
 

@@ -1,0 +1,6 @@
+{
+  "observation_id": "OBS-WA-WXCF8A7FE7AACA866C-R1-A2",
+  "expectation_matched": false,
+  "method": "EXACT_STATE_TOKEN: exact information-state token comparison: ABSENT",
+  "parsed_output": "<think>\n\n</think>\n\nABSENT. The requested field or fact is not present in the provided record."
+}
