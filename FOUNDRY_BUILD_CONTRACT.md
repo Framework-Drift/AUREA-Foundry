@@ -28,6 +28,21 @@ Foundry must not:
 
 Structural checks should enforce this boundary where practical.
 
+## Cross-repository direction and freshness
+
+Foundry may preserve historical compatibility artifacts or descriptions of AUREA at a specific checkpoint. Those artifacts remain valid historical evidence but do **not** remain current-live claims merely because AUREA later changes.
+
+When a Foundry task depends on current AUREA behavior, interface shape, evaluation-case surface, consumer boundary, or proposed capability role:
+
+- consult `AUREA_DIRECTION_REFERENCE.md` for the current Foundry-side synthesis and known cross-repo freshness corrections;
+- inspect the applicable **current ruled AUREA record** and governed implementation;
+- treat the current ruled AUREA record as authoritative if it conflicts with an older Foundry description;
+- version a successor compatibility artifact rather than silently rewriting an immutable historical one.
+
+`AUREA_DIRECTION_REFERENCE.md` is not an AUREA ruling and cannot authorize a Core change, model/tool egress, scheduler, internal-drive source, standing derivation, or integration.
+
+For comparison or role-specific proposal work, preserve the exact evaluated execution profile and proposed consumer/role separately from capability identity. Measurements from one runtime/template/interface/mode/decoding/scaffolding profile do not automatically transfer to another profile or consumer.
+
 ## Model truth and authority boundary
 
 Models and learned systems may propose candidate assertions, interpretations, decompositions, ambiguity labels, assumptions, search queries, structures, hypotheses, and renderings.
@@ -44,6 +59,8 @@ They must not directly:
 - Write AUREA stores.
 - Assign trust, arbitration, or corroboration weights.
 - Convert benchmark performance into architectural standing.
+
+Capability models, tools, solvers, retrieval systems, runtimes, and datasets are evaluated as bounded workers for proposed roles, not as authorities by virtue of performance.
 
 ## Legal model ingress and egress
 
@@ -100,7 +117,7 @@ corroboration_weight_exportable: false
 
 Foundry capability evaluations assess candidate models, deterministic solvers, retrieval systems, runtimes, datasets, and tools. Their outputs are experiment records and capability dossiers, and grant no standing.
 
-Externally authored AUREA evaluation cases may separately use the compatible AEC case schema established by AUREA Ruling 77 and run through AUREA's governed evaluator. These cases evaluate AUREA behavior and must not be mixed with capability benchmark results.
+Externally authored AUREA evaluation cases may separately use a versioned compatibility surface validated against AUREA's governed evaluator. Historical Ruling-77-era Foundry schema bytes remain historical evidence; they must not be treated as a permanent copy of AUREA's live case surface after the governed runner evolves. These cases evaluate AUREA behavior and must not be mixed with capability benchmark results.
 
 ## Hardware baseline
 

@@ -17,8 +17,11 @@ Before substantive work, read in this order:
 5. `DEPENDENCIES.md`
 6. `FOUNDRY_STATUS.md`
 7. `FOUNDRY_BUILD_PATH.md`
-8. any task-specific schema, corpus, experiment, dossier, or reference material
-9. the applicable current ruled AUREA record when the task touches an AUREA boundary, interface, consumer, or evaluation case
+8. `AUREA_DIRECTION_REFERENCE.md`
+9. any task-specific schema, corpus, experiment, dossier, or reference material
+10. the applicable current ruled AUREA record when the task touches an AUREA boundary, interface, consumer, proposed role, or evaluation case
+
+`AUREA_DIRECTION_REFERENCE.md` is a non-ruling cross-repo synchronization surface. It records the current AUREA direction relevant to Foundry and known stale cross-repo descriptions, but it never outranks the current ruled AUREA record or the Foundry contract.
 
 If conversation assumptions conflict with the governed repository or ruled AUREA record, the governed record wins.
 
@@ -55,7 +58,7 @@ Before changing files:
 1. inspect repository status, branch, recent commits, and relevant files;
 2. read the required governing documents;
 3. identify the session lane and exact authorized scope;
-4. inspect applicable AUREA rulings if the task touches AUREA;
+4. inspect `AUREA_DIRECTION_REFERENCE.md` and the applicable current AUREA rulings if the task touches AUREA, a proposed AUREA consumer/role, or AUREA evaluation cases;
 5. inspect current dependency declarations and verify any proposed additions from authoritative sources;
 6. run the current baseline guards/tests appropriate to the repository state;
 7. distinguish what is observed from what is inferred or proposed.
@@ -82,10 +85,13 @@ Rules:
 - Permit honest `ABSENT`, `UNKNOWN`, `AMBIGUOUS`, `NOT_DETERMINABLE_FROM_RECORD`, and abstention states.
 - Never invent missing values to satisfy a schema.
 - Do not turn benchmark results into trust, arbitration, corroboration, collapse pressure, truth standing, goal authority, or architectural standing.
+- Keep capability identity distinct from execution-profile-specific measurements and from a later proposed consumer/role.
+- Treat candidate models/tools/solvers as capability workers for bounded roles, never as authorities merely because they perform well.
 - Do not add project dependencies implicitly. Keep `DEPENDENCIES.md` and the requirements files synchronized with actual repository needs.
 - Keep capability-specific runtimes and evaluated stacks in manifests/experiment records rather than silently promoting them to global project dependencies.
 - Do not modify AUREA Core unless a separately explicit governed Core task authorizes it.
 - Do not opportunistically repair adjacent ruled or unruled AUREA seams from Foundry.
+- Do not infer current AUREA behavior from a historical Foundry compatibility artifact when the live AUREA record has advanced.
 
 The wrong path should be structurally blocked where feasible, not merely discouraged in prose.
 
@@ -117,7 +123,7 @@ After every builder pass, before another builder handoff is issued, the reviewer
 4. inspect every materially changed file relevant to the task;
 5. check the builder's verification claims against the repository evidence available;
 6. check dependency changes or undeclared imports/tools;
-7. identify unexpected changes, omissions, scope drift, stale status, or new unresolved seams;
+7. identify unexpected changes, omissions, scope drift, stale status, stale AUREA-direction assumptions, or new unresolved seams;
 8. only then accept the pass or issue a corrective/next handoff.
 
 Do not rely on pasted change summaries when the repository can be inspected directly.
@@ -132,6 +138,7 @@ Keep these surfaces synchronized with reality:
 - `REVIEWER.md` — reviewer/orchestrator role;
 - `BUILDER.md` — builder role;
 - `FOUNDRY_BUILD_CONTRACT.md` — normative Foundry boundary and architecture contract;
+- `AUREA_DIRECTION_REFERENCE.md` — non-ruling current AUREA direction relevant to Foundry and known cross-repo freshness corrections;
 - `REPOSITORY_POLICY.md` — repository/artifact/provenance policy;
 - `DEPENDENCIES.md` — environment and dependency contract;
 - `requirements.txt` / `requirements-dev.txt` — installable project dependency declarations;
@@ -139,6 +146,8 @@ Keep these surfaces synchronized with reality:
 - `FOUNDRY_BUILD_PATH.md` — longer gated operational roadmap and current position within it.
 
 `FOUNDRY_STATUS.md` is not a speculative roadmap. It records what exists, what was measured, what remains unresolved, and what is next justified. `FOUNDRY_BUILD_PATH.md` carries the longer sequence and gates; it must not be mistaken for authority to bypass a future ruling.
+
+When AUREA advances after a Foundry snapshot was written, do not silently keep calling the old snapshot "live." Record the cross-repo freshness correction and revalidate any compatibility surface before using it.
 
 ## 9. Prompt discipline
 
