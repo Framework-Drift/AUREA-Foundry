@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0.0",
+  "comparison_id": "CMP-SYNTH-OPTION-C-001",
+  "revision": 1,
+  "comparison_question": "Can the Option-C representation preserve four honest comparability states without aggregation or invented context?",
+  "construction_sources": [
+    {
+      "source_kind": "CAPABILITY",
+      "record_ref": "CAP-SYNTH-A",
+      "artifact_ref": "tests/fixtures/phase7-comparison/valid/sources/capability-a.json",
+      "sha256": "a31db68ef62f675696355e4129edfede559b479193f666cfbd9f03c8da6b4792"
+    },
+    {
+      "source_kind": "CAPABILITY",
+      "record_ref": "CAP-SYNTH-B",
+      "artifact_ref": "tests/fixtures/phase7-comparison/valid/sources/capability-b.json",
+      "sha256": "54f12223a12e242e607767cb13f1aeb3cf8bdbda3046bb4420319170c3b2df3c"
+    },
+    {
+      "source_kind": "EXECUTION_PROFILE",
+      "record_ref": "PROFILE-SYNTH-A",
+      "artifact_ref": "tests/fixtures/phase7-comparison/valid/sources/profile-a.json",
+      "sha256": "c9a4dffa86cd47fd0c52174dc98a98f5ce3c46f85633613ab8c33957179cf153"
+    },
+    {
+      "source_kind": "EXECUTION_PROFILE",
+      "record_ref": "PROFILE-SYNTH-B",
+      "artifact_ref": "tests/fixtures/phase7-comparison/valid/sources/profile-b.json",
+      "sha256": "79592504bfce3ba3a1f8e6e9910007b0bbe3c8ab0e5796a3e8bbddb2a6f71456"
+    },
+    {
+      "source_kind": "EXPERIMENT_HISTORY",
+      "record_ref": "EXP-SYNTH-A@1",
+      "artifact_ref": "tests/fixtures/phase7-comparison/valid/sources/history-a.json",
+      "sha256": "54f0a6635479a748318e9cdf188b66c883d1759b3fc170f20c87f9b439e9f6c8"
+    },
+    {
+      "source_kind": "EXPERIMENT_HISTORY",
+      "record_ref": "EXP-SYNTH-B@1",
+      "artifact_ref": "tests/fixtures/phase7-comparison/valid/sources/history-b.json",
+      "sha256": "6284e6bbfc9f62e782d3c92893cdbb6653e28f5754356abdf11421b3efd30f0c"
+    },
+    {
+      "source_kind": "DERIVATION_CHAIN",
+      "record_ref": "DERIV-SYNTH-DIAGNOSTIC-001",
+      "artifact_ref": "tests/fixtures/phase7-comparison/valid/sources/diagnostic-derivation.json",
+      "sha256": "255038336442e572f3444a7f8ee355f390b8eac5b36f70dee875fbfc7b56c165"
+    },
+    {
+      "source_kind": "DIAGNOSTIC_ALGORITHM",
+      "record_ref": "ALG-SYNTH-DIAGNOSTIC@1.0.0",
+      "artifact_ref": "tests/fixtures/phase7-comparison/valid/sources/diagnostic-algorithm.json",
+      "sha256": "ff13b3ccecac778f51c4efee5999edaab0c490e764280cb1729f88c052411f25"
+    },
+    {
+      "source_kind": "INDEPENDENT_REVIEW",
+      "record_ref": "REVIEW-SYNTH-CONTEXT-001",
+      "artifact_ref": "tests/fixtures/phase7-comparison/valid/sources/independent-review.json",
+      "sha256": "256bbebac9903ab7699ce3011c33cf5ee391770f44d7e185b5a3671bb6d95a1c"
+    }
+  ],
+  "capability_refs": ["CAP-SYNTH-A", "CAP-SYNTH-B"],
+  "execution_profile_refs": ["PROFILE-SYNTH-A", "PROFILE-SYNTH-B"],
+  "experiment_history_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
+  "dossier_refs": [],
+  "dimension_record_refs": [
+    {
+      "dimension_id": "DIM-SYNTH-DIRECT",
+      "revision": 1,
+      "artifact_ref": "tests/fixtures/phase7-comparison/valid/dimensions/direct.v1.json",
+      "sha256": "fbe72ae3ec94361eeba0600af5ab187ceee8787171fcbaa32d4a8ebcdca76b93"
+    },
+    {
+      "dimension_id": "DIM-SYNTH-CONTEXTUAL",
+      "revision": 1,
+      "artifact_ref": "tests/fixtures/phase7-comparison/valid/dimensions/contextual.v1.json",
+      "sha256": "9586ac439adbd6bf775107550d0d419861d09b3bc8026f9e6dececa728f5a372"
+    },
+    {
+      "dimension_id": "DIM-SYNTH-NOT-COMPARABLE",
+      "revision": 1,
+      "artifact_ref": "tests/fixtures/phase7-comparison/valid/dimensions/not-comparable.v1.json",
+      "sha256": "e7eba10ac2719bcc8e1ba866f0edef08a8f5c088f1150a3817ef03f88cf4e593"
+    },
+    {
+      "dimension_id": "DIM-SYNTH-NOT-DETERMINABLE",
+      "revision": 1,
+      "artifact_ref": "tests/fixtures/phase7-comparison/valid/dimensions/not-determinable.v1.json",
+      "sha256": "cc1c0077f416753717beac9a6a743bae9c02ab0dbf69f96029aee1e2df3d7aa3"
+    }
+  ],
+  "notes": ["The package is synthetic and exists only as a validation fixture."],
+  "limitations": ["No real comparison, role, consumer, dossier, score, rank, winner, or generated view exists."]
+}

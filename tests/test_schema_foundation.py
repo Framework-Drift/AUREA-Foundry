@@ -20,6 +20,8 @@ SCHEMA_FILES = {
     "derivation_chain": "derivation-chain.v1.schema.json",
     "capability_dossier_v1": "capability-dossier.v1.schema.json",
     "capability_dossier_v2": "capability-dossier.v2.schema.json",
+    "comparison_manifest": "comparison-manifest.v1.schema.json",
+    "comparison_dimension_record": "comparison-dimension-record.v1.schema.json",
     "capability_case": "capability-evaluation-case.v1.schema.json",
     "aurea_case": "aurea-evaluation-case.ruling77.v1.schema.json",
 }
@@ -434,6 +436,15 @@ class SchemaFoundationTests(unittest.TestCase):
             for name, filename in SCHEMA_FILES.items()
         }
         cls.records = _synthetic_records()
+        fixture_root = (
+            REPOSITORY_ROOT / "tests/fixtures/phase7-comparison/valid"
+        )
+        cls.records["comparison_manifest"] = json.loads(
+            (fixture_root / "comparison-manifest.v1.json").read_text(encoding="utf-8")
+        )
+        cls.records["comparison_dimension_record"] = json.loads(
+            (fixture_root / "dimensions/direct.v1.json").read_text(encoding="utf-8")
+        )
 
     def test_all_schemas_are_valid_json_versioned_and_top_level_closed(self) -> None:
         expected_required = {
@@ -489,6 +500,35 @@ class SchemaFoundationTests(unittest.TestCase):
                 "bar_implications",
                 "derivation_chain_refs",
                 "standing",
+            },
+            "comparison_manifest": {
+                "schema_version",
+                "comparison_id",
+                "revision",
+                "comparison_question",
+                "construction_sources",
+                "capability_refs",
+                "execution_profile_refs",
+                "experiment_history_refs",
+                "dossier_refs",
+                "dimension_record_refs",
+                "limitations",
+            },
+            "comparison_dimension_record": {
+                "schema_version",
+                "dimension_id",
+                "revision",
+                "parent_comparison",
+                "dimension_type",
+                "dimension_question",
+                "population_id",
+                "population_members",
+                "comparability",
+                "source_refs",
+                "strict_evidence",
+                "diagnostics",
+                "failures",
+                "limitations",
             },
             "capability_case": {
                 "schema_version",

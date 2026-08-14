@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0.0",
+  "dimension_id": "DIM-SYNTH-CONTEXTUAL",
+  "revision": 1,
+  "parent_comparison": {
+    "comparison_id": "CMP-SYNTH-OPTION-C-001",
+    "revision": 1,
+    "manifest_ref": "tests/fixtures/phase7-comparison/valid/comparison-manifest.v1.json"
+  },
+  "dimension_type": "DIAGNOSTIC_EQUIVALENCE",
+  "dimension_question": "Can an independently reviewed diagnostic be shown beside strict evidence without becoming strict evidence?",
+  "population_id": "POP-SYNTH-DIAGNOSTIC-001",
+  "population_members": [
+    {
+      "member_id": "MEMBER-A",
+      "capability_ref": "CAP-SYNTH-A",
+      "execution_profile_ref": "PROFILE-SYNTH-A",
+      "experiment_history_refs": ["EXP-SYNTH-A@1"]
+    },
+    {
+      "member_id": "MEMBER-B",
+      "capability_ref": "CAP-SYNTH-B",
+      "execution_profile_ref": "PROFILE-SYNTH-B",
+      "experiment_history_refs": ["EXP-SYNTH-B@1"]
+    }
+  ],
+  "comparability": {
+    "classification": "CONTEXTUAL_ONLY",
+    "basis_kind": "INDEPENDENT_INTERPRETIVE_REVIEW",
+    "authority": "INDEPENDENT_REVIEWER",
+    "requirements_checked": [
+      {
+        "requirement_id": "EXECUTION_PROFILE_SEMANTICS",
+        "status": "NOT_ESTABLISHED",
+        "reason": "The synthetic profiles are intentionally different.",
+        "source_refs": ["PROFILE-SYNTH-A", "PROFILE-SYNTH-B"]
+      }
+    ],
+    "reasons": ["The diagnostic can provide context but cannot establish strict equivalence."],
+    "confounds": ["Synthetic execution profiles differ."],
+    "source_refs": ["PROFILE-SYNTH-A", "PROFILE-SYNTH-B", "REVIEW-SYNTH-CONTEXT-001"],
+    "derivation_chain_refs": ["DERIV-SYNTH-DIAGNOSTIC-001"],
+    "inherited_epistemic_status": "INTERPRETIVE"
+  },
+  "source_refs": [
+    "CAP-SYNTH-A",
+    "CAP-SYNTH-B",
+    "PROFILE-SYNTH-A",
+    "PROFILE-SYNTH-B",
+    "EXP-SYNTH-A@1",
+    "EXP-SYNTH-B@1",
+    "DERIV-SYNTH-DIAGNOSTIC-001",
+    "ALG-SYNTH-DIAGNOSTIC@1.0.0",
+    "REVIEW-SYNTH-CONTEXT-001"
+  ],
+  "strict_evidence": [],
+  "diagnostics": [
+    {
+      "evidence_kind": "DERIVED_DIAGNOSTIC",
+      "diagnostic_id": "DIAGNOSTIC-A",
+      "member_ref": "MEMBER-A",
+      "state": "AVAILABLE",
+      "diagnostic_name": "synthetic exact-token equivalence",
+      "value": true,
+      "algorithm": {
+        "algorithm_id": "ALG-SYNTH-DIAGNOSTIC",
+        "version": "1.0.0",
+        "source_ref": "ALG-SYNTH-DIAGNOSTIC@1.0.0"
+      },
+      "source_refs": ["EXP-SYNTH-A@1", "ALG-SYNTH-DIAGNOSTIC@1.0.0"],
+      "derivation_chain_refs": ["DERIV-SYNTH-DIAGNOSTIC-001"],
+      "inherited_epistemic_status": "INTERPRETIVE",
+      "limitations": ["A deterministic rendering cannot upgrade this reviewed interpretation."]
+    }
+  ],
+  "failures": [],
+  "limitations": ["Diagnostic evidence remains separate from the empty strict surface."]
+}

@@ -1,6 +1,6 @@
 # Phase 7 durable representation decision
 
-**Status:** ARCHITECT / REVIEWER DECISION — IMPLEMENTATION NEXT
+**Status:** ARCHITECT / REVIEWER DECISION — IMPLEMENTED / INDEPENDENT IMPLEMENTATION REVIEW PENDING
 
 **Lane:** `SCHEMA_FOUNDATION`
 
@@ -123,7 +123,7 @@ This decision intentionally does **not** decide:
 
 Those remain owned by their later passes.
 
-## Authorized next pass
+## Authorized implementation pass
 
 The next builder pass is authorized to implement the **representation foundation only**:
 
@@ -136,3 +136,9 @@ The next builder pass is authorized to implement the **representation foundation
 The next pass must **not** create a real comparison package, generated comparative report over live candidates, weak-anchor peer promotion, new dossier, capability selection, acquisition, model execution, Phase-8 case, Phase-9 proposal, or Core integration.
 
 Independent review is required after the builder implementation before any real comparison record is produced.
+
+The authorized representation-foundation implementation now exists as two
+versioned Draft 2020-12 schemas, a narrow deterministic composition validator,
+and a synthetic four-class fixture package with deliberate fires-controls. This
+status update does not review or accept the implementation and does not
+authorize a real comparison record or generated view.

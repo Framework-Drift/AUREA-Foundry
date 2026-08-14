@@ -318,7 +318,7 @@ A reviewer can reconstruct what was tested, what failed, what remains unknown, a
 
 # Phase 7 — Comparative capability program
 
-**Status: COMPARATIVE SURFACE FOUNDATION ACCEPTED / REPRESENTATION DECISION NEXT**
+**Status: OPTION C SELECTED / REPRESENTATION FOUNDATION IMPLEMENTED / INDEPENDENT REVIEW NEXT**
 
 Repeat Phases 4–6 for additional capability classes and versions:
 
@@ -333,7 +333,11 @@ Independent review accepts commit `53d758cc00754ff461f2ca63a78af5df3fb8f0a2` as 
 
 The accepted foundation preserves strict-versus-diagnostic separation, diagnostics with provenance and inherited epistemic status but no standing, execution stage separate from causal attribution, explicit unavailable attribution, and exclusion of procedure or infrastructure failures from candidate-performance denominators unless durable evidence supports candidate attribution. Comparison remains multidimensional and source-, provenance-, and derivation-bound; it creates no total ordering, score, ranking, winner, admission, trust, arbitration or corroboration weight, collapse pressure, integration authorization, schema, engine, or execution authorization.
 
-The next reviewer/architect decision is the durable representation before implementation. Alternatives remain A, a generated human-readable report only; B, a machine-validatable comparison record plus generated report; and C, another composition, including a small source-bound manifest plus dimension-level typed records and generated views. No alternative is selected here. Formal weak-anchor peer treatment, permission for any convenience aggregate, the first comparative question, next capability selection, and future comparison schema, engine, and source-freeze mechanics remain unresolved.
+The architect/reviewer decision dated 2026-08-14 selects Option C: a small source-bound comparison manifest, independent typed dimension records, and deterministic generated views later. The initial implementation provides versioned Draft 2020-12 manifest and dimension-record schemas, exact construction-source and dimension byte binding, narrow cross-record composition validation, and synthetic fixtures spanning all four accepted comparability classes. It structurally excludes v1 aggregates and authority-bearing score, rank, winner, trust, standing, admission, integration, and automatic role/consumer fields. Independent implementation review is next; no real comparison package or generated view is authorized by this builder checkpoint.
+
+The implementation preserves strict evidence separately from derived diagnostics, exact diagnostic algorithm and derivation provenance, inherited epistemic status, explicit unavailable evidence, and execution stage separately from causal attribution. It refuses candidate-authored comparability authority and requires independently reviewed interpretive equivalence to remain explicit rather than being upgraded by later deterministic processing. Manifest context does not require a proposed consumer or role when none exists.
+
+Formal weak-anchor peer treatment, any post-v1 aggregate proposal, the first production comparative question, next capability selection, and generated-view mechanics remain unresolved.
 
 Comparisons may report dimensions such as:
 
@@ -455,7 +459,7 @@ Preserve older experiment history rather than overwriting it.
 
 # Current position
 
-As of the accepted Phase-7 comparative-surface foundation checkpoint on 2026-08-09:
+As of the Option-C representation-foundation builder checkpoint on 2026-08-14:
 
 ```text
 Phase 0  Governance / boundary          COMPLETE
@@ -465,7 +469,7 @@ Phase 3  Evaluation harness             COMPLETE
 Phase 4  First capability acquisition   COMPLETE
 Phase 5  Pilot experiment               COMPLETE — CALIBRATION STOPPING CRITERION SATISFIED
 Phase 6  First dossier                  COMPLETE — FIRST DURABLE DOSSIER ACCEPTED
-Phase 7  Comparative program            FOUNDATION ACCEPTED / REPRESENTATION DECISION NEXT  ← WE ARE HERE
+Phase 7  Comparative program            OPTION C IMPLEMENTED / INDEPENDENT REVIEW NEXT  ← WE ARE HERE
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
 Phase 9  Integration proposal           GATED
 Phase 10 Governed admission             GATED / NOT FOUNDRY AUTHORITY
@@ -494,7 +498,7 @@ Independent review accepted this representation correction at `e4d3e635b0e2efd6d
 
 Phase 6 is complete at the independently accepted first-dossier baseline. The accepted dossier remains evidence without standing, admission, consumer selection, integration authorization, or model-directed egress.
 
-Independent review accepts `53d758cc00754ff461f2ca63a78af5df3fb8f0a2` as the Phase-7 comparative-surface foundation. Representation option A, B, C, or another composition; formal weak-anchor peer treatment; whether any convenience aggregate is permissible; the first comparative question; next-capability selection; and future comparison schema, engine, and source-freeze mechanics remain unresolved. No representation, schema, engine, new capability, experiment, dossier, weak-anchor peer status, Phase-8 work, or Phase-9 work is selected by this closeout.
+Independent review accepts `53d758cc00754ff461f2ca63a78af5df3fb8f0a2` as the Phase-7 comparative-surface foundation. The later architect/reviewer decision selects Option C, and the current builder pass implements its initial comparison-manifest schema, dimension-record schema, deterministic source/composition validation, and synthetic fires-controls. That implementation still requires independent review. No real comparison record, generated view, new capability, experiment, dossier, weak-anchor peer status, Phase-8 work, or Phase-9 work is selected or authorized by this checkpoint.
 
 ## Open decisions carried forward
 
@@ -506,7 +510,7 @@ These are deliberately unresolved until the phase that owns them:
 - semantic normalization and the boundary between strict interface conformance and substantive equivalence — unresolved; the exact-wrapper census is diagnostic only and does not authorize production transformation;
 - execution-profile representation in future dossiers — direction accepted, but schema design remains deferred; capability identity must not be conflated with measurements tied to runtime/template/interface/decoding configuration;
 - future corpus expansion/category additions — after pilot evidence or new evaluation questions justify them;
-- comparison presentation and whether any aggregate convenience metric is useful without implying standing — Phase 7;
+- deterministic generated-view mechanics — after independent acceptance of the Option-C durable representation and selection of a concrete comparative question; v1 has no aggregate metric, and any later aggregate proposal requires separate review;
 - any AUREA-directed model/tool egress — requires a future ruling, not this roadmap;
 - any similarity/ranking retrieval inside AUREA's truth path — separately ruled territory;
 - any legitimate internal-drive content source — separately ruled territory.

@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "dimension_id": "DIM-SYNTH-NOT-COMPARABLE",
+  "revision": 1,
+  "parent_comparison": {
+    "comparison_id": "CMP-SYNTH-OPTION-C-001",
+    "revision": 1,
+    "manifest_ref": "tests/fixtures/phase7-comparison/valid/comparison-manifest.v1.json"
+  },
+  "dimension_type": "METAMORPHIC_BEHAVIOR",
+  "dimension_question": "Can metamorphic behavior be compared when one synthetic counterpart is absent?",
+  "population_id": "POP-SYNTH-METAMORPHIC-001",
+  "population_members": [
+    {
+      "member_id": "MEMBER-A",
+      "capability_ref": "CAP-SYNTH-A",
+      "execution_profile_ref": "PROFILE-SYNTH-A",
+      "experiment_history_refs": ["EXP-SYNTH-A@1"]
+    },
+    {
+      "member_id": "MEMBER-B",
+      "capability_ref": "CAP-SYNTH-B",
+      "execution_profile_ref": "PROFILE-SYNTH-B",
+      "experiment_history_refs": ["EXP-SYNTH-B@1"]
+    }
+  ],
+  "comparability": {
+    "classification": "NOT_COMPARABLE",
+    "basis_kind": "DETERMINISTIC_REQUIREMENT_CHECK",
+    "authority": "FOUNDRY_DETERMINISTIC_VALIDATOR",
+    "requirements_checked": [
+      {
+        "requirement_id": "POPULATION_AND_DENOMINATOR",
+        "status": "NOT_ESTABLISHED",
+        "reason": "Member B has no synthetic metamorphic counterpart.",
+        "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"]
+      }
+    ],
+    "reasons": ["The absent counterpart cannot be filled from another population."],
+    "confounds": ["Only member A has a synthetic metamorphic observation."],
+    "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
+    "derivation_chain_refs": [],
+    "inherited_epistemic_status": "SOURCE_DERIVED"
+  },
+  "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
+  "strict_evidence": [
+    {
+      "evidence_kind": "STRICT_MEASUREMENT",
+      "evidence_id": "META-A",
+      "member_ref": "MEMBER-A",
+      "state": "AVAILABLE",
+      "measurement_name": "synthetic relation matches",
+      "value": 1,
+      "unit": "count",
+      "source_refs": ["EXP-SYNTH-A@1"],
+      "derivation_chain_refs": [],
+      "epistemic_status": "OBSERVED"
+    },
+    {
+      "evidence_kind": "STRICT_EVIDENCE_UNAVAILABLE",
+      "evidence_id": "META-B-MISSING",
+      "member_ref": "MEMBER-B",
+      "state": "ABSENT",
+      "reason": "No synthetic counterpart was executed.",
+      "source_refs": ["EXP-SYNTH-B@1"]
+    }
+  ],
+  "diagnostics": [],
+  "failures": [],
+  "limitations": ["Missing evidence is neither zero nor candidate failure."]
+}

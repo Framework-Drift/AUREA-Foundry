@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0.0",
+  "dimension_id": "DIM-SYNTH-DIRECT",
+  "revision": 1,
+  "parent_comparison": {
+    "comparison_id": "CMP-SYNTH-OPTION-C-001",
+    "revision": 1,
+    "manifest_ref": "tests/fixtures/phase7-comparison/valid/comparison-manifest.v1.json"
+  },
+  "dimension_type": "STRICT_TASK_OR_INTERFACE_OUTCOME",
+  "dimension_question": "Do the synthetic strict outcomes share an exactly checked population and definition?",
+  "population_id": "POP-SYNTH-SEED-001",
+  "population_members": [
+    {
+      "member_id": "MEMBER-A",
+      "capability_ref": "CAP-SYNTH-A",
+      "execution_profile_ref": "PROFILE-SYNTH-A",
+      "experiment_history_refs": ["EXP-SYNTH-A@1"]
+    },
+    {
+      "member_id": "MEMBER-B",
+      "capability_ref": "CAP-SYNTH-B",
+      "execution_profile_ref": "PROFILE-SYNTH-B",
+      "experiment_history_refs": ["EXP-SYNTH-B@1"]
+    }
+  ],
+  "comparability": {
+    "classification": "DIRECTLY_COMPARABLE",
+    "basis_kind": "DETERMINISTIC_REQUIREMENT_CHECK",
+    "authority": "FOUNDRY_DETERMINISTIC_VALIDATOR",
+    "requirements_checked": [
+      {
+        "requirement_id": "POPULATION_AND_DENOMINATOR",
+        "status": "ESTABLISHED",
+        "reason": "The synthetic histories declare the same fixture population.",
+        "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"]
+      },
+      {
+        "requirement_id": "MEASUREMENT_DEFINITION_AND_UNITS",
+        "status": "ESTABLISHED",
+        "reason": "Both values use the same synthetic exact-match count definition.",
+        "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"]
+      }
+    ],
+    "reasons": ["Every applicable synthetic requirement checked here is established."],
+    "confounds": [],
+    "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
+    "derivation_chain_refs": [],
+    "inherited_epistemic_status": "SOURCE_DERIVED"
+  },
+  "source_refs": [
+    "CAP-SYNTH-A",
+    "CAP-SYNTH-B",
+    "PROFILE-SYNTH-A",
+    "PROFILE-SYNTH-B",
+    "EXP-SYNTH-A@1",
+    "EXP-SYNTH-B@1"
+  ],
+  "strict_evidence": [
+    {
+      "evidence_kind": "STRICT_MEASUREMENT",
+      "evidence_id": "STRICT-A",
+      "member_ref": "MEMBER-A",
+      "state": "AVAILABLE",
+      "measurement_name": "synthetic exact matches",
+      "value": 2,
+      "unit": "count",
+      "source_refs": ["EXP-SYNTH-A@1"],
+      "derivation_chain_refs": [],
+      "epistemic_status": "OBSERVED"
+    },
+    {
+      "evidence_kind": "STRICT_MEASUREMENT",
+      "evidence_id": "STRICT-B",
+      "member_ref": "MEMBER-B",
+      "state": "AVAILABLE",
+      "measurement_name": "synthetic exact matches",
+      "value": 1,
+      "unit": "count",
+      "source_refs": ["EXP-SYNTH-B@1"],
+      "derivation_chain_refs": [],
+      "epistemic_status": "OBSERVED"
+    }
+  ],
+  "diagnostics": [],
+  "failures": [],
+  "limitations": ["Synthetic fixture only; it says nothing about a real capability."]
+}

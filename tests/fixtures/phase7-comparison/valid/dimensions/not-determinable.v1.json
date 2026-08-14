@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0.0",
+  "dimension_id": "DIM-SYNTH-NOT-DETERMINABLE",
+  "revision": 1,
+  "parent_comparison": {
+    "comparison_id": "CMP-SYNTH-OPTION-C-001",
+    "revision": 1,
+    "manifest_ref": "tests/fixtures/phase7-comparison/valid/comparison-manifest.v1.json"
+  },
+  "dimension_type": "PROCEDURE_OR_CANDIDATE_FAILURE",
+  "dimension_question": "Does a transport-stage failure establish candidate causation?",
+  "population_id": "POP-SYNTH-FAILURE-001",
+  "population_members": [
+    {
+      "member_id": "MEMBER-A",
+      "capability_ref": "CAP-SYNTH-A",
+      "execution_profile_ref": "PROFILE-SYNTH-A",
+      "experiment_history_refs": ["EXP-SYNTH-A@1"]
+    },
+    {
+      "member_id": "MEMBER-B",
+      "capability_ref": "CAP-SYNTH-B",
+      "execution_profile_ref": "PROFILE-SYNTH-B",
+      "experiment_history_refs": ["EXP-SYNTH-B@1"]
+    }
+  ],
+  "comparability": {
+    "classification": "NOT_DETERMINABLE_FROM_RECORD",
+    "basis_kind": "DETERMINISTIC_REQUIREMENT_CHECK",
+    "authority": "FOUNDRY_DETERMINISTIC_VALIDATOR",
+    "requirements_checked": [
+      {
+        "requirement_id": "FAILURE_ABSTENTION_AND_MISSINGNESS_TREATMENT",
+        "status": "NOT_DETERMINABLE_FROM_RECORD",
+        "reason": "The synthetic history records a stage but no causal evidence.",
+        "source_refs": ["EXP-SYNTH-B@1"]
+      }
+    ],
+    "reasons": ["Execution stage alone cannot establish candidate attribution."],
+    "confounds": ["Synthetic transport and environment causes are unresolved."],
+    "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
+    "derivation_chain_refs": [],
+    "inherited_epistemic_status": "SOURCE_DERIVED"
+  },
+  "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
+  "strict_evidence": [
+    {
+      "evidence_kind": "STRICT_EVIDENCE_UNAVAILABLE",
+      "evidence_id": "FAILURE-OUTCOME-A",
+      "member_ref": "MEMBER-A",
+      "state": "NOT_DETERMINABLE_FROM_RECORD",
+      "reason": "The fixture does not establish a compatible candidate outcome.",
+      "source_refs": ["EXP-SYNTH-A@1"]
+    },
+    {
+      "evidence_kind": "STRICT_EVIDENCE_UNAVAILABLE",
+      "evidence_id": "FAILURE-OUTCOME-B",
+      "member_ref": "MEMBER-B",
+      "state": "NOT_DETERMINABLE_FROM_RECORD",
+      "reason": "The transport-stage failure contains no candidate outcome.",
+      "source_refs": ["EXP-SYNTH-B@1"]
+    }
+  ],
+  "diagnostics": [],
+  "failures": [
+    {
+      "failure_id": "FAIL-SYNTH-B",
+      "member_ref": "MEMBER-B",
+      "execution_stage": "TRANSPORT",
+      "causal_attribution": "NOT_DETERMINABLE_FROM_RECORD",
+      "description": "Synthetic transport-stage failure with unresolved cause.",
+      "source_refs": ["EXP-SYNTH-B@1"],
+      "attribution_evidence_refs": []
+    }
+  ],
+  "limitations": ["No candidate causation is inferred from the execution stage."]
+}
