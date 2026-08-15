@@ -318,7 +318,7 @@ A reviewer can reconstruct what was tested, what failed, what remains unknown, a
 
 # Phase 7 — Comparative capability program
 
-**Status: OPTION C SELECTED / REPRESENTATION FOUNDATION IMPLEMENTED / CORRECTIVE REVIEW REQUIRED**
+**Status: OPTION C REPRESENTATION FOUNDATION INDEPENDENTLY ACCEPTED**
 
 Repeat Phases 4–6 for additional capability classes and versions:
 
@@ -333,7 +333,7 @@ Independent review accepts commit `53d758cc00754ff461f2ca63a78af5df3fb8f0a2` as 
 
 The accepted foundation preserves strict-versus-diagnostic separation, diagnostics with provenance and inherited epistemic status but no standing, execution stage separate from causal attribution, explicit unavailable attribution, and exclusion of procedure or infrastructure failures from candidate-performance denominators unless durable evidence supports candidate attribution. Comparison remains multidimensional and source-, provenance-, and derivation-bound; it creates no total ordering, score, ranking, winner, admission, trust, arbitration or corroboration weight, collapse pressure, integration authorization, schema, engine, or execution authorization.
 
-The architect/reviewer decision dated 2026-08-14 selects Option C: a small source-bound comparison manifest, independent typed dimension records, and deterministic generated views later. The implementation provides versioned Draft 2020-12 manifest, dimension-record, and exact human-owned review-attestation schemas; exact construction-source and dimension byte binding; narrow cross-record composition validation; and synthetic fixtures spanning all four accepted comparability classes. It structurally excludes v1 aggregates and authority-bearing score, rank, winner, trust, standing, admission, integration, and automatic role/consumer fields. Independent reviews found implementation blockers in earlier corrective passes; the current representation-integrity hardening requires independent corrective review. No real comparison package or generated view is authorized by this builder checkpoint.
+The architect/reviewer decision dated 2026-08-14 selects Option C: a small source-bound comparison manifest, independent typed dimension records, and deterministic generated views later. Independent review accepts corrected implementation commit `2496c093d9a24138d8a0813a51cf3d993920c1f5` as the Phase-7 Option-C representation foundation. Acceptance covers all three v1 comparison schemas, native identity/schema validation, exact source and dimension byte freezes, layer affiliation, complete ten-requirement accounting, evidence-backed non-applicability, mechanically valid fixed projections, typed human review for interpretive equivalence, exact strict/unavailable/failure grounding, strict/diagnostic separation, derivation status inheritance, all four classes, result-independent eligibility, measurement-state/epistemic-status separation, and the experiment-record-v1 rule that measurement epistemic status remains `NOT_DETERMINABLE_FROM_RECORD` absent native measurement-to-step/output identity. V1 structurally excludes aggregate score, rank, winner, standing, admission, and integration authority. No real comparison package or generated view was created by acceptance.
 
 `DIRECTLY_COMPARABLE` requires exact, duplicate-free accounting for all ten accepted direct-comparability requirements. Every applicable requirement must be `ESTABLISHED`; `NOT_APPLICABLE` requires exact native boolean `false` for that requirement or a typed human review with an exact `NOT_APPLICABLE` subject and disposition, while prose, unrelated false values, generic derivations, reused attestations, and unknown applicability fail closed. Deterministic requirements use closed production-shaped native projections that exclude outcome values: corpus identity uses ordered revisioned case references plus its governed aggregate and excludes protocol identity; protocol and execution-source identities stay visible in execution-profile semantics; attempt scope excludes repeatability outcomes and free-form reproduction prose; measurement-definition checks exclude values; and provenance is sufficient per member without equal chain IDs. Population/denominator has no fixed v1 projection when exact denominator and exclusion semantics are not native, so the direct fixture uses typed human review. Reference strings cannot establish substantive semantic equivalence. Construction sources are restricted to governed native capability, experiment-history, dossier, derivation-chain, and comparison-review records; every derivation source also passes the harness status-inheritance guard.
 
@@ -341,7 +341,7 @@ The implementation preserves strict evidence separately from derived diagnostics
 
 The typed comparison-review schema declares human ownership, exact subject, reviewed sources, derivation, and bounded disposition; it is not cryptographic identity proof. A real attestation must be supplied and accepted through the human-review gate and cannot be generated from candidate output merely to make validation pass. Signing and PKI remain deferred.
 
-Formal weak-anchor peer treatment, any post-v1 aggregate proposal, the first production comparative question, next capability selection, and generated-view mechanics remain unresolved.
+The next justified gate is an architect/reviewer decision selecting the first production comparative question and exact source population. The first question, exact population, weak-anchor treatment, generated-view implementation, any post-v1 aggregate proposal, next-capability selection/acquisition/execution, Phase 8, Phase 9, AUREA-directed model/tool egress, and the Shadow Harness remain unresolved. If the proposed population includes the weak anchor, first decide whether it is calibration-context only, an independently accepted dossier-backed peer, or an explicitly labeled evidence-level contextual contrast that is not called dossier-to-dossier. Do not select among those roles for implementation convenience.
 
 Comparisons may report dimensions such as:
 
@@ -463,7 +463,7 @@ Preserve older experiment history rather than overwriting it.
 
 # Current position
 
-As of the Option-C representation-foundation corrective builder checkpoint on 2026-08-15:
+As of the Option-C representation-foundation independent-acceptance closeout on 2026-08-15:
 
 ```text
 Phase 0  Governance / boundary          COMPLETE
@@ -473,7 +473,7 @@ Phase 3  Evaluation harness             COMPLETE
 Phase 4  First capability acquisition   COMPLETE
 Phase 5  Pilot experiment               COMPLETE — CALIBRATION STOPPING CRITERION SATISFIED
 Phase 6  First dossier                  COMPLETE — FIRST DURABLE DOSSIER ACCEPTED
-Phase 7  Comparative program            OPTION C IMPLEMENTED / CORRECTIVE REVIEW REQUIRED  ← WE ARE HERE
+Phase 7  Comparative program            OPTION C REPRESENTATION FOUNDATION ACCEPTED  ← WE ARE HERE
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
 Phase 9  Integration proposal           GATED
 Phase 10 Governed admission             GATED / NOT FOUNDRY AUTHORITY
@@ -502,7 +502,7 @@ Independent review accepted this representation correction at `e4d3e635b0e2efd6d
 
 Phase 6 is complete at the independently accepted first-dossier baseline. The accepted dossier remains evidence without standing, admission, consumer selection, integration authorization, or model-directed egress.
 
-Independent review accepts `53d758cc00754ff461f2ca63a78af5df3fb8f0a2` as the Phase-7 comparative-surface foundation. The later architect/reviewer decision selects Option C. Subsequent implementation reviews found complete-accounting, native-content grounding, layer-affiliation, independent-owner, derivation-status, and result-dependent eligibility blockers. The current representation-integrity hardening implements those controls without creating a real comparison or view. Corrective review remains required. No real comparison record, generated view, new capability, experiment, dossier, weak-anchor peer status, Phase-8 work, or Phase-9 work is selected or authorized by this checkpoint.
+Independent review accepts `53d758cc00754ff461f2ca63a78af5df3fb8f0a2` as the Phase-7 comparative-surface foundation, and the later architect/reviewer decision selects Option C. Subsequent reviews identified and corrected complete-accounting, native-content grounding, layer-affiliation, independent-owner, derivation-status, result-dependent eligibility, production-shape, and measurement-to-derivation-output attribution defects. Independent review accepts corrected implementation commit `2496c093d9a24138d8a0813a51cf3d993920c1f5` as the Option-C representation foundation. No real comparison record, generated view, new capability, experiment, dossier, weak-anchor evidence role, Phase-8 work, or Phase-9 work is selected or authorized by this acceptance.
 
 ## Open decisions carried forward
 
