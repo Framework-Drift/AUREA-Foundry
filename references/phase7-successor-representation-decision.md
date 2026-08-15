@@ -2,11 +2,13 @@
 
 **Lane:** `COMPARISON_DESIGN`
 
-**Decision:** `COMPARISON REPRESENTATION V2 SELECTED / IMPLEMENTATION NEXT`
+**Decision:** `COMPARISON REPRESENTATION V2 SELECTED / DERIVATION LOCATOR-vs-IDENTITY CORRECTION RECORDED / IMPLEMENTATION NEXT`
 
 **Decision date:** 2026-08-15
 
-**Foundry starting HEAD:** `cf3d8785caea0f54f954e06dd6d864b58075f11c`
+**Original decision starting HEAD:** `cf3d8785caea0f54f954e06dd6d864b58075f11c`
+
+**Correction starting HEAD:** `81928d26dab51a53acc37605a8fdb2fa3b02e68a`
 
 **Live AUREA checkpoint:** `86f514875a8e49cbaa282cc990829a9953fbbd82`
 
@@ -101,22 +103,98 @@ move to a different governed path creates a different exact source occurrence an
 therefore a different deterministic `source_ref`, even when native identity and
 bytes are unchanged.
 
+## Three distinct derivation facts
+
+V2 must keep the following typed facts separate.
+
+### A. Native derivation reference / locator
+
+This is the exact string carried by the native experiment record, such as:
+
+`derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1.json`
+
+It is a history-relative artifact locator. It is not assumed to equal a
+`derivation_chain_id`.
+
+### B. Native derivation record identity
+
+This is the validated derivation record's own `derivation_chain_id`. The v2
+construction source records that independently loaded identity as `record_ref`.
+
+### C. Exact derivation source occurrence
+
+This is the exact governed artifact occurrence selected by the comparison
+package. Its identity is:
+
+`source_ref = DERIVATION_SOURCE:<normalized repository-relative artifact_ref>`
+
+All three facts remain distinct. V2 must not derive one from another except where
+the governed source explicitly defines the relation.
+
+### Exact production witness
+
+The same selected expectation-match measurement supplies an auditable witness in
+both immutable histories.
+
+- Revision 1:
+  - history: `EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@1`;
+  - measurement: `MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1-EXPECTATION_MATCH`;
+  - native locator: `derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1.json`;
+  - resolved `artifact_ref`: `experiments/qwen3-4b-pilot-v1/records/EXP-QWEN3-4B-FOUNDATION-PRIMARY-001/revision-1/derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1.json`;
+  - loaded native `derivation_chain_id` and required future v2 source-entry
+    `record_ref`:
+    `DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1`;
+  - exact SHA-256: `1f216337f561a63bb5a557575cc3a50c42cd9fded94256ea6bc24285c7849afd`;
+  - required future v2 exact occurrence `source_ref`:
+    `DERIVATION_SOURCE:experiments/qwen3-4b-pilot-v1/records/EXP-QWEN3-4B-FOUNDATION-PRIMARY-001/revision-1/derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1.json`.
+- Revision 2:
+  - history: `EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2`;
+  - measurement: `MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1-EXPECTATION_MATCH`;
+  - native locator: `derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1.json`;
+  - resolved `artifact_ref`: `experiments/qwen3-4b-pilot-v1/records/EXP-QWEN3-4B-FOUNDATION-PRIMARY-001/revision-2/derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1.json`;
+  - loaded native `derivation_chain_id` and required future v2 source-entry
+    `record_ref`:
+    `DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1`;
+  - exact SHA-256: `1f216337f561a63bb5a557575cc3a50c42cd9fded94256ea6bc24285c7849afd`;
+  - required future v2 exact occurrence `source_ref`:
+    `DERIVATION_SOURCE:experiments/qwen3-4b-pilot-v1/records/EXP-QWEN3-4B-FOUNDATION-PRIMARY-001/revision-2/derivations/DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1.json`.
+
+The locator and native record identity are different strings in both witnesses.
+Equal native identity and bytes do not collapse the two exact occurrences.
+
 ## History-relative derivation resolution
 
-V2 must preserve both the native derivation reference carried by an experiment
-history and the exact governed construction-source occurrence that satisfies it.
+V2 must preserve the native derivation reference/locator carried by an experiment
+history, the exact governed construction-source occurrence selected from that
+locator, and the loaded occurrence's independent native record identity.
 
-For an exact native history occurrence and one native derivation reference, the
-validator must:
+For an exact native history source occurrence and one native derivation
+reference/locator, the validator must:
 
-1. start from that history occurrence's `artifact_ref`;
-2. derive the normalized expected repository-relative artifact path by resolving
-   the native reference relative to the history artifact's directory;
-3. require exactly one `DERIVATION_CHAIN` construction-source occurrence at that
-   exact path;
-4. require that occurrence's validated native `record_ref` to equal the native
-   derivation reference; and
-5. return and bind the occurrence's deterministic `source_ref`.
+1. take the exact native derivation reference string from the experiment record;
+2. where the reference comes from a measurement or failure, verify that exact
+   locator is also permitted or present in the history's governed provenance
+   surface as required by the native history semantics;
+3. start from the exact history source occurrence's `artifact_ref`;
+4. resolve the native locator relative to the history artifact's directory;
+5. normalize and validate the resulting repository-relative path under the v2
+   path rules;
+6. require exactly one `DERIVATION_CHAIN` construction-source occurrence whose
+   `artifact_ref` is that exact path;
+7. load that exact occurrence and validate its governed derivation-chain schema,
+   derivation status inheritance, exact byte hash, source-entry `record_ref`
+   equality with the loaded document's actual `derivation_chain_id`, and
+   `source_ref` equality with
+   `DERIVATION_SOURCE:<normalized exact artifact_ref>`; and
+8. return and bind that exact `source_ref`.
+
+The validator must not require `source.record_ref == native_derivation_reference`.
+The former is a native record identity and the latter is a relative artifact
+locator. It must not derive an expected `derivation_chain_id` from a filename,
+path stem, string stripping, regular expression, byte equality, or another
+revision's ID. No filename convention becomes governed identity merely because
+the current corpus follows it, and v2 asserts no generic
+path-name-to-`derivation_chain_id` equivalence.
 
 Resolution must not select a source by native derivation identity alone, by byte
 identity, or by first match. Thus the same 36 native derivation identities may be
@@ -128,6 +206,28 @@ human-review derivations that cite governed chains must use exact v2 source
 occurrence references wherever source-reference semantics apply. Native record
 references remain separately preserved where the native record itself supplies
 them.
+
+## Strict-evidence derivation binding
+
+The native experiment's exact derivation reference/locator must be preserved
+unchanged in the strict evidence's native epistemic binding. If the future v2
+schema retains the existing field name `native_derivation_chain_ref`, that field
+must contain the exact native experiment-record reference string and must not be
+interpreted as a `derivation_chain_id`.
+
+Exact comparison provenance separately binds:
+
+`derivation_source_ref = <the v2 source occurrence resolved from that locator>`
+
+The selected construction source separately carries:
+
+`record_ref = <the loaded derivation document's actual derivation_chain_id>`
+
+The preserved relation is therefore:
+
+`native locator → exact source occurrence → native derivation record identity`
+
+None of those three typed facts may be collapsed into another.
 
 ## Comparison review v2
 
@@ -168,6 +268,13 @@ pass its complete native-content, native-measurement, member/history, source, an
 derivation validation. The coverage method must not make an invalid evidence item
 valid.
 
+Every bound population member must contribute at least one fully validated strict
+evidence item to the projection. An empty per-member evidence population must not
+establish `MEASUREMENT_DEFINITION_AND_UNITS` by vacuous equality. This
+non-vacuity rule does not decide whether the selected evidence population is
+complete; `POPULATION_AND_DENOMINATOR` remains independently responsible for
+that question.
+
 For each population member, the validator then constructs a canonical multiset
 containing one entry for every selected strict evidence item belonging to that
 member. Each entry contains exactly:
@@ -197,13 +304,13 @@ V2 retains the conceptual deterministic method
 `RECONSTRUCTABLE_PROVENANCE`, but all governed derivation bindings use exact
 source occurrences.
 
-For each bound member history, the validator must enumerate the history's native
-derivation references and resolve each one through the history-relative algorithm
-above to exactly one v2 derivation occurrence. The binding must preserve the full
-ordered native reference population and the corresponding exact occurrence
-references. Members are not required to have equal derivation references or equal
-occurrence references; this is independent provenance sufficiency, not provenance
-identity equality.
+For each bound member history, the validator must enumerate its ordered native
+derivation reference/locator population, resolve each locator by exact
+history-relative path, bind each locator to exactly one v2 derivation source
+occurrence, validate each occurrence's independent native record identity, and
+preserve the ordered locator-to-occurrence mapping. Members are not required to
+have equal locators, equal native derivation IDs, or equal occurrence references;
+this is independent provenance sufficiency, not provenance identity equality.
 
 This method must support the measured Qwen production shape of 36 locations from
 revision 1 plus 36 locations from revision 2 even though those 72 occurrences
@@ -238,11 +345,22 @@ least the following.
   `DERIVATION_SOURCE:<normalized artifact_ref>` is rejected.
 - Absolute, escaping, or non-normalized artifact paths are rejected before source
   identity is accepted.
-- A changed occurrence byte, wrong frozen hash, missing occurrence, wrong
-  history-relative path, wrong native derivation identity at the expected path,
-  or multiple occurrences at the expected path is rejected.
-- A resolver that could succeed from native identity alone, equal bytes, or
-  manifest order is forced to fail by an ambiguity/wrong-location control.
+- A source-entry `record_ref` that differs from the loaded derivation document's
+  actual `derivation_chain_id` is rejected.
+- An expected history-relative artifact path that resolves to no
+  `DERIVATION_CHAIN` source occurrence or to more than one occurrence is
+  rejected.
+- An occurrence at the expected path with the wrong `source_kind`, failing the
+  governed derivation schema, or failing status-inheritance validation is
+  rejected.
+- An occurrence at the expected path with changed bytes or a wrong frozen hash is
+  rejected.
+- An arbitrary `source_ref` is rejected.
+- Native-identity-only lookup and byte equality are each forced not to substitute
+  for the exact history-relative path; manifest order cannot select an ambiguous
+  occurrence.
+- No generic path-name-to-`derivation_chain_id` equivalence is asserted or tested
+  as a v2 rule.
 - V1 fixtures and accepted v1 behavior continue to pass through v1 dispatch
   without acquiring v2 source semantics.
 
@@ -265,6 +383,8 @@ least the following.
   two responsibilities remain separate.
 - Every projected item first passes the existing strict native-grounding and
   exact-source rules; coverage cannot launder invalid evidence.
+- Zero selected strict evidence for every member does not establish
+  `MEASUREMENT_DEFINITION_AND_UNITS`.
 
 ### Read-only production witness
 
