@@ -1,5 +1,138 @@
 # Phase 7 comparison representation v2 implementation review
 
+## Current disposition — corrected candidate fresh review
+
+**Result:** ACCEPTED
+
+**Lane:** `SCHEMA_FOUNDATION / INDEPENDENT_REVIEW`
+
+**Reviewer identity:** `/root/phase7_v2_corrected_reviewer`
+
+**Corrected candidate:** `0120487991345cb62b7f3d491f689c3aee25ee12`
+
+**Independently inspected parent:** `97d794ec95cad0071364ab9cfe3bd7fac75af9f8`
+
+**Rejected predecessor:** `f4d348da87be4097762590bd90d5b389b9a159d2`
+
+**Live checkpoints rechecked:** Foundry local and remote `main` at
+`96c958793cda8ebab6446a647de006d29b7cfd52`, a later `LICENSE`-only descendant
+of the corrected candidate; AUREA local and remote `main` at
+`e59d49cf170f7e60c4ca923224a6807494500000`.
+
+### Scope
+
+The corrected candidate has the stated parent and changes exactly:
+
+- `src/aurea_foundry/comparison.py`;
+- `tests/test_phase7_comparison_v2.py`;
+- `FOUNDRY_STATUS.md`; and
+- `FOUNDRY_BUILD_PATH.md`.
+
+It changes no schema, fixture, Qwen evidence, dossier, corpus, dependency, M5
+record, AUREA/Core surface, prior review record, comparison package, review
+attestation, generated view, class, or result. The candidate tracked tree was
+reviewed from clean independent committed bytes. The later live-`main`
+`LICENSE` change is outside the candidate and was not touched by this review.
+
+### The two rejected defects are closed
+
+1. **Locator semantics.** The shared resolver preserves the exact native locator,
+   starts from the exact canonical history occurrence, joins the locator relative
+   to that history artifact's directory, normalizes the joined result, and applies
+   canonical repository-path validation to that resolved result. A full-package
+   witness preserves `../sibling/derivation.json` from
+   `records/revision-1/history.json` and resolves it to exact occurrence
+   `records/sibling/derivation.json`. A locator whose normalized resolution is
+   `../outside.json` fails as a non-canonical resolved artifact path. Absolute,
+   Windows-drive, drive-relative, UNC, and backslash-derived forms remain
+   fail-closed. No filename, path-stem, byte, manifest-order, or native-ID
+   inference is introduced.
+2. **Source-freeze order.** Inspection of the shared v2 source-freeze path and
+   compound controls confirms the per-occurrence order is canonical artifact
+   path, native parse/schema, derivation status inheritance where applicable,
+   exact hash, loaded native identity/`record_ref`, deterministic `source_ref`,
+   then indexing. The required compound failures are respectively governed
+   schema, status inheritance, byte identity, native identity, and occurrence
+   identity when a wrong `source_ref` is paired with each earlier defect or is
+   the sole defect. Global source/artifact/native-identity uniqueness checks
+   remain structural prechecks and do not replace that per-occurrence order.
+
+### Preserved v1 and v2 behavior
+
+The accepted v1 schemas retain their exact SHA-256 values:
+
+- manifest: `2f5d857b819e0e58cee92ae56ff6a75a801da4b2123e7dcf263c235715303ecf`;
+- dimension: `f6e5a740df5d0ea333028b33e978ecc2da1272b26be0b42f5754a1a2291ca829`;
+- review: `9508cf22dc33917eea9a08fbbc7fe59471be48a67eb89ab81671f9604e1b955f`.
+
+The accepted 22-file v1 fixture tree remains exactly the same Git tree as at
+accepted foundation commit `2496c093d9a24138d8a0813a51cf3d993920c1f5`,
+and the v1 suite passes 36/36 through v1 dispatch. All three v2 schemas remain
+valid Draft 2020-12 schemas at `2.0.0`.
+
+The fresh regression review confirms the first review's satisfactory findings:
+same-ID/same-byte derivations remain distinct source-ref-keyed exact occurrences
+without native-ID or byte deduplication; strict evidence is grounded before
+definition coverage; coverage is selector-free, multiplicity-preserving, and
+non-vacuous; population/denominator remains separate; diagnostics and failures
+use exact occurrence semantics; typed human review remains required for semantic
+equivalence; cross-version composition fails closed; measurement state remains
+separate from epistemic status; and no aggregate, rank, winner, standing,
+admission, trust/arbitration/corroboration weight, integration, or egress
+authority exists.
+
+### Independent Qwen reconstruction
+
+Direct reconstruction from immutable records, independently of the builder
+report and without persisting a package, finds:
+
+- 36 revision-1 plus 36 revision-2 expectation-match measurements;
+- 72 unique history/measurement bindings and 72 unique exact source occurrences;
+- 36 native derivation IDs, each occurring exactly twice;
+- 36 byte-equal revision pairs retained as distinct occurrences; and
+- equal 36-item definition multisets projecting exactly native `case_ref`,
+  `name`, `unit`, and `method` with multiplicity preserved.
+
+All selected native values are boolean false, but values do not enter the
+definition projection. No model was executed and no durable comparison artifact
+was created.
+
+### Verification
+
+- dedicated v2 suite: 22/22 passed;
+- accepted v1 Phase-7 suite: 36/36 passed;
+- full Foundry suite: 233/233 passed;
+- Core-boundary guard: 4/4 passed;
+- independent Draft 2020-12 checks: 3/3 passed;
+- candidate `git diff --check`: passed.
+
+### AUREA freshness and boundary
+
+The full AUREA M4 delta from `86f514875a8e49cbaa282cc990829a9953fbbd82`
+through `e59d49cf170f7e60c4ca923224a6807494500000` was independently inspected.
+M4 adds and strengthens append-only acquisition recording, replay, declaration
+recording and round-trip, high-water persistence for snapshot-store identities,
+and torn-append column-zero recovery. Model output remains claim-side ingress
+through `ingest_model_assertion` to the injected `process_input` callable. The
+model adapter still initiates no request, holds no ledger writer or Core store,
+and adds no networking, orchestration, retry, polling, or asynchronous model
+path. AUREA-directed model/tool egress remains absent. M4 grants no Foundry
+standing, integration authority, or permission to import those mechanisms.
+
+### Authority and next gate
+
+Acceptance is limited to corrected comparison representation v2 implementation.
+It does not establish that Qwen is directly comparable, pass production
+representation sufficiency, select a comparison class, authorize a real
+comparison, or begin human-review packet construction.
+
+The next justified gate is a renewed first-production representation-sufficiency
+and comparability preflight over the already selected Qwen population. The weak
+anchor remains outside that population, and its future evidence role remains
+unresolved.
+
+## Preserved predecessor review
+
 **Result:** REJECTED / CORRECTION REQUIRED
 
 **Lane:** `SCHEMA_FOUNDATION / INDEPENDENT_REVIEW`

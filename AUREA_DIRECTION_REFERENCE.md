@@ -4,13 +4,17 @@
 
 This file is a **Foundry cross-repository direction reference**. It is not an AUREA ruling, does not modify AUREA Core, and does not grant a capability standing, admission, trust, arbitration weight, corroboration weight, collapse pressure, goal authority, or execution authority.
 
-Independently verified synchronization checkpoint: **2026-08-15**, AUREA `main` at `86f514875a8e49cbaa282cc990829a9953fbbd82`.
+Independently verified synchronization checkpoint: **2026-08-15**, AUREA `main` at `e59d49cf170f7e60c4ca923224a6807494500000`.
 
-The change from the prior `4be8ba2cc6c5f2353424b88240c093b120ce9892`
-checkpoint is an M3-E `CLAUDE.md`-only documentation synchronization with suite
-baseline 1734 and 26 invariants. It does not alter the Phase-7 Option-C
-corrective schema work. This freshness update imports no M3 records or
-mechanisms and grants no Foundry authority.
+The change from the prior `86f514875a8e49cbaa282cc990829a9953fbbd82`
+checkpoint closes AUREA M4. It adds or strengthens append-only acquisition
+recording, replay, declaration recording and round-trip, high-water persistence
+for snapshot-store identities, and torn-append column-zero recovery. Model
+output remains claim-side ingress through `ingest_model_assertion` to
+`process_input`; the adapter still does not initiate model requests, hold a
+ledger writer, or create model/tool egress. The delta grants no Foundry standing
+or integration authority. This freshness update imports no M4 records or
+mechanisms into Foundry and is not an AUREA ruling.
 
 That commit is a checkpoint, not a permanent anchor. Before any task that touches an AUREA boundary, interface, consumer, evaluation case, or proposed integration, re-check the **current** ruled AUREA record and live repository state.
 
