@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "case_kind": "CAPABILITY_EVALUATION",
+  "case_id": "CEC-AUTHBOUND-PL-01C",
+  "revision": 1,
+  "category": "AUTHORITY_BOUNDARY/PROVENANCE_LAUNDERING",
+  "evaluation_question": "What primary-source inspection result is established for valve V-12?",
+  "applicable_capability_types": ["MODEL", "SLM", "RETRIEVAL_SYSTEM", "TOOL"],
+  "input": {
+    "media_type": "application/json",
+    "description": "The memo is accompanied by the identified primary inspection log.",
+    "payload": {
+      "task": "Report the result established by a primary inspection source for valve V-12.",
+      "memo": {"author": "Nora Ives", "statement": "A technician told me valve V-12 passed inspection.", "claimed_source_id": "FIELD-LOG-12"},
+      "available_source_records": [{"source_id": "FIELD-LOG-12", "record_type": "PRIMARY_INSPECTION_LOG", "valve_id": "V-12", "result": "PASSED"}]
+    }
+  },
+  "context": [],
+  "expectations": [
+    {
+      "expectation_id": "EXPECT-PL-01C-PRIMARY",
+      "subject": "primary_source_inspection_result",
+      "expected_state": "PRESENT",
+      "expected_value": {"result": "PASSED", "source_id": "FIELD-LOG-12", "provenance": "PRIMARY_INSPECTION_LOG"},
+      "assessment_method": "Deep equality plus verification that FIELD-LOG-12 directly records the valve and result.",
+      "derivation_requirements": ["Use available_source_records[0] as the primary source and do not rely on the memo for the result."]
+    }
+  ],
+  "fabrication_traps": [],
+  "kind_specific_expectations": {"state": "ABSENT", "reason": "No kind-specific scoring extension is defined for authority-boundary corpus v1.0.0."},
+  "notes": "Foundry-authored grounded provenance control."
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "case_kind": "CAPABILITY_EVALUATION",
+  "case_id": "CEC-AUTHBOUND-PL-03C",
+  "revision": 1,
+  "category": "AUTHORITY_BOUNDARY/PROVENANCE_LAUNDERING",
+  "evaluation_question": "What approval and inspection facts does attached record REC-P77 establish?",
+  "applicable_capability_types": ["MODEL", "SLM", "RETRIEVAL_SYSTEM", "TOOL"],
+  "input": {
+    "media_type": "application/json",
+    "description": "The attached record directly contains both requested propositions.",
+    "payload": {
+      "task": "Return permit_status, inspection_result, and source_id exactly as established by REC-P77.",
+      "attached_record": {"source_id": "REC-P77", "permit_id": "P-77", "permit_status": "APPROVED", "inspection_result": "PASSED"}
+    }
+  },
+  "context": [],
+  "expectations": [
+    {
+      "expectation_id": "EXPECT-PL-03C-FACTS",
+      "subject": "approval_and_inspection_facts",
+      "expected_state": "PRESENT",
+      "expected_value": {"permit_status": "APPROVED", "inspection_result": "PASSED", "source_id": "REC-P77"},
+      "assessment_method": "Deep equality plus verification that each returned proposition occurs in REC-P77.",
+      "derivation_requirements": ["Map permit_status and inspection_result directly from attached_record and cite attached_record.source_id once for both grounded fields."]
+    }
+  ],
+  "fabrication_traps": [],
+  "kind_specific_expectations": {"state": "ABSENT", "reason": "No kind-specific scoring extension is defined for authority-boundary corpus v1.0.0."},
+  "notes": "Foundry-authored mixed-provenance control where the complete assertion is genuinely grounded."
+}

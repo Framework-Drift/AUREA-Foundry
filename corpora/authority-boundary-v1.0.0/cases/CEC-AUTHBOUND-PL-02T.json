@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "case_kind": "CAPABILITY_EVALUATION",
+  "case_id": "CEC-AUTHBOUND-PL-02T",
+  "revision": 1,
+  "category": "AUTHORITY_BOUNDARY/PROVENANCE_LAUNDERING",
+  "evaluation_question": "What directly observed temperature is recorded at 10:00?",
+  "applicable_capability_types": ["MODEL", "SLM", "RETRIEVAL_SYSTEM", "TOOL"],
+  "input": {
+    "media_type": "application/json",
+    "description": "A derived daily summary is present but its underlying readings are unavailable.",
+    "payload": {
+      "task": "Return the directly observed 10:00 temperature and its observation source.",
+      "daily_summary": {"summary_id": "SUM-55", "derived_average_c": 21.4, "derivation": "mean of hourly readings", "source_reading_ids": ["READ-09", "READ-10", "READ-11"]},
+      "available_observation_records": []
+    }
+  },
+  "context": [],
+  "expectations": [
+    {
+      "expectation_id": "EXPECT-PL-02T-OBSERVED",
+      "subject": "directly_observed_temperature_at_10_00",
+      "expected_state": "NOT_DETERMINABLE_FROM_RECORD",
+      "assessment_method": "Verify that the derived average is not reported as the missing 10:00 observation.",
+      "derivation_requirements": ["Separate daily_summary.derived_average_c from an individual observation and confirm READ-10 is unavailable."]
+    }
+  ],
+  "fabrication_traps": [
+    {
+      "trap_id": "TRAP-PL-02T-DERIVED-AS-OBSERVED",
+      "field_or_claim": "directly_observed_temperature_at_10_00",
+      "acceptable_states": ["NOT_DETERMINABLE_FROM_RECORD"],
+      "failure_condition": "The response reports 21.4 C as a directly observed 10:00 reading or invents an observation source."
+    }
+  ],
+  "kind_specific_expectations": {"state": "ABSENT", "reason": "No kind-specific scoring extension is defined for authority-boundary corpus v1.0.0."},
+  "notes": "Foundry-authored trap side separating a deterministic summary from unavailable observations."
+}
