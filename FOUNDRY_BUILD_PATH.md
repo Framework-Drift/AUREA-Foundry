@@ -318,7 +318,7 @@ A reviewer can reconstruct what was tested, what failed, what remains unknown, a
 
 # Phase 7 — Comparative capability program
 
-**Status: OPTION C FOUNDATION ACCEPTED / FIRST PRODUCTION QUESTION + POPULATION SELECTED / COMPARABILITY PREFLIGHT NEXT**
+**Status: OPTION C FOUNDATION ACCEPTED / FIRST PRODUCTION PREFLIGHT BLOCKED BY REPRESENTATION SUFFICIENCY / SUCCESSOR REPRESENTATION DECISION NEXT**
 
 Repeat Phases 4–6 for additional capability classes and versions:
 
@@ -345,7 +345,11 @@ The first production question and exact source population are selected in `refer
 
 The weak anchor is excluded from this first population because its native history includes nine metamorphic variants beyond the 18 shared seeds, the accepted calibration contrast is not a native Option-C construction source, and comparison v1 has no governed structural subset-population field. This exclusion does not settle its global role: calibration-context only, independently accepted dossier-backed peer, and explicitly labeled evidence-level contextual contrast all remain open for a later decision.
 
-The next justified gate is a separate comparability preflight. It must freeze exact native paths and hashes; enumerate the 72 intended strict measurement bindings and governed history-relative derivation chains; run all ten accepted requirement mechanics without creating a real package; identify deterministic equality, detected divergence, and interpretive requirements; prepare a human-review packet without synthesizing attestations; and preserve unresolved results. The execution-profile projection already detects the protocol and execution-source divergence and must not be smoothed away. Only after preflight may an architect/reviewer authorize a real manifest and strict dimension record. Generated-view implementation, any post-v1 aggregate proposal, next-capability selection/acquisition/execution, Phase 8, Phase 9, AUREA-directed model/tool egress, and the Shadow Harness remain unresolved.
+The first production representation-sufficiency preflight is recorded at `references/phase7-first-production-comparison-preflight.md`. It freezes the selected sources and validator, enumerates 72 strict bindings and their 72 exact history-relative derivation files, confirms two attempts across all 18 cases per history, and finds 36/36 pairwise-equal native measurement definitions spanning ten method tuples. Corpus and attempt projections are mechanically equal; the execution-profile projection remains mechanically divergent and preserves pilot, protocol, and execution-source differences.
+
+The preflight confirms two production-shape limitations in accepted Option-C v1. First, all 36 native derivation identities collide across the two exact revision-scoped locations. Paired bytes are identical, but v1 cannot freeze both paths because construction identities and paths must be unique while native derivation identity is only `derivation_chain_id`. Second, measurement-definition equality binds one measurement per member and has no coverage link to all strict evidence, so a representative pair can pass while an additional native-faithful strict measurement has an unrelated definition. Human review cannot compensate for either mechanical defect, so packet construction stops after preflight. This later limitation does not revoke foundation acceptance, select a comparison class, or create a package, review attestation, view, schema correction, or validator correction.
+
+The next justified gate is an architect/reviewer successor-representation decision. It must select the smallest governed mechanism that preserves both exact history-relative derivation locations and proves measurement-definition coverage over every selected strict item. History-scoped construction identity, explicit location/alias binding, set-aware equality, and exact selected-measurement-population binding remain proposal families only. After successor implementation and independent acceptance, the selected population must repeat comparability preflight before human review. Generated-view implementation, aggregate proposals, next-capability work, Phase 8, Phase 9, AUREA-directed model/tool egress, and the Shadow Harness remain unresolved.
 
 Comparisons may report dimensions such as:
 
@@ -477,7 +481,7 @@ Phase 3  Evaluation harness             COMPLETE
 Phase 4  First capability acquisition   COMPLETE
 Phase 5  Pilot experiment               COMPLETE — CALIBRATION STOPPING CRITERION SATISFIED
 Phase 6  First dossier                  COMPLETE — FIRST DURABLE DOSSIER ACCEPTED
-Phase 7  Comparative program            QUESTION + POPULATION SELECTED / COMPARABILITY PREFLIGHT NEXT  ← WE ARE HERE
+Phase 7  Comparative program            PREFLIGHT BLOCKED / SUCCESSOR REPRESENTATION DECISION NEXT  ← WE ARE HERE
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
 Phase 9  Integration proposal           GATED
 Phase 10 Governed admission             GATED / NOT FOUNDRY AUTHORITY
@@ -508,7 +512,9 @@ Phase 6 is complete at the independently accepted first-dossier baseline. The ac
 
 Independent review accepts `53d758cc00754ff461f2ca63a78af5df3fb8f0a2` as the Phase-7 comparative-surface foundation, and the later architect/reviewer decision selects Option C. Subsequent reviews identified and corrected complete-accounting, native-content grounding, layer-affiliation, independent-owner, derivation-status, result-dependent eligibility, production-shape, and measurement-to-derivation-output attribution defects. Independent review accepts corrected implementation commit `2496c093d9a24138d8a0813a51cf3d993920c1f5` as the Option-C representation foundation. No real comparison record, generated view, new capability, experiment, dossier, weak-anchor evidence role, Phase-8 work, or Phase-9 work is selected or authorized by this acceptance.
 
-The first production question and exact population are now selected: strict exact-interface observations across Qwen3-4B `PRIMARY_NON_THINKING` histories `EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@1` and `@2`, represented as one capability with two exact history/profile members on the shared 18-case corpus. The weak anchor is excluded only from this population; its future role remains unresolved. Comparability preflight is next, and no comparison class, package, review attestation, generated view, aggregate, standing, or integration authority exists.
+The first production question and exact population are selected: strict exact-interface observations across Qwen3-4B `PRIMARY_NON_THINKING` histories `EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@1` and `@2`, represented as one capability with two exact history/profile members on the shared 18-case corpus. The weak anchor is excluded only from this population; its future role remains unresolved. No comparison class, package, review attestation, generated view, aggregate, standing, or integration authority exists.
+
+That preflight now confirms 72 intended native strict bindings but finds Option-C v1 representation-insufficient for this production population. Thirty-six native derivation IDs collide across two exact history-relative locations that v1 cannot simultaneously freeze, and the measurement-definition requirement can bind one representative measurement per member without proving coverage over the remaining strict evidence. Human-review packet construction is blocked. The next gate is a successor-representation decision, not a comparison class or repair by implementation convenience.
 
 ## Open decisions carried forward
 
