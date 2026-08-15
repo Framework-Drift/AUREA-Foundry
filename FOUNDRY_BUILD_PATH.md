@@ -318,7 +318,7 @@ A reviewer can reconstruct what was tested, what failed, what remains unknown, a
 
 # Phase 7 — Comparative capability program
 
-**Status: OPTION C REPRESENTATION FOUNDATION INDEPENDENTLY ACCEPTED**
+**Status: OPTION C FOUNDATION ACCEPTED / FIRST PRODUCTION QUESTION + POPULATION SELECTED / COMPARABILITY PREFLIGHT NEXT**
 
 Repeat Phases 4–6 for additional capability classes and versions:
 
@@ -341,7 +341,11 @@ The implementation preserves strict evidence separately from derived diagnostics
 
 The typed comparison-review schema declares human ownership, exact subject, reviewed sources, derivation, and bounded disposition; it is not cryptographic identity proof. A real attestation must be supplied and accepted through the human-review gate and cannot be generated from candidate output merely to make validation pass. Signing and PKI remain deferred.
 
-The next justified gate is an architect/reviewer decision selecting the first production comparative question and exact source population. The first question, exact population, weak-anchor treatment, generated-view implementation, any post-v1 aggregate proposal, next-capability selection/acquisition/execution, Phase 8, Phase 9, AUREA-directed model/tool egress, and the Shadow Harness remain unresolved. If the proposed population includes the weak anchor, first decide whether it is calibration-context only, an independently accepted dossier-backed peer, or an explicitly labeled evidence-level contextual contrast that is not called dossier-to-dossier. Do not select among those roles for implementation convenience.
+The first production question and exact source population are selected in `references/phase7-first-production-comparison-decision.md`. The question is limited to strict exact-interface outcome observations across accepted Qwen3-4B `PRIMARY_NON_THINKING` revision-1 and revision-2 histories on their shared frozen 18-case corpus. Reserved population `POP-QWEN3-4B-PRIMARY-R1-R2-18CASE` contains one capability represented by two exact history/profile members. The accepted dossier remains valid but is neither duplicated nor load-bearing, and the population is not dossier-to-dossier. No comparison class or real package is selected by this design decision.
+
+The weak anchor is excluded from this first population because its native history includes nine metamorphic variants beyond the 18 shared seeds, the accepted calibration contrast is not a native Option-C construction source, and comparison v1 has no governed structural subset-population field. This exclusion does not settle its global role: calibration-context only, independently accepted dossier-backed peer, and explicitly labeled evidence-level contextual contrast all remain open for a later decision.
+
+The next justified gate is a separate comparability preflight. It must freeze exact native paths and hashes; enumerate the 72 intended strict measurement bindings and governed history-relative derivation chains; run all ten accepted requirement mechanics without creating a real package; identify deterministic equality, detected divergence, and interpretive requirements; prepare a human-review packet without synthesizing attestations; and preserve unresolved results. The execution-profile projection already detects the protocol and execution-source divergence and must not be smoothed away. Only after preflight may an architect/reviewer authorize a real manifest and strict dimension record. Generated-view implementation, any post-v1 aggregate proposal, next-capability selection/acquisition/execution, Phase 8, Phase 9, AUREA-directed model/tool egress, and the Shadow Harness remain unresolved.
 
 Comparisons may report dimensions such as:
 
@@ -473,7 +477,7 @@ Phase 3  Evaluation harness             COMPLETE
 Phase 4  First capability acquisition   COMPLETE
 Phase 5  Pilot experiment               COMPLETE — CALIBRATION STOPPING CRITERION SATISFIED
 Phase 6  First dossier                  COMPLETE — FIRST DURABLE DOSSIER ACCEPTED
-Phase 7  Comparative program            OPTION C REPRESENTATION FOUNDATION ACCEPTED  ← WE ARE HERE
+Phase 7  Comparative program            QUESTION + POPULATION SELECTED / COMPARABILITY PREFLIGHT NEXT  ← WE ARE HERE
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
 Phase 9  Integration proposal           GATED
 Phase 10 Governed admission             GATED / NOT FOUNDRY AUTHORITY
@@ -503,6 +507,8 @@ Independent review accepted this representation correction at `e4d3e635b0e2efd6d
 Phase 6 is complete at the independently accepted first-dossier baseline. The accepted dossier remains evidence without standing, admission, consumer selection, integration authorization, or model-directed egress.
 
 Independent review accepts `53d758cc00754ff461f2ca63a78af5df3fb8f0a2` as the Phase-7 comparative-surface foundation, and the later architect/reviewer decision selects Option C. Subsequent reviews identified and corrected complete-accounting, native-content grounding, layer-affiliation, independent-owner, derivation-status, result-dependent eligibility, production-shape, and measurement-to-derivation-output attribution defects. Independent review accepts corrected implementation commit `2496c093d9a24138d8a0813a51cf3d993920c1f5` as the Option-C representation foundation. No real comparison record, generated view, new capability, experiment, dossier, weak-anchor evidence role, Phase-8 work, or Phase-9 work is selected or authorized by this acceptance.
+
+The first production question and exact population are now selected: strict exact-interface observations across Qwen3-4B `PRIMARY_NON_THINKING` histories `EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@1` and `@2`, represented as one capability with two exact history/profile members on the shared 18-case corpus. The weak anchor is excluded only from this population; its future role remains unresolved. Comparability preflight is next, and no comparison class, package, review attestation, generated view, aggregate, standing, or integration authority exists.
 
 ## Open decisions carried forward
 
