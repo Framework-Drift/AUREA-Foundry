@@ -318,7 +318,7 @@ A reviewer can reconstruct what was tested, what failed, what remains unknown, a
 
 # Phase 7 — Comparative capability program
 
-**Status: OPTION C V1 FOUNDATION ACCEPTED / V2 SELECTED / DERIVATION LOCATOR-vs-IDENTITY CORRECTION RECORDED / V2 IMPLEMENTATION NEXT**
+**Status: OPTION C V1 FOUNDATION ACCEPTED / V2 IMPLEMENTATION CANDIDATE BUILT / INDEPENDENT REVIEW NEXT**
 
 Repeat Phases 4–6 for additional capability classes and versions:
 
@@ -351,7 +351,9 @@ The preflight confirms two production-shape limitations in accepted Option-C v1.
 
 The architect/reviewer successor decision at `references/phase7-successor-representation-decision.md` selects comparison representation v2. Accepted v1 remains unchanged historical evidence. The corrected decision separates the native history-relative derivation locator, the loaded derivation record's native identity, and the globally unique exact source occurrence. V2 permits repeated native identity only for derivation sources, deterministically keys each occurrence by its normalized exact repository-relative path, and resolves the locator through the exact history-relative path without identity-only or byte-based deduplication. The source entry's `record_ref` must match the loaded document's actual `derivation_chain_id`; it is never required to equal the locator, and no filename-to-ID equivalence is asserted. Comparison review is also versioned because its source references inherit the new occurrence semantics.
 
-V2 replaces the v1 caller-selected measurement-definition establishment path with complete strict-evidence coverage equality. The validator binds each member only to its exact native history, native-validates every selected strict evidence item, and compares complete per-member multisets of native case reference, name, unit, and method while preserving multiplicity and excluding values, outcomes, states, and rationales. Every bound member must contribute at least one validated strict item; an all-empty surface cannot establish equality vacuously. This proves only definition equivalence for admitted strict evidence; `POPULATION_AND_DENOMINATOR` remains responsible for completeness. The next gate is v2 implementation, required fires-controls, a read-only 72-occurrence/72-measurement Qwen witness, and independent acceptance. The selected population must then repeat preflight before human review. No real comparison, class, package, view, aggregate, standing, or integration authority is selected.
+V2 replaces the v1 caller-selected measurement-definition establishment path with complete strict-evidence coverage equality. The validator binds each member only to its exact native history, native-validates every selected strict evidence item, and compares complete per-member multisets of native case reference, name, unit, and method while preserving multiplicity and excluding values, outcomes, states, and rationales. Every bound member must contribute at least one validated strict item; an all-empty surface cannot establish equality vacuously. This proves only definition equivalence for admitted strict evidence; `POPULATION_AND_DENOMINATOR` remains responsible for completeness.
+
+The implementation candidate now adds comparison-manifest v2, comparison-dimension-record v2, and comparison-review v2 as Draft 2020-12 schemas at version `2.0.0`, while the existing public comparison entry path dispatches explicitly between frozen v1 and v2. V2 construction sources are keyed by globally unique exact `source_ref`; derivation occurrences use `DERIVATION_SOURCE:<normalized exact repository-relative artifact_ref>`, retain repeated native IDs and equal bytes as distinct occurrences, and resolve native locators only through the exact history-relative path. Method-specific deterministic bindings prohibit caller-selected measurements for complete strict-evidence coverage. Synthetic controls exercise source/path/hash/status failures, cross-version rejection, non-vacuity, multiplicity, result independence, diagnostic/failure occurrence semantics, and population separation. A read-only Qwen witness resolves 36 + 36 exact expectation-match measurements into 72 unique source occurrences containing 36 repeated native derivation IDs and equal 36-item native definition multisets. It creates no production package, class, review, view, or result and executes no model. The candidate is not independently accepted; the next gate is independent implementation review, after which the selected population must repeat preflight before human review.
 
 Comparisons may report dimensions such as:
 
@@ -473,7 +475,7 @@ Preserve older experiment history rather than overwriting it.
 
 # Current position
 
-As of the comparison-representation-v2 locator/identity correction on 2026-08-15:
+As of the comparison-representation-v2 implementation candidate on 2026-08-15:
 
 ```text
 Phase 0  Governance / boundary          COMPLETE
@@ -483,7 +485,7 @@ Phase 3  Evaluation harness             COMPLETE
 Phase 4  First capability acquisition   COMPLETE
 Phase 5  Pilot experiment               COMPLETE — CALIBRATION STOPPING CRITERION SATISFIED
 Phase 6  First dossier                  COMPLETE — FIRST DURABLE DOSSIER ACCEPTED
-Phase 7  Comparative program            V2 SELECTED / LOCATOR-vs-IDENTITY CORRECTION RECORDED / V2 IMPLEMENTATION NEXT  ← WE ARE HERE
+Phase 7  Comparative program            V1 ACCEPTED / V2 IMPLEMENTATION CANDIDATE BUILT / INDEPENDENT REVIEW NEXT  ← WE ARE HERE
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
 Phase 9  Integration proposal           GATED
 Phase 10 Governed admission             GATED / NOT FOUNDRY AUTHORITY
@@ -516,7 +518,7 @@ Independent review accepts `53d758cc00754ff461f2ca63a78af5df3fb8f0a2` as the Pha
 
 The first production question and exact population are selected: strict exact-interface observations across Qwen3-4B `PRIMARY_NON_THINKING` histories `EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@1` and `@2`, represented as one capability with two exact history/profile members on the shared 18-case corpus. The weak anchor is excluded only from this population; its future role remains unresolved. No comparison class, package, review attestation, generated view, aggregate, standing, or integration authority exists.
 
-That preflight confirms 72 intended native strict bindings but finds Option-C v1 representation-insufficient for this production population. Thirty-six native derivation IDs collide across two exact history-relative locations that v1 cannot simultaneously freeze, and the measurement-definition requirement can bind one representative measurement per member without proving coverage over the remaining strict evidence. The corrected successor decision keeps the history's native derivation locator, the loaded derivation record identity, and the exact source occurrence distinct; derivations resolve through history-relative paths without a filename-to-ID inference. Measurement-definition equality covers the complete selected strict-evidence multiset and refuses vacuous all-empty equality. Accepted v1 remains unchanged. Human-review packet construction stays blocked until v2 implementation is independently accepted and this population passes a renewed preflight; no comparison class or real package is authorized.
+That preflight confirms 72 intended native strict bindings but finds Option-C v1 representation-insufficient for this production population. Thirty-six native derivation IDs collide across two exact history-relative locations that v1 cannot simultaneously freeze, and the measurement-definition requirement can bind one representative measurement per member without proving coverage over the remaining strict evidence. The v2 implementation candidate keeps the history's native derivation locator, the loaded derivation record identity, and the exact source occurrence distinct; derivations resolve through history-relative paths without a filename-to-ID inference. Complete admitted strict-evidence measurement-definition coverage refuses vacuous all-empty equality and remains separate from population completeness. Accepted v1 remains unchanged. Human-review packet construction stays blocked until the candidate is independently accepted and this population passes a renewed preflight; no comparison class or real package is authorized.
 
 ## Open decisions carried forward
 

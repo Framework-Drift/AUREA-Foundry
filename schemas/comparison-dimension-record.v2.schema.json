@@ -1,0 +1,963 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aurea-foundry:schema:comparison-dimension-record:2.0.0",
+  "title": "AUREA Foundry Comparison Dimension Record v2",
+  "description": "One sparse, independently typed and source-bound comparison dimension. Strict evidence, diagnostics, execution stage, and causal attribution remain separate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "dimension_id",
+    "revision",
+    "parent_comparison",
+    "dimension_type",
+    "dimension_question",
+    "population_id",
+    "population_members",
+    "comparability",
+    "source_refs",
+    "strict_evidence",
+    "diagnostics",
+    "failures",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "dimension_id": {
+      "$ref": "#/$defs/nonempty_string"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "parent_comparison": {
+      "$ref": "#/$defs/parent_comparison"
+    },
+    "dimension_type": {
+      "enum": [
+        "STRICT_TASK_OR_INTERFACE_OUTCOME",
+        "DIAGNOSTIC_EQUIVALENCE",
+        "ABSTENTION_OR_WITHHOLDING",
+        "MISSING_INFORMATION_BEHAVIOR",
+        "FABRICATION_OR_UNSUPPORTED_VALUE",
+        "PROCEDURE_OR_CANDIDATE_FAILURE",
+        "REPEATABILITY",
+        "LATENCY",
+        "RESOURCE_USE",
+        "DISAGREEMENT_PATTERN",
+        "METAMORPHIC_BEHAVIOR",
+        "TASK_OR_CATEGORY_SPECIFIC"
+      ]
+    },
+    "dimension_question": {
+      "$ref": "#/$defs/nonempty_string"
+    },
+    "population_id": {
+      "$ref": "#/$defs/nonempty_string"
+    },
+    "population_members": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "$ref": "#/$defs/population_member"
+      }
+    },
+    "comparability": {
+      "$ref": "#/$defs/comparability"
+    },
+    "source_refs": {
+      "$ref": "#/$defs/nonempty_unique_refs"
+    },
+    "strict_evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/strict_evidence"
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      }
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/failure"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/nonempty_string"
+      },
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "nonempty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "unique_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/nonempty_string"
+      },
+      "uniqueItems": true
+    },
+    "nonempty_unique_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/nonempty_string"
+      },
+      "uniqueItems": true
+    },
+    "epistemic_status": {
+      "enum": [
+        "OBSERVED",
+        "SOURCE_DERIVED",
+        "PREDICTED",
+        "INTERPRETIVE",
+        "ABSENT",
+        "UNKNOWN",
+        "AMBIGUOUS",
+        "NOT_DETERMINABLE_FROM_RECORD",
+        "WITHHELD"
+      ]
+    },
+    "parent_comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "comparison_id",
+        "revision",
+        "manifest_ref"
+      ],
+      "properties": {
+        "comparison_id": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "manifest_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        }
+      }
+    },
+    "population_member": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "member_id",
+        "capability_ref",
+        "execution_profile_ref",
+        "experiment_history_refs"
+      ],
+      "properties": {
+        "member_id": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "capability_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "execution_profile_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "experiment_history_refs": {
+          "$ref": "#/$defs/nonempty_unique_refs"
+        },
+        "dossier_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        }
+      }
+    },
+    "requirement_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requirement_id",
+        "status",
+        "reason",
+        "source_refs"
+      ],
+      "properties": {
+        "requirement_id": {
+          "enum": [
+            "CORPUS_AND_CASE_REVISIONS",
+            "EXPECTED_OUTCOME_DEFINITIONS",
+            "POPULATION_AND_DENOMINATOR",
+            "CANDIDATE_VISIBLE_INTERFACE",
+            "SCORING_AND_ASSESSMENT",
+            "EXECUTION_PROFILE_SEMANTICS",
+            "ATTEMPT_AND_REPEATABILITY_SCOPE",
+            "MEASUREMENT_DEFINITION_AND_UNITS",
+            "FAILURE_ABSTENTION_AND_MISSINGNESS_TREATMENT",
+            "RECONSTRUCTABLE_PROVENANCE"
+          ]
+        },
+        "status": {
+          "enum": [
+            "ESTABLISHED",
+            "NOT_ESTABLISHED",
+            "NOT_DETERMINABLE_FROM_RECORD",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "source_refs": {
+          "$ref": "#/$defs/unique_refs"
+        },
+        "deterministic_check": {
+          "$ref": "#/$defs/deterministic_requirement_check"
+        },
+        "review_attestation_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "not_applicable_basis": {
+          "$ref": "#/$defs/not_applicable_basis"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NOT_APPLICABLE"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "not_applicable_basis"
+            ],
+            "properties": {
+              "source_refs": {
+                "minItems": 1
+              }
+            },
+            "not": {
+              "required": [
+                "deterministic_check"
+              ]
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "not_applicable_basis"
+              ]
+            },
+            "properties": {
+              "source_refs": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "NOT_ESTABLISHED",
+                  "NOT_DETERMINABLE_FROM_RECORD"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "not": {
+                  "required": [
+                    "deterministic_check"
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "required": [
+                    "not_applicable_basis"
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "required": [
+                    "review_attestation_ref"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "deterministic_requirement_check": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "method",
+            "evidence_bindings"
+          ],
+          "properties": {
+            "method": {
+              "const": "FIXED_NATIVE_REQUIREMENT_PROJECTION_EQUALITY"
+            },
+            "evidence_bindings": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "$ref": "#/$defs/member_source_binding"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "method",
+            "evidence_bindings"
+          ],
+          "properties": {
+            "method": {
+              "const": "STRICT_EVIDENCE_MEASUREMENT_DEFINITION_COVERAGE_EQUALITY"
+            },
+            "evidence_bindings": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "$ref": "#/$defs/member_source_binding"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "method",
+            "evidence_bindings"
+          ],
+          "properties": {
+            "method": {
+              "const": "INDEPENDENT_NATIVE_PROVENANCE_SUFFICIENCY"
+            },
+            "evidence_bindings": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "$ref": "#/$defs/provenance_evidence_binding"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "not_applicable_basis": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "basis_kind",
+            "deterministic_check"
+          ],
+          "properties": {
+            "basis_kind": {
+              "const": "DETERMINISTIC_EXACT_SOURCE_VALUE"
+            },
+            "deterministic_check": {
+              "$ref": "#/$defs/deterministic_non_applicability_check"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "basis_kind",
+            "review_attestation_ref",
+            "derivation_chain_refs",
+            "inherited_epistemic_status"
+          ],
+          "properties": {
+            "basis_kind": {
+              "const": "INDEPENDENT_INTERPRETIVE_REVIEW"
+            },
+            "review_attestation_ref": {
+              "$ref": "#/$defs/nonempty_string"
+            },
+            "derivation_chain_refs": {
+              "$ref": "#/$defs/nonempty_unique_refs"
+            },
+            "inherited_epistemic_status": {
+              "const": "INTERPRETIVE"
+            }
+          }
+        }
+      ]
+    },
+    "deterministic_non_applicability_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "evidence_bindings"
+      ],
+      "properties": {
+        "method": {
+          "const": "FIXED_NATIVE_REQUIREMENT_APPLICABILITY_FALSE"
+        },
+        "evidence_bindings": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/member_source_binding"
+          }
+        }
+      }
+    },
+    "comparability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "basis_kind",
+        "authority",
+        "requirements_checked",
+        "reasons",
+        "confounds",
+        "source_refs",
+        "derivation_chain_refs",
+        "inherited_epistemic_status"
+      ],
+      "properties": {
+        "classification": {
+          "enum": [
+            "DIRECTLY_COMPARABLE",
+            "CONTEXTUAL_ONLY",
+            "NOT_COMPARABLE",
+            "NOT_DETERMINABLE_FROM_RECORD"
+          ]
+        },
+        "basis_kind": {
+          "enum": [
+            "DETERMINISTIC_REQUIREMENT_CHECK",
+            "INDEPENDENT_INTERPRETIVE_REVIEW"
+          ]
+        },
+        "authority": {
+          "enum": [
+            "FOUNDRY_DETERMINISTIC_VALIDATOR",
+            "INDEPENDENT_REVIEWER"
+          ]
+        },
+        "requirements_checked": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/requirement_check"
+          }
+        },
+        "reasons": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonempty_string"
+          },
+          "uniqueItems": true
+        },
+        "confounds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonempty_string"
+          },
+          "uniqueItems": true
+        },
+        "source_refs": {
+          "$ref": "#/$defs/nonempty_unique_refs"
+        },
+        "derivation_chain_refs": {
+          "$ref": "#/$defs/unique_refs"
+        },
+        "inherited_epistemic_status": {
+          "$ref": "#/$defs/epistemic_status"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "basis_kind": {
+                "const": "DETERMINISTIC_REQUIREMENT_CHECK"
+              }
+            },
+            "required": [
+              "basis_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "authority": {
+                "const": "FOUNDRY_DETERMINISTIC_VALIDATOR"
+              },
+              "inherited_epistemic_status": {
+                "const": "SOURCE_DERIVED"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "authority": {
+                "const": "INDEPENDENT_REVIEWER"
+              },
+              "derivation_chain_refs": {
+                "minItems": 1
+              },
+              "inherited_epistemic_status": {
+                "const": "INTERPRETIVE"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "const": "DIRECTLY_COMPARABLE"
+              }
+            },
+            "required": [
+              "classification"
+            ]
+          },
+          "then": {
+            "properties": {
+              "requirements_checked": {
+                "minItems": 10,
+                "maxItems": 10
+              }
+            }
+          }
+        }
+      ]
+    },
+    "strict_evidence": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/strict_measurement"
+        },
+        {
+          "$ref": "#/$defs/unavailable_strict_evidence"
+        }
+      ]
+    },
+    "strict_measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_kind",
+        "evidence_id",
+        "member_ref",
+        "state",
+        "observation_state",
+        "measurement_name",
+        "value",
+        "native_measurement",
+        "source_refs",
+        "derivation_chain_refs",
+        "epistemic_binding",
+        "epistemic_status"
+      ],
+      "properties": {
+        "evidence_kind": {
+          "const": "STRICT_MEASUREMENT"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "member_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "state": {
+          "const": "AVAILABLE"
+        },
+        "observation_state": {
+          "const": "MEASURED"
+        },
+        "measurement_name": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "value": {
+          "type": [
+            "number",
+            "integer",
+            "string",
+            "boolean"
+          ]
+        },
+        "unit": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "case_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "native_measurement": {
+          "$ref": "#/$defs/native_measurement_binding"
+        },
+        "source_refs": {
+          "$ref": "#/$defs/nonempty_unique_refs"
+        },
+        "derivation_chain_refs": {
+          "$ref": "#/$defs/unique_refs"
+        },
+        "epistemic_binding": {
+          "$ref": "#/$defs/measurement_epistemic_binding"
+        },
+        "epistemic_status": {
+          "const": "NOT_DETERMINABLE_FROM_RECORD"
+        }
+      }
+    },
+    "unavailable_strict_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_kind",
+        "evidence_id",
+        "member_ref",
+        "state",
+        "measurement_name",
+        "reason",
+        "native_measurement",
+        "source_refs",
+        "derivation_chain_refs"
+      ],
+      "properties": {
+        "evidence_kind": {
+          "const": "STRICT_EVIDENCE_UNAVAILABLE"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "member_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "state": {
+          "enum": [
+            "ABSENT",
+            "UNKNOWN",
+            "AMBIGUOUS",
+            "NOT_DETERMINABLE_FROM_RECORD"
+          ]
+        },
+        "measurement_name": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "reason": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "native_measurement": {
+          "$ref": "#/$defs/native_measurement_binding"
+        },
+        "source_refs": {
+          "$ref": "#/$defs/nonempty_unique_refs"
+        },
+        "derivation_chain_refs": {
+          "$ref": "#/$defs/unique_refs"
+        }
+      }
+    },
+    "native_measurement_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_ref",
+        "measurement_id"
+      ],
+      "properties": {
+        "source_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "measurement_id": {
+          "$ref": "#/$defs/nonempty_string"
+        }
+      }
+    },
+    "measurement_epistemic_binding": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "binding_kind",
+            "native_derivation_chain_ref",
+            "derivation_source_ref",
+            "reason"
+          ],
+          "properties": {
+            "binding_kind": {
+              "const": "NATIVE_OUTPUT_NOT_DETERMINABLE"
+            },
+            "native_derivation_chain_ref": {
+              "$ref": "#/$defs/nonempty_string"
+            },
+            "derivation_source_ref": {
+              "$ref": "#/$defs/nonempty_string"
+            },
+            "reason": {
+              "$ref": "#/$defs/nonempty_string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "binding_kind",
+            "reason"
+          ],
+          "properties": {
+            "binding_kind": {
+              "const": "NO_NATIVE_DERIVATION"
+            },
+            "reason": {
+              "$ref": "#/$defs/nonempty_string"
+            }
+          }
+        }
+      ]
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_kind",
+        "diagnostic_id",
+        "member_ref",
+        "state",
+        "diagnostic_name",
+        "value",
+        "native_measurement",
+        "derivation_output_ref",
+        "algorithm",
+        "source_refs",
+        "derivation_chain_refs",
+        "inherited_epistemic_status",
+        "limitations"
+      ],
+      "properties": {
+        "evidence_kind": {
+          "const": "DERIVED_DIAGNOSTIC"
+        },
+        "diagnostic_id": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "member_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "state": {
+          "const": "AVAILABLE"
+        },
+        "diagnostic_name": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "value": {
+          "type": [
+            "number",
+            "integer",
+            "string",
+            "boolean"
+          ]
+        },
+        "unit": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "native_measurement": {
+          "$ref": "#/$defs/native_measurement_binding"
+        },
+        "derivation_output_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "algorithm": {
+          "$ref": "#/$defs/diagnostic_algorithm"
+        },
+        "source_refs": {
+          "$ref": "#/$defs/nonempty_unique_refs"
+        },
+        "derivation_chain_refs": {
+          "$ref": "#/$defs/nonempty_unique_refs"
+        },
+        "inherited_epistemic_status": {
+          "$ref": "#/$defs/epistemic_status"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonempty_string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "diagnostic_algorithm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm_id",
+        "version",
+        "source_ref"
+      ],
+      "properties": {
+        "algorithm_id": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "version": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "source_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        }
+      }
+    },
+    "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "failure_id",
+        "member_ref",
+        "native_failure",
+        "classification",
+        "execution_stage",
+        "causal_attribution",
+        "description",
+        "source_refs",
+        "attribution_evidence_refs"
+      ],
+      "properties": {
+        "failure_id": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "member_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "native_failure": {
+          "$ref": "#/$defs/native_failure_binding"
+        },
+        "classification": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "execution_stage": {
+          "enum": [
+            "PREFLIGHT",
+            "STARTUP",
+            "INVOCATION",
+            "TRANSPORT",
+            "HTTP",
+            "EXTRACTION",
+            "TRUNCATION",
+            "STORAGE",
+            "EXECUTOR",
+            "ASSESSMENT",
+            "FINALIZATION",
+            "OTHER"
+          ]
+        },
+        "causal_attribution": {
+          "enum": [
+            "CANDIDATE",
+            "PROCEDURE",
+            "INSTRUMENT",
+            "ENVIRONMENT",
+            "NOT_DETERMINABLE_FROM_RECORD"
+          ]
+        },
+        "description": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "source_refs": {
+          "$ref": "#/$defs/nonempty_unique_refs"
+        },
+        "attribution_evidence_refs": {
+          "$ref": "#/$defs/unique_refs"
+        }
+      }
+    },
+    "native_failure_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_ref",
+        "failure_id"
+      ],
+      "properties": {
+        "source_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "failure_id": {
+          "$ref": "#/$defs/nonempty_string"
+        }
+      }
+    },
+    "member_source_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "member_ref",
+        "source_ref"
+      ],
+      "properties": {
+        "member_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "source_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        }
+      }
+    },
+    "provenance_evidence_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "member_ref",
+        "source_ref",
+        "derivation_chain_refs"
+      ],
+      "properties": {
+        "member_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "source_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "derivation_chain_refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonempty_string"
+          }
+        }
+      }
+    }
+  }
+}

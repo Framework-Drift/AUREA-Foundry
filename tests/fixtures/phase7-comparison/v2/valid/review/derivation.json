@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "derivation_chain_id": "DERIV-SYNTH-V2-REVIEW-001",
+  "steps": [
+    {
+      "step_id": "history-a-source",
+      "sequence": 0,
+      "operation_kind": "SOURCE",
+      "method": "Bind exact synthetic history A.",
+      "input_refs": [
+        "EXP-SYNTH-A@1"
+      ],
+      "output_ref": "source:EXP-SYNTH-A@1",
+      "output_epistemic_status": "OBSERVED",
+      "upstream_step_refs": [],
+      "preserved_upstream_statuses": []
+    },
+    {
+      "step_id": "history-b-source",
+      "sequence": 1,
+      "operation_kind": "SOURCE",
+      "method": "Bind exact synthetic history B.",
+      "input_refs": [
+        "EXP-SYNTH-B@1"
+      ],
+      "output_ref": "source:EXP-SYNTH-B@1",
+      "output_epistemic_status": "OBSERVED",
+      "upstream_step_refs": [],
+      "preserved_upstream_statuses": []
+    },
+    {
+      "step_id": "review",
+      "sequence": 2,
+      "operation_kind": "INTERPRETIVE",
+      "method": "Human review of exact expected-outcome definitions.",
+      "input_refs": [
+        "EXP-SYNTH-A@1",
+        "EXP-SYNTH-B@1"
+      ],
+      "output_ref": "review:REVIEW-SYNTH-V2-EXPECTED@1",
+      "output_epistemic_status": "INTERPRETIVE",
+      "upstream_step_refs": [
+        "history-a-source",
+        "history-b-source"
+      ],
+      "preserved_upstream_statuses": [
+        {
+          "step_ref": "history-a-source",
+          "epistemic_status": "OBSERVED",
+          "preservation": "PRESERVED"
+        },
+        {
+          "step_ref": "history-b-source",
+          "epistemic_status": "OBSERVED",
+          "preservation": "PRESERVED"
+        }
+      ]
+    }
+  ]
+}

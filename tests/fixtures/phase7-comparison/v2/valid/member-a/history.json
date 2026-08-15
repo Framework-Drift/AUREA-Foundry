@@ -1,0 +1,123 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "EXP-SYNTH-A",
+  "revision": 1,
+  "evaluation_question": "Can synthetic capability A produce the frozen strict fixture outcome?",
+  "status": "COMPLETED",
+  "capability_refs": [
+    "CAP-SYNTH-A"
+  ],
+  "artifact_refs": [
+    "ART-SYNTH-A"
+  ],
+  "case_refs": [
+    "CASE-SYNTH-001@1",
+    "CASE-SYNTH-002@1"
+  ],
+  "runtime": {
+    "runtime_id": "RUNTIME-SYNTH-COMPARISON",
+    "name": "Synthetic comparison runtime",
+    "version": "1.0.0",
+    "arguments": [
+      "--fixture"
+    ]
+  },
+  "hardware": {
+    "cpu": "synthetic CPU",
+    "gpu": {
+      "state": "ABSENT",
+      "reason": "The synthetic fixture performs no accelerator work."
+    },
+    "vram_gb": {
+      "state": "ABSENT",
+      "reason": "The synthetic fixture performs no accelerator work."
+    },
+    "ram_gb": 16
+  },
+  "environment": {
+    "operating_system": "synthetic OS",
+    "architecture": "x86_64",
+    "software_versions": {
+      "synthetic_runner": "1.0.0"
+    }
+  },
+  "parameters": {
+    "condition_id": "SYNTHETIC_PRIMARY",
+    "attempt_count": 2,
+    "case_count_per_attempt": 2,
+    "sampling": {
+      "temperature": 0,
+      "top_p": 1
+    },
+    "protocol_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "corpus_aggregate_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "execution_source_aggregate_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+  },
+  "started_at": "2026-08-14T00:00:00Z",
+  "completed_at": "2026-08-14T00:00:01Z",
+  "results": {
+    "measurements": [
+      {
+        "measurement_id": "MEAS-SYNTH-DEFINITION-ONE",
+        "name": "synthetic definition one",
+        "observation_state": "MEASURED",
+        "value": true,
+        "unit": "boolean",
+        "method": "Compare one frozen synthetic expectation.",
+        "case_ref": "CASE-SYNTH-001@1",
+        "derivation_chain_ref": "derivations/shared.json"
+      },
+      {
+        "measurement_id": "MEAS-SYNTH-DEFINITION-TWO",
+        "name": "synthetic definition two",
+        "observation_state": "MEASURED",
+        "value": 2,
+        "unit": "count",
+        "method": "Count one frozen synthetic observation.",
+        "case_ref": "CASE-SYNTH-002@1",
+        "derivation_chain_ref": "derivations/shared.json"
+      }
+    ],
+    "case_results": [
+      {
+        "case_ref": "CASE-SYNTH-001@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "material:v2-a-one",
+        "measurement_refs": [
+          "MEAS-SYNTH-DEFINITION-ONE"
+        ],
+        "derivation_chain_refs": [
+          "derivations/shared.json"
+        ]
+      },
+      {
+        "case_ref": "CASE-SYNTH-002@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "material:v2-a-two",
+        "measurement_refs": [
+          "MEAS-SYNTH-DEFINITION-TWO"
+        ],
+        "derivation_chain_refs": [
+          "derivations/shared.json"
+        ]
+      }
+    ],
+    "failures": [],
+    "abstentions": []
+  },
+  "derivation_chain_refs": [
+    "derivations/shared.json"
+  ],
+  "repeatability": {
+    "attempt_count": 2,
+    "random_seeds": [
+      42,
+      43
+    ],
+    "reproduction_instructions": "Run the frozen synthetic fixture twice.",
+    "identical_observations": true
+  },
+  "limitations": [
+    "Synthetic v2 native-schema fixture only."
+  ]
+}

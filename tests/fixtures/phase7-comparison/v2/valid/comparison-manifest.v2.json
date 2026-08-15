@@ -1,0 +1,88 @@
+{
+  "schema_version": "2.0.0",
+  "comparison_id": "CMP-SYNTH-V2-001",
+  "revision": 1,
+  "comparison_question": "Can v2 preserve exact source occurrences and validate complete admitted strict-definition coverage?",
+  "construction_sources": [
+    {
+      "source_kind": "CAPABILITY",
+      "source_ref": "CAP-SYNTH-A",
+      "record_ref": "CAP-SYNTH-A",
+      "artifact_ref": "tests/fixtures/phase7-comparison/v2/valid/sources/capability-a.json",
+      "sha256": "a97a18028ecc6a47cbd4639db6776e4871586adf86254f52a937270848d64998"
+    },
+    {
+      "source_kind": "CAPABILITY",
+      "source_ref": "CAP-SYNTH-B",
+      "record_ref": "CAP-SYNTH-B",
+      "artifact_ref": "tests/fixtures/phase7-comparison/v2/valid/sources/capability-b.json",
+      "sha256": "553b68fdb7cfa36f567d3e0a5a35e1ac0c05660549ee7a6fb7983de0146b5c90"
+    },
+    {
+      "source_kind": "EXPERIMENT_HISTORY",
+      "source_ref": "EXP-SYNTH-A@1",
+      "record_ref": "EXP-SYNTH-A@1",
+      "artifact_ref": "tests/fixtures/phase7-comparison/v2/valid/member-a/history.json",
+      "sha256": "4d7b4c077b3bb1bf7fe7297e907aeb51b8e65bbbe14aa5040772ff6860578bf8"
+    },
+    {
+      "source_kind": "EXPERIMENT_HISTORY",
+      "source_ref": "EXP-SYNTH-B@1",
+      "record_ref": "EXP-SYNTH-B@1",
+      "artifact_ref": "tests/fixtures/phase7-comparison/v2/valid/member-b/history.json",
+      "sha256": "82694fc8970bfb195c81f7a44afc51c2b413c26d249a36353ceecc86953a3c16"
+    },
+    {
+      "source_kind": "DERIVATION_CHAIN",
+      "source_ref": "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-a/derivations/shared.json",
+      "record_ref": "DERIV-SYNTH-V2-SHARED-001",
+      "artifact_ref": "tests/fixtures/phase7-comparison/v2/valid/member-a/derivations/shared.json",
+      "sha256": "dd72fc6ec219a2bf0734ef2aae1387c02159547c10ea67647dfda4f5ad82b471"
+    },
+    {
+      "source_kind": "DERIVATION_CHAIN",
+      "source_ref": "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-b/derivations/shared.json",
+      "record_ref": "DERIV-SYNTH-V2-SHARED-001",
+      "artifact_ref": "tests/fixtures/phase7-comparison/v2/valid/member-b/derivations/shared.json",
+      "sha256": "dd72fc6ec219a2bf0734ef2aae1387c02159547c10ea67647dfda4f5ad82b471"
+    },
+    {
+      "source_kind": "COMPARISON_REVIEW",
+      "source_ref": "REVIEW-SYNTH-V2-EXPECTED@1",
+      "record_ref": "REVIEW-SYNTH-V2-EXPECTED@1",
+      "artifact_ref": "tests/fixtures/phase7-comparison/v2/valid/review/review.v2.json",
+      "sha256": "5f27e5774f35aaa43f6783e80f14e7c2d6ca914b18df6ebca5b26d2fc20a9552"
+    },
+    {
+      "source_kind": "DERIVATION_CHAIN",
+      "source_ref": "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/review/derivation.json",
+      "record_ref": "DERIV-SYNTH-V2-REVIEW-001",
+      "artifact_ref": "tests/fixtures/phase7-comparison/v2/valid/review/derivation.json",
+      "sha256": "bc46c2df054d5856a5ba40ca6d8ab2ac595dc73e2d220af019a565824114ca27"
+    }
+  ],
+  "capability_refs": [
+    "CAP-SYNTH-A",
+    "CAP-SYNTH-B"
+  ],
+  "execution_profile_refs": [
+    "EXP-SYNTH-A@1#execution-profile-v1",
+    "EXP-SYNTH-B@1#execution-profile-v1"
+  ],
+  "experiment_history_refs": [
+    "EXP-SYNTH-A@1",
+    "EXP-SYNTH-B@1"
+  ],
+  "dossier_refs": [],
+  "dimension_record_refs": [
+    {
+      "dimension_id": "DIM-SYNTH-V2",
+      "revision": 1,
+      "artifact_ref": "tests/fixtures/phase7-comparison/v2/valid/dimensions/strict.v2.json",
+      "sha256": "8b0c224ad0160b9b417753c6312bd7e6c24cd42ab85f7bdc00ad38d5a3a12efb"
+    }
+  ],
+  "limitations": [
+    "Synthetic v2 implementation fixture only; it grants no comparison conclusion or authority."
+  ]
+}

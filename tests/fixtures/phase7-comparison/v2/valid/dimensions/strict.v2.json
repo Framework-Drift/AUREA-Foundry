@@ -1,0 +1,264 @@
+{
+  "schema_version": "2.0.0",
+  "dimension_id": "DIM-SYNTH-V2",
+  "revision": 1,
+  "parent_comparison": {
+    "comparison_id": "CMP-SYNTH-V2-001",
+    "revision": 1,
+    "manifest_ref": "tests/fixtures/phase7-comparison/v2/valid/comparison-manifest.v2.json"
+  },
+  "dimension_type": "STRICT_TASK_OR_INTERFACE_OUTCOME",
+  "dimension_question": "Do the admitted synthetic strict items have equal complete native measurement-definition multisets?",
+  "population_id": "POP-SYNTH-V2-001",
+  "population_members": [
+    {
+      "member_id": "MEMBER-A",
+      "capability_ref": "CAP-SYNTH-A",
+      "execution_profile_ref": "EXP-SYNTH-A@1#execution-profile-v1",
+      "experiment_history_refs": [
+        "EXP-SYNTH-A@1"
+      ]
+    },
+    {
+      "member_id": "MEMBER-B",
+      "capability_ref": "CAP-SYNTH-B",
+      "execution_profile_ref": "EXP-SYNTH-B@1#execution-profile-v1",
+      "experiment_history_refs": [
+        "EXP-SYNTH-B@1"
+      ]
+    }
+  ],
+  "comparability": {
+    "classification": "NOT_DETERMINABLE_FROM_RECORD",
+    "basis_kind": "INDEPENDENT_INTERPRETIVE_REVIEW",
+    "authority": "INDEPENDENT_REVIEWER",
+    "requirements_checked": [
+      {
+        "requirement_id": "EXPECTED_OUTCOME_DEFINITIONS",
+        "status": "ESTABLISHED",
+        "reason": "An exact human-owned fixture review attests the bounded expected-outcome definition question.",
+        "source_refs": [
+          "EXP-SYNTH-A@1",
+          "EXP-SYNTH-B@1",
+          "REVIEW-SYNTH-V2-EXPECTED@1",
+          "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/review/derivation.json"
+        ],
+        "review_attestation_ref": "REVIEW-SYNTH-V2-EXPECTED@1"
+      },
+      {
+        "requirement_id": "MEASUREMENT_DEFINITION_AND_UNITS",
+        "status": "ESTABLISHED",
+        "reason": "Every admitted strict item participates in the complete native definition multiset.",
+        "source_refs": [
+          "EXP-SYNTH-A@1",
+          "EXP-SYNTH-B@1"
+        ],
+        "deterministic_check": {
+          "method": "STRICT_EVIDENCE_MEASUREMENT_DEFINITION_COVERAGE_EQUALITY",
+          "evidence_bindings": [
+            {
+              "member_ref": "MEMBER-A",
+              "source_ref": "EXP-SYNTH-A@1"
+            },
+            {
+              "member_ref": "MEMBER-B",
+              "source_ref": "EXP-SYNTH-B@1"
+            }
+          ]
+        }
+      },
+      {
+        "requirement_id": "RECONSTRUCTABLE_PROVENANCE",
+        "status": "ESTABLISHED",
+        "reason": "Each history locator resolves independently to its exact frozen source occurrence.",
+        "source_refs": [
+          "EXP-SYNTH-A@1",
+          "EXP-SYNTH-B@1",
+          "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-a/derivations/shared.json",
+          "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-b/derivations/shared.json"
+        ],
+        "deterministic_check": {
+          "method": "INDEPENDENT_NATIVE_PROVENANCE_SUFFICIENCY",
+          "evidence_bindings": [
+            {
+              "member_ref": "MEMBER-A",
+              "source_ref": "EXP-SYNTH-A@1",
+              "derivation_chain_refs": [
+                "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-a/derivations/shared.json"
+              ]
+            },
+            {
+              "member_ref": "MEMBER-B",
+              "source_ref": "EXP-SYNTH-B@1",
+              "derivation_chain_refs": [
+                "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-b/derivations/shared.json"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "requirement_id": "POPULATION_AND_DENOMINATOR",
+        "status": "NOT_DETERMINABLE_FROM_RECORD",
+        "reason": "Definition equality does not establish that the admitted strict population is complete.",
+        "source_refs": [
+          "EXP-SYNTH-A@1",
+          "EXP-SYNTH-B@1"
+        ]
+      }
+    ],
+    "reasons": [
+      "The fixture isolates v2 mechanics while population completeness remains unestablished."
+    ],
+    "confounds": [
+      "Synthetic fixtures do not establish production comparability."
+    ],
+    "source_refs": [
+      "EXP-SYNTH-A@1",
+      "EXP-SYNTH-B@1",
+      "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-a/derivations/shared.json",
+      "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-b/derivations/shared.json",
+      "REVIEW-SYNTH-V2-EXPECTED@1",
+      "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/review/derivation.json"
+    ],
+    "derivation_chain_refs": [
+      "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/review/derivation.json"
+    ],
+    "inherited_epistemic_status": "INTERPRETIVE"
+  },
+  "source_refs": [
+    "CAP-SYNTH-A",
+    "CAP-SYNTH-B",
+    "EXP-SYNTH-A@1#execution-profile-v1",
+    "EXP-SYNTH-B@1#execution-profile-v1",
+    "EXP-SYNTH-A@1",
+    "EXP-SYNTH-B@1",
+    "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-a/derivations/shared.json",
+    "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-b/derivations/shared.json",
+    "REVIEW-SYNTH-V2-EXPECTED@1",
+    "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/review/derivation.json"
+  ],
+  "strict_evidence": [
+    {
+      "evidence_kind": "STRICT_MEASUREMENT",
+      "evidence_id": "STRICT-A-ONE",
+      "member_ref": "MEMBER-A",
+      "state": "AVAILABLE",
+      "observation_state": "MEASURED",
+      "measurement_name": "synthetic definition one",
+      "value": true,
+      "unit": "boolean",
+      "case_ref": "CASE-SYNTH-001@1",
+      "native_measurement": {
+        "source_ref": "EXP-SYNTH-A@1",
+        "measurement_id": "MEAS-SYNTH-DEFINITION-ONE"
+      },
+      "source_refs": [
+        "EXP-SYNTH-A@1",
+        "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-a/derivations/shared.json"
+      ],
+      "derivation_chain_refs": [
+        "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-a/derivations/shared.json"
+      ],
+      "epistemic_binding": {
+        "binding_kind": "NATIVE_OUTPUT_NOT_DETERMINABLE",
+        "native_derivation_chain_ref": "derivations/shared.json",
+        "derivation_source_ref": "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-a/derivations/shared.json",
+        "reason": "Experiment-record v1 binds this measurement to a locator but not to one exact step or output."
+      },
+      "epistemic_status": "NOT_DETERMINABLE_FROM_RECORD"
+    },
+    {
+      "evidence_kind": "STRICT_MEASUREMENT",
+      "evidence_id": "STRICT-A-TWO",
+      "member_ref": "MEMBER-A",
+      "state": "AVAILABLE",
+      "observation_state": "MEASURED",
+      "measurement_name": "synthetic definition two",
+      "value": 2,
+      "unit": "count",
+      "case_ref": "CASE-SYNTH-002@1",
+      "native_measurement": {
+        "source_ref": "EXP-SYNTH-A@1",
+        "measurement_id": "MEAS-SYNTH-DEFINITION-TWO"
+      },
+      "source_refs": [
+        "EXP-SYNTH-A@1",
+        "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-a/derivations/shared.json"
+      ],
+      "derivation_chain_refs": [
+        "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-a/derivations/shared.json"
+      ],
+      "epistemic_binding": {
+        "binding_kind": "NATIVE_OUTPUT_NOT_DETERMINABLE",
+        "native_derivation_chain_ref": "derivations/shared.json",
+        "derivation_source_ref": "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-a/derivations/shared.json",
+        "reason": "Experiment-record v1 binds this measurement to a locator but not to one exact step or output."
+      },
+      "epistemic_status": "NOT_DETERMINABLE_FROM_RECORD"
+    },
+    {
+      "evidence_kind": "STRICT_MEASUREMENT",
+      "evidence_id": "STRICT-B-ONE",
+      "member_ref": "MEMBER-B",
+      "state": "AVAILABLE",
+      "observation_state": "MEASURED",
+      "measurement_name": "synthetic definition one",
+      "value": false,
+      "unit": "boolean",
+      "case_ref": "CASE-SYNTH-001@1",
+      "native_measurement": {
+        "source_ref": "EXP-SYNTH-B@1",
+        "measurement_id": "MEAS-SYNTH-DEFINITION-ONE"
+      },
+      "source_refs": [
+        "EXP-SYNTH-B@1",
+        "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-b/derivations/shared.json"
+      ],
+      "derivation_chain_refs": [
+        "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-b/derivations/shared.json"
+      ],
+      "epistemic_binding": {
+        "binding_kind": "NATIVE_OUTPUT_NOT_DETERMINABLE",
+        "native_derivation_chain_ref": "derivations/shared.json",
+        "derivation_source_ref": "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-b/derivations/shared.json",
+        "reason": "Experiment-record v1 binds this measurement to a locator but not to one exact step or output."
+      },
+      "epistemic_status": "NOT_DETERMINABLE_FROM_RECORD"
+    },
+    {
+      "evidence_kind": "STRICT_MEASUREMENT",
+      "evidence_id": "STRICT-B-TWO",
+      "member_ref": "MEMBER-B",
+      "state": "AVAILABLE",
+      "observation_state": "MEASURED",
+      "measurement_name": "synthetic definition two",
+      "value": 7,
+      "unit": "count",
+      "case_ref": "CASE-SYNTH-002@1",
+      "native_measurement": {
+        "source_ref": "EXP-SYNTH-B@1",
+        "measurement_id": "MEAS-SYNTH-DEFINITION-TWO"
+      },
+      "source_refs": [
+        "EXP-SYNTH-B@1",
+        "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-b/derivations/shared.json"
+      ],
+      "derivation_chain_refs": [
+        "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-b/derivations/shared.json"
+      ],
+      "epistemic_binding": {
+        "binding_kind": "NATIVE_OUTPUT_NOT_DETERMINABLE",
+        "native_derivation_chain_ref": "derivations/shared.json",
+        "derivation_source_ref": "DERIVATION_SOURCE:tests/fixtures/phase7-comparison/v2/valid/member-b/derivations/shared.json",
+        "reason": "Experiment-record v1 binds this measurement to a locator but not to one exact step or output."
+      },
+      "epistemic_status": "NOT_DETERMINABLE_FROM_RECORD"
+    }
+  ],
+  "diagnostics": [],
+  "failures": [],
+  "limitations": [
+    "Synthetic fixture only; no real comparison conclusion or standing."
+  ]
+}

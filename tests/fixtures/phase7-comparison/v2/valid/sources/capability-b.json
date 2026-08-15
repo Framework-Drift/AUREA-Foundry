@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "capability_id": "CAP-SYNTH-B",
+  "capability_type": "TOOL",
+  "name": "Synthetic comparison capability B",
+  "description": "Native-schema synthetic identity fixture only.",
+  "artifacts": [
+    {
+      "artifact_id": "ART-SYNTH-B",
+      "name": "Synthetic capability B artifact",
+      "source": {
+        "kind": "LOCAL_ORIGIN",
+        "locator": "tests/fixtures/phase7-comparison/valid/sources/capability-b.json"
+      },
+      "revision": {
+        "kind": "VERSION",
+        "identifier": "1.0.0"
+      },
+      "hash": {
+        "algorithm": "sha256",
+        "digest": "synthetic-capability-b"
+      },
+      "license": {
+        "expression": {
+          "state": "ABSENT",
+          "reason": "Synthetic validation fixture only."
+        }
+      },
+      "acquisition": {
+        "status": "ACQUIRED",
+        "acquired_at": "2026-08-14T00:00:00Z",
+        "method": "Authored as a deterministic native-schema fixture.",
+        "storage_location": "tests/fixtures/phase7-comparison/valid/sources/capability-b.json"
+      }
+    }
+  ]
+}

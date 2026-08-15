@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import posixpath
+import re
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -27,11 +28,20 @@ NATIVE_SOURCE_SCHEMA_FILES = {
     "CAPABILITY": "capability-manifest.v1.schema.json",
     "EXPERIMENT_HISTORY": "experiment-record.v1.schema.json",
     "DERIVATION_CHAIN": "derivation-chain.v1.schema.json",
-    "COMPARISON_REVIEW": "comparison-review.v1.schema.json",
+}
+COMPARISON_REVIEW_SCHEMA_FILES = {
+    "1.0.0": "comparison-review.v1.schema.json",
+    "2.0.0": "comparison-review.v2.schema.json",
 }
 COMPARISON_SCHEMA_FILES = {
-    "comparison_dimension_record": "comparison-dimension-record.v1.schema.json",
-    "comparison_manifest": "comparison-manifest.v1.schema.json",
+    "1.0.0": {
+        "comparison_dimension_record": "comparison-dimension-record.v1.schema.json",
+        "comparison_manifest": "comparison-manifest.v1.schema.json",
+    },
+    "2.0.0": {
+        "comparison_dimension_record": "comparison-dimension-record.v2.schema.json",
+        "comparison_manifest": "comparison-manifest.v2.schema.json",
+    },
 }
 COMPARABILITY_REQUIREMENTS = frozenset(
     {
@@ -104,12 +114,17 @@ def _require_subset(values: list[str], allowed: set[str], label: str) -> None:
 
 
 def _comparison_validators(
-    repository_root: Path,
+    repository_root: Path, comparison_version: str
 ) -> dict[str, Draft202012Validator]:
-    """Load the new schemas without changing the frozen Phase-3 catalog surface."""
+    """Load one explicitly selected comparison representation schema family."""
 
+    schema_files = COMPARISON_SCHEMA_FILES.get(comparison_version)
+    if schema_files is None:
+        raise ComparisonValidationError(
+            f"unsupported comparison representation version: {comparison_version!r}"
+        )
     validators = {}
-    for name, filename in COMPARISON_SCHEMA_FILES.items():
+    for name, filename in schema_files.items():
         schema = load_json(repository_root / "schemas" / filename)
         Draft202012Validator.check_schema(schema)
         validators[name] = Draft202012Validator(
@@ -120,7 +135,9 @@ def _comparison_validators(
 
 
 def _native_source_schema_filename(
-    source_kind: str, document: dict[str, Any]
+    source_kind: str,
+    document: dict[str, Any],
+    comparison_version: str,
 ) -> str:
     if source_kind in NATIVE_SOURCE_SCHEMA_FILES:
         return NATIVE_SOURCE_SCHEMA_FILES[source_kind]
@@ -133,6 +150,13 @@ def _native_source_schema_filename(
         raise ComparisonValidationError(
             f"unsupported DOSSIER schema version: {schema_version!r}"
         )
+    if source_kind == "COMPARISON_REVIEW":
+        filename = COMPARISON_REVIEW_SCHEMA_FILES.get(comparison_version)
+        if filename is None:
+            raise ComparisonValidationError(
+                f"unsupported comparison review version: {comparison_version!r}"
+            )
+        return filename
     raise ComparisonValidationError(
         f"unsupported comparison construction source kind: {source_kind}"
     )
@@ -155,7 +179,10 @@ def _native_source_identity(source_kind: str, document: dict[str, Any]) -> str:
 
 
 def _load_native_source(
-    repository_root: Path, source_kind: str, artifact_ref: str
+    repository_root: Path,
+    source_kind: str,
+    artifact_ref: str,
+    comparison_version: str = "1.0.0",
 ) -> tuple[bytes, dict[str, Any], str]:
     path = _artifact_path(repository_root, artifact_ref)
     if not path.is_file():
@@ -171,7 +198,9 @@ def _load_native_source(
         raise ComparisonValidationError(
             f"construction source is not a native JSON record: {artifact_ref}"
         )
-    schema_filename = _native_source_schema_filename(source_kind, document)
+    schema_filename = _native_source_schema_filename(
+        source_kind, document, comparison_version
+    )
     schema = load_json(repository_root / "schemas" / schema_filename)
     try:
         Draft202012Validator(
@@ -212,7 +241,7 @@ def execution_profile_ref(experiment_history_ref: str) -> str:
     return f"{experiment_history_ref}#execution-profile-v1"
 
 
-def _validate_source_freeze(
+def _validate_source_freeze_v1(
     repository_root: Path, manifest: dict[str, Any]
 ) -> dict[str, dict[str, Any]]:
     sources = manifest["construction_sources"]
@@ -240,6 +269,115 @@ def _validate_source_freeze(
     for source_kind, list_name in LAYER_LISTS.items():
         expected = [
             source["record_ref"]
+            for source in sources
+            if source["source_kind"] == source_kind
+        ]
+        if manifest[list_name] != expected:
+            raise ComparisonValidationError(
+                f"{list_name} differs from the ordered construction-source layer"
+            )
+    expected_profiles = [
+        execution_profile_ref(history_ref)
+        for history_ref in manifest["experiment_history_refs"]
+    ]
+    if manifest["execution_profile_refs"] != expected_profiles:
+        raise ComparisonValidationError(
+            "execution_profile_refs differs from deterministic native-history views"
+        )
+    return source_documents
+
+
+def _canonical_v2_repository_ref(reference: str, label: str) -> str:
+    """Require an exact normalized repository-relative POSIX reference."""
+
+    if not isinstance(reference, str) or not reference:
+        raise ComparisonValidationError(f"{label} is not a non-empty string")
+    if (
+        "\\" in reference
+        or reference.startswith("/")
+        or reference.startswith("//")
+        or re.match(r"^[A-Za-z]:", reference)
+    ):
+        raise ComparisonValidationError(f"non-canonical {label}: {reference}")
+    normalized = posixpath.normpath(reference)
+    if (
+        normalized in {"", "."}
+        or normalized != reference
+        or normalized == ".."
+        or normalized.startswith("../")
+    ):
+        raise ComparisonValidationError(f"non-canonical {label}: {reference}")
+    return normalized
+
+
+def derivation_source_ref(artifact_ref: str) -> str:
+    """Return the deterministic v2 identity of one exact derivation occurrence."""
+
+    canonical_ref = _canonical_v2_repository_ref(
+        artifact_ref, "derivation artifact reference"
+    )
+    return f"DERIVATION_SOURCE:{canonical_ref}"
+
+
+def _validate_source_freeze_v2(
+    repository_root: Path, manifest: dict[str, Any]
+) -> dict[str, dict[str, Any]]:
+    sources = manifest["construction_sources"]
+    for source in sources:
+        _canonical_v2_repository_ref(
+            source["artifact_ref"], "construction source artifact reference"
+        )
+
+    source_refs = [source["source_ref"] for source in sources]
+    artifact_refs = [source["artifact_ref"] for source in sources]
+    _require_unique(source_refs, "construction source occurrence reference")
+    _require_unique(artifact_refs, "construction source artifact reference")
+
+    sources_by_record: dict[str, list[dict[str, Any]]] = {}
+    for source in sources:
+        sources_by_record.setdefault(source["record_ref"], []).append(source)
+    for record_ref, occurrences in sources_by_record.items():
+        if len(occurrences) > 1 and any(
+            occurrence["source_kind"] != "DERIVATION_CHAIN"
+            for occurrence in occurrences
+        ):
+            raise ComparisonValidationError(
+                "repeated construction source native identity is not exclusively "
+                f"DERIVATION_CHAIN: {record_ref}"
+            )
+
+    source_documents: dict[str, dict[str, Any]] = {}
+    for source in sources:
+        expected_source_ref = (
+            derivation_source_ref(source["artifact_ref"])
+            if source["source_kind"] == "DERIVATION_CHAIN"
+            else source["record_ref"]
+        )
+        if source["source_ref"] != expected_source_ref:
+            raise ComparisonValidationError(
+                f"construction source occurrence identity mismatch: "
+                f"{source['artifact_ref']}"
+            )
+        raw_bytes, document, native_identity = _load_native_source(
+            repository_root,
+            source["source_kind"],
+            source["artifact_ref"],
+            "2.0.0",
+        )
+        if sha256_bytes(raw_bytes) != source["sha256"]:
+            raise ComparisonValidationError(
+                f"construction source byte identity mismatch: {source['artifact_ref']}"
+            )
+        if native_identity != source["record_ref"]:
+            raise ComparisonValidationError(
+                f"construction source native identity mismatch: "
+                f"{source['artifact_ref']}"
+            )
+        source_documents[source["source_ref"]] = document
+
+    for source_kind, list_name in LAYER_LISTS.items():
+        expected = [
+            source["source_ref"]
             for source in sources
             if source["source_kind"] == source_kind
         ]
@@ -317,6 +455,32 @@ def project_native_comparison_requirement(
         }
     raise ComparisonValidationError(
         f"no fixed native eligibility projection exists: {requirement_id}"
+    )
+
+
+def project_v2_native_measurement_definition(
+    measurement: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Project only the native definition fields admitted by the v2 coverage rule."""
+
+    return {
+        "case_ref": measurement.get("case_ref"),
+        "name": measurement["name"],
+        "unit": measurement["unit"],
+        "method": measurement["method"],
+    }
+
+
+def project_v2_native_measurement_definition_multiset(
+    measurements: list[Mapping[str, Any]],
+) -> tuple[bytes, ...]:
+    """Return the canonical, multiplicity-preserving v2 definition multiset."""
+
+    return tuple(
+        sorted(
+            _canonical_json(project_v2_native_measurement_definition(measurement))
+            for measurement in measurements
+        )
     )
 
 
@@ -449,6 +613,54 @@ def validate_native_strict_measurement_evidence(
 def resolve_native_derivation_source_ref(
     manifest: dict[str, Any], history_ref: str, native_derivation_ref: str
 ) -> str:
+    # The accepted v1 read-only resolver helper historically accepted a minimal
+    # in-memory source manifest without a schema_version. Full package validation
+    # still dispatches unknown/missing versions fail-closed through its schema.
+    comparison_version = manifest.get("schema_version") or "1.0.0"
+    if comparison_version == "2.0.0":
+        sources = manifest["construction_sources"]
+        history_matches = [
+            source
+            for source in sources
+            if source["source_ref"] == history_ref
+            and source["source_kind"] == "EXPERIMENT_HISTORY"
+        ]
+        if len(history_matches) != 1:
+            raise ComparisonValidationError(
+                f"native history source occurrence does not resolve exactly once: "
+                f"{history_ref}"
+            )
+        _canonical_v2_repository_ref(
+            native_derivation_ref, "native derivation locator"
+        )
+        native_artifact_ref = _canonical_v2_repository_ref(
+            posixpath.join(
+                posixpath.dirname(history_matches[0]["artifact_ref"]),
+                native_derivation_ref,
+            ),
+            "resolved native derivation artifact reference",
+        )
+        matches = [
+            source
+            for source in sources
+            if source["artifact_ref"] == native_artifact_ref
+        ]
+        if len(matches) != 1:
+            raise ComparisonValidationError(
+                f"native derivation reference does not resolve exactly once: "
+                f"{history_ref} -> {native_derivation_ref}"
+            )
+        if matches[0]["source_kind"] != "DERIVATION_CHAIN":
+            raise ComparisonValidationError(
+                "native derivation reference resolves to a non-derivation source: "
+                f"{history_ref} -> {native_derivation_ref}"
+            )
+        return matches[0]["source_ref"]
+    if comparison_version != "1.0.0":
+        raise ComparisonValidationError(
+            f"unsupported comparison representation version: {comparison_version!r}"
+        )
+
     sources = {
         source["record_ref"]: source for source in manifest["construction_sources"]
     }
@@ -521,6 +733,7 @@ def _resolve_exact_member_bindings(
 
 def _validate_deterministic_requirement(
     manifest: dict[str, Any],
+    dimension: dict[str, Any],
     requirement: dict[str, Any],
     members: list[dict[str, Any]],
     source_documents: dict[str, dict[str, Any]],
@@ -534,6 +747,7 @@ def _validate_deterministic_requirement(
         )
     requirement_id = requirement["requirement_id"]
     method = check["method"]
+    comparison_version = manifest["schema_version"]
     resolved = _resolve_exact_member_bindings(
         requirement, members, source_documents, source_kinds
     )
@@ -556,6 +770,10 @@ def _validate_deterministic_requirement(
         ]
         expected_sources = history_refs
     elif method == "NATIVE_MEASUREMENT_DEFINITION_EQUALITY":
+        if comparison_version != "1.0.0":
+            raise ComparisonValidationError(
+                "v1 native measurement selection is not permitted in comparison v2"
+            )
         if requirement_id != "MEASUREMENT_DEFINITION_AND_UNITS":
             raise ComparisonValidationError(
                 "native measurement projection is assigned to the wrong requirement"
@@ -574,6 +792,50 @@ def _validate_deterministic_requirement(
                     "method": measurement["method"],
                 }
             )
+        expected_sources = history_refs
+    elif method == "STRICT_EVIDENCE_MEASUREMENT_DEFINITION_COVERAGE_EQUALITY":
+        if comparison_version != "2.0.0":
+            raise ComparisonValidationError(
+                "strict-evidence coverage is not permitted in comparison v1"
+            )
+        if requirement_id != "MEASUREMENT_DEFINITION_AND_UNITS":
+            raise ComparisonValidationError(
+                "strict-evidence coverage is assigned to the wrong requirement"
+            )
+        if any(
+            set(binding) != {"member_ref", "source_ref"}
+            for binding, _ in resolved
+        ):
+            raise ComparisonValidationError(
+                "strict-evidence coverage binding carries unsupported selectors"
+            )
+        measurements_by_member: dict[str, list[Mapping[str, Any]]] = {
+            binding["member_ref"]: [] for binding, _ in resolved
+        }
+        members_by_id = {member["member_id"]: member for member in members}
+        for evidence in dimension["strict_evidence"]:
+            member_ref = evidence["member_ref"]
+            member = members_by_id[member_ref]
+            history_ref = _member_history_ref(member)
+            if evidence["native_measurement"]["source_ref"] != history_ref:
+                raise ComparisonValidationError(
+                    "strict-evidence coverage contains a cross-member native binding"
+                )
+            measurement = _native_measurement(
+                source_documents[history_ref],
+                evidence["native_measurement"]["measurement_id"],
+            )
+            measurements_by_member[member_ref].append(measurement)
+        if any(not values for values in measurements_by_member.values()):
+            raise ComparisonValidationError(
+                "strict-evidence measurement-definition coverage is vacuous"
+            )
+        projections = [
+            project_v2_native_measurement_definition_multiset(
+                measurements_by_member[binding["member_ref"]]
+            )
+            for binding, _ in resolved
+        ]
         expected_sources = history_refs
     elif method == "INDEPENDENT_NATIVE_PROVENANCE_SUFFICIENCY":
         if requirement_id != "RECONSTRUCTABLE_PROVENANCE":
@@ -617,7 +879,13 @@ def _validate_deterministic_requirement(
             f"deterministic requirement sources differ from its exact bindings: "
             f"{requirement_id}"
         )
-    if projections and len({_canonical_json(value) for value in projections}) != 1:
+    canonical_projections = [
+        value if isinstance(value, (list, tuple)) else _canonical_json(value)
+        for value in projections
+    ]
+    if canonical_projections and any(
+        value != canonical_projections[0] for value in canonical_projections[1:]
+    ):
         raise ComparisonValidationError(
             f"fixed native eligibility projections differ: {requirement_id}"
         )
@@ -747,8 +1015,10 @@ def _validate_dimension_semantics(
     dimension: dict[str, Any],
     source_documents: dict[str, dict[str, Any]],
 ) -> None:
+    comparison_version = manifest["schema_version"]
+    source_key = "source_ref" if comparison_version == "2.0.0" else "record_ref"
     known_sources = {
-        source["record_ref"]: source["source_kind"]
+        source[source_key]: source["source_kind"]
         for source in manifest["construction_sources"]
     }
     known_references = {
@@ -833,6 +1103,7 @@ def _validate_dimension_semantics(
         dimension_sources,
         "comparability derivation reference",
     )
+    deferred_coverage_requirements: list[dict[str, Any]] = []
     for requirement in comparability["requirements_checked"]:
         _require_subset(
             requirement["source_refs"],
@@ -869,13 +1140,21 @@ def _validate_dimension_semantics(
                     f"established requirement mixes deterministic and review paths: "
                     f"{requirement['requirement_id']}"
                 )
-            _validate_deterministic_requirement(
-                manifest,
-                requirement,
-                members,
-                source_documents,
-                known_references,
-            )
+            if (
+                comparison_version == "2.0.0"
+                and requirement["deterministic_check"]["method"]
+                == "STRICT_EVIDENCE_MEASUREMENT_DEFINITION_COVERAGE_EQUALITY"
+            ):
+                deferred_coverage_requirements.append(requirement)
+            else:
+                _validate_deterministic_requirement(
+                    manifest,
+                    dimension,
+                    requirement,
+                    members,
+                    source_documents,
+                    known_references,
+                )
         elif (
             comparability["basis_kind"] == "INDEPENDENT_INTERPRETIVE_REVIEW"
             and "review_attestation_ref" in requirement
@@ -1027,6 +1306,18 @@ def _validate_dimension_semantics(
                 )
     _require_unique(evidence_ids, "strict evidence identity")
 
+    # Coverage is intentionally evaluated only after every selected strict item has
+    # passed the normal native-content and exact-occurrence validation above.
+    for requirement in deferred_coverage_requirements:
+        _validate_deterministic_requirement(
+            manifest,
+            dimension,
+            requirement,
+            members,
+            source_documents,
+            known_references,
+        )
+
     diagnostic_ids: list[str] = []
     for diagnostic in dimension["diagnostics"]:
         diagnostic_ids.append(diagnostic["diagnostic_id"])
@@ -1153,9 +1444,19 @@ def _validate_dimension_semantics(
             raise ComparisonValidationError(
                 "failure stage is not the closed mapping of native classification"
             )
-        native_derivations = native_failure["derivation_chain_refs"]
-        if not isinstance(native_derivations, list):
-            native_derivations = []
+        native_locators = native_failure["derivation_chain_refs"]
+        if not isinstance(native_locators, list):
+            native_locators = []
+        native_derivations = (
+            [
+                resolve_native_derivation_source_ref(
+                    manifest, history_ref, native_locator
+                )
+                for native_locator in native_locators
+            ]
+            if comparison_version == "2.0.0"
+            else native_locators
+        )
         if set(failure["source_refs"]) != {history_ref, *native_derivations}:
             raise ComparisonValidationError(
                 "failure sources do not preserve native failure provenance"
@@ -1163,7 +1464,7 @@ def _validate_dimension_semantics(
         if any(
             ref
             not in source_documents[history_ref].get("derivation_chain_refs", [])
-            for ref in native_derivations
+            for ref in native_locators
         ):
             raise ComparisonValidationError(
                 "failure derivation is absent from native history provenance"
@@ -1208,15 +1509,25 @@ def validate_comparison_records(
     """Validate schemas, exact sources, and Option-C cross-record composition."""
 
     repository_root = repository_root.resolve()
-    validators = _comparison_validators(repository_root)
+    comparison_version = manifest.get("schema_version")
+    validators = _comparison_validators(repository_root, comparison_version)
     validators["comparison_manifest"].validate(manifest)
-    source_documents = _validate_source_freeze(repository_root, manifest)
+    source_documents = (
+        _validate_source_freeze_v1(repository_root, manifest)
+        if comparison_version == "1.0.0"
+        else _validate_source_freeze_v2(repository_root, manifest)
+    )
 
     references = manifest["dimension_record_refs"]
     artifact_refs = [reference["artifact_ref"] for reference in references]
     dimension_ids = [reference["dimension_id"] for reference in references]
     _require_unique(artifact_refs, "dimension artifact reference")
     _require_unique(dimension_ids, "dimension identity")
+    if comparison_version == "2.0.0":
+        for artifact_ref in artifact_refs:
+            _canonical_v2_repository_ref(
+                artifact_ref, "dimension artifact reference"
+            )
     if set(dimension_records) != set(artifact_refs):
         raise ComparisonValidationError(
             "loaded dimension set differs from manifest composition"
