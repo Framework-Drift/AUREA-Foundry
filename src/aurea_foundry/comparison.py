@@ -348,16 +348,6 @@ def _validate_source_freeze_v2(
 
     source_documents: dict[str, dict[str, Any]] = {}
     for source in sources:
-        expected_source_ref = (
-            derivation_source_ref(source["artifact_ref"])
-            if source["source_kind"] == "DERIVATION_CHAIN"
-            else source["record_ref"]
-        )
-        if source["source_ref"] != expected_source_ref:
-            raise ComparisonValidationError(
-                f"construction source occurrence identity mismatch: "
-                f"{source['artifact_ref']}"
-            )
         raw_bytes, document, native_identity = _load_native_source(
             repository_root,
             source["source_kind"],
@@ -371,6 +361,16 @@ def _validate_source_freeze_v2(
         if native_identity != source["record_ref"]:
             raise ComparisonValidationError(
                 f"construction source native identity mismatch: "
+                f"{source['artifact_ref']}"
+            )
+        expected_source_ref = (
+            derivation_source_ref(source["artifact_ref"])
+            if source["source_kind"] == "DERIVATION_CHAIN"
+            else source["record_ref"]
+        )
+        if source["source_ref"] != expected_source_ref:
+            raise ComparisonValidationError(
+                f"construction source occurrence identity mismatch: "
                 f"{source['artifact_ref']}"
             )
         source_documents[source["source_ref"]] = document
@@ -630,14 +630,23 @@ def resolve_native_derivation_source_ref(
                 f"native history source occurrence does not resolve exactly once: "
                 f"{history_ref}"
             )
-        _canonical_v2_repository_ref(
-            native_derivation_ref, "native derivation locator"
+        history_artifact_ref = _canonical_v2_repository_ref(
+            history_matches[0]["artifact_ref"],
+            "native history artifact reference",
         )
-        native_artifact_ref = _canonical_v2_repository_ref(
+        resolved_artifact_ref = posixpath.normpath(
             posixpath.join(
-                posixpath.dirname(history_matches[0]["artifact_ref"]),
+                posixpath.dirname(history_artifact_ref),
                 native_derivation_ref,
-            ),
+            )
+        )
+        if re.search(r"(?:^|/)[A-Za-z]:", resolved_artifact_ref):
+            raise ComparisonValidationError(
+                "non-canonical resolved native derivation artifact reference: "
+                f"{resolved_artifact_ref}"
+            )
+        native_artifact_ref = _canonical_v2_repository_ref(
+            resolved_artifact_ref,
             "resolved native derivation artifact reference",
         )
         matches = [

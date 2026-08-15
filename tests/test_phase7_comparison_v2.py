@@ -118,6 +118,19 @@ def _coverage_requirement(dimension: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def _replace_exact_string(value: Any, old: str, new: str) -> Any:
+    if value == old:
+        return new
+    if isinstance(value, dict):
+        return {
+            key: _replace_exact_string(item, old, new)
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [_replace_exact_string(item, old, new) for item in value]
+    return value
+
+
 class Phase7ComparisonV2Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -274,6 +287,115 @@ class Phase7ComparisonV2Tests(unittest.TestCase):
                 substituted, history_ref, "derivations/shared.json"
             )
 
+    def test_history_relative_resolver_normalizes_only_the_resolved_path(self) -> None:
+        with _copied_comparison_repository() as root:
+            manifest, records = _load_package_records(V2_MANIFEST_REF, root)
+            dimension = copy.deepcopy(next(iter(records.values()))[1])
+            history_ref = "EXP-SYNTH-A@1"
+            old_locator = "derivations/shared.json"
+            native_locator = "../sibling/derivation.json"
+
+            history_source = _source(manifest, history_ref)
+            history = json.loads(
+                (root / history_source["artifact_ref"]).read_text("utf-8")
+            )
+            history = _replace_exact_string(history, old_locator, native_locator)
+            history_artifact_ref = "records/revision-1/history.json"
+            history_raw = artifact_json_bytes(history)
+            history_path = root / history_artifact_ref
+            history_path.parent.mkdir(parents=True, exist_ok=True)
+            history_path.write_bytes(history_raw)
+            history_source.update(
+                artifact_ref=history_artifact_ref,
+                sha256=sha256_bytes(history_raw),
+            )
+
+            old_derivation_ref = derivation_source_ref(
+                f"{V2_FIXTURE_ROOT_REF}/member-a/derivations/shared.json"
+            )
+            derivation_source = _source(manifest, old_derivation_ref)
+            derivation_raw = (root / derivation_source["artifact_ref"]).read_bytes()
+            derivation_artifact_ref = "records/sibling/derivation.json"
+            resolved_source_ref = derivation_source_ref(derivation_artifact_ref)
+            derivation_path = root / derivation_artifact_ref
+            derivation_path.parent.mkdir(parents=True, exist_ok=True)
+            derivation_path.write_bytes(derivation_raw)
+            derivation_source.update(
+                source_ref=resolved_source_ref,
+                artifact_ref=derivation_artifact_ref,
+            )
+
+            dimension = _replace_exact_string(
+                dimension, old_derivation_ref, resolved_source_ref
+            )
+            for evidence in dimension["strict_evidence"]:
+                if evidence["member_ref"] == "MEMBER-A":
+                    evidence["epistemic_binding"][
+                        "native_derivation_chain_ref"
+                    ] = native_locator
+            _replace_dimension(manifest, records, dimension)
+
+            [validated] = self.validate(manifest, records, root)
+            stored_history = json.loads(history_path.read_text("utf-8"))
+            self.assertEqual(
+                stored_history["results"]["measurements"][0][
+                    "derivation_chain_ref"
+                ],
+                native_locator,
+            )
+            self.assertIn(native_locator, stored_history["derivation_chain_refs"])
+            self.assertEqual(
+                next(
+                    evidence
+                    for evidence in validated["strict_evidence"]
+                    if evidence["member_ref"] == "MEMBER-A"
+                )["epistemic_binding"]["native_derivation_chain_ref"],
+                native_locator,
+            )
+            self.assertEqual(
+                resolve_native_derivation_source_ref(
+                    manifest, history_ref, native_locator
+                ),
+                resolved_source_ref,
+            )
+            self.assertEqual(
+                derivation_source["artifact_ref"],
+                "records/sibling/derivation.json",
+            )
+
+            escaping_locator = "../../../outside.json"
+            escaped_history = _replace_exact_string(
+                stored_history, native_locator, escaping_locator
+            )
+            escaped_history_raw = artifact_json_bytes(escaped_history)
+            history_path.write_bytes(escaped_history_raw)
+            history_source["sha256"] = sha256_bytes(escaped_history_raw)
+            escaped_dimension = _replace_exact_string(
+                dimension, native_locator, escaping_locator
+            )
+            _replace_dimension(manifest, records, escaped_dimension)
+            with self.assertRaisesRegex(
+                ComparisonValidationError,
+                "non-canonical resolved native derivation artifact reference",
+            ):
+                self.validate(manifest, records, root)
+
+            for prohibited_locator in (
+                "/absolute.json",
+                "C:/absolute.json",
+                "C:drive-relative.json",
+                r"\\server\share\artifact.json",
+                r"sibling\derivation.json",
+            ):
+                with self.subTest(prohibited_locator=prohibited_locator):
+                    with self.assertRaisesRegex(
+                        ComparisonValidationError,
+                        "resolved native derivation artifact reference",
+                    ):
+                        resolve_native_derivation_source_ref(
+                            manifest, history_ref, prohibited_locator
+                        )
+
     def test_invalid_derivation_schema_status_and_bytes_fail_closed(self) -> None:
         with _copied_comparison_repository() as root:
             manifest, records = _load_package_records(V2_MANIFEST_REF, root)
@@ -298,6 +420,62 @@ class Phase7ComparisonV2Tests(unittest.TestCase):
             _rewrite_source(root, manifest, ref, document)
             with self.assertRaisesRegex(ComparisonValidationError, "status inheritance"):
                 self.validate(manifest, records, root)
+
+    def test_v2_source_freeze_reports_governed_defects_before_source_ref(self) -> None:
+        with _copied_comparison_repository() as root:
+            manifest, records = _load_package_records(V2_MANIFEST_REF, root)
+            ref = derivation_source_ref(
+                f"{V2_FIXTURE_ROOT_REF}/member-a/derivations/shared.json"
+            )
+            source = _source(manifest, ref)
+            document = json.loads((root / source["artifact_ref"]).read_text("utf-8"))
+            document["steps"] = []
+            _rewrite_source(root, manifest, ref, document)
+            source["source_ref"] = "DERIVATION_SOURCE:arbitrary-schema"
+            with self.assertRaisesRegex(ComparisonValidationError, "governed schema"):
+                self.validate(manifest, records, root)
+
+        with _copied_comparison_repository() as root:
+            manifest, records = _load_package_records(V2_MANIFEST_REF, root)
+            ref = derivation_source_ref(f"{V2_FIXTURE_ROOT_REF}/review/derivation.json")
+            source = _source(manifest, ref)
+            document = json.loads((root / source["artifact_ref"]).read_text("utf-8"))
+            document["steps"][-1]["preserved_upstream_statuses"][0][
+                "epistemic_status"
+            ] = "UNKNOWN"
+            _rewrite_source(root, manifest, ref, document)
+            source["source_ref"] = "DERIVATION_SOURCE:arbitrary-status"
+            with self.assertRaisesRegex(ComparisonValidationError, "status inheritance"):
+                self.validate(manifest, records, root)
+
+        manifest, records = _load_package_records(V2_MANIFEST_REF)
+        ref = derivation_source_ref(
+            f"{V2_FIXTURE_ROOT_REF}/member-a/derivations/shared.json"
+        )
+        source = _source(manifest, ref)
+        source.update(
+            sha256="0" * 64,
+            source_ref="DERIVATION_SOURCE:arbitrary-hash",
+        )
+        with self.assertRaisesRegex(ComparisonValidationError, "byte identity mismatch"):
+            self.validate(manifest, records)
+
+        manifest, records = _load_package_records(V2_MANIFEST_REF)
+        source = _source(manifest, ref)
+        source.update(
+            record_ref="DERIV-WRONG",
+            source_ref="DERIVATION_SOURCE:arbitrary-native-identity",
+        )
+        with self.assertRaisesRegex(ComparisonValidationError, "native identity mismatch"):
+            self.validate(manifest, records)
+
+        manifest, records = _load_package_records(V2_MANIFEST_REF)
+        source = _source(manifest, ref)
+        source["source_ref"] = "DERIVATION_SOURCE:arbitrary-occurrence"
+        with self.assertRaisesRegex(
+            ComparisonValidationError, "occurrence identity mismatch"
+        ):
+            self.validate(manifest, records)
 
     def test_v1_dispatch_and_valid_package_remain_accepted(self) -> None:
         manifest, dimensions = load_and_validate_comparison_package(

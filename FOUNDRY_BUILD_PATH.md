@@ -318,7 +318,7 @@ A reviewer can reconstruct what was tested, what failed, what remains unknown, a
 
 # Phase 7 — Comparative capability program
 
-**Status: OPTION C V1 FOUNDATION ACCEPTED / V2 IMPLEMENTATION CANDIDATE REJECTED / NARROW CORRECTION NEXT**
+**Status: OPTION C V1 FOUNDATION ACCEPTED / V2 CORRECTED IMPLEMENTATION CANDIDATE BUILT / FRESH INDEPENDENT REVIEW NEXT**
 
 Repeat Phases 4–6 for additional capability classes and versions:
 
@@ -356,6 +356,8 @@ V2 replaces the v1 caller-selected measurement-definition establishment path wit
 The implementation candidate adds comparison-manifest v2, comparison-dimension-record v2, and comparison-review v2 as Draft 2020-12 schemas at version `2.0.0`, while the existing public comparison entry path dispatches explicitly between frozen v1 and v2. V2 construction sources are keyed by globally unique exact `source_ref`; derivation occurrences use `DERIVATION_SOURCE:<normalized exact repository-relative artifact_ref>` and retain repeated native IDs and equal bytes as distinct occurrences. Method-specific deterministic bindings prohibit caller-selected measurements for complete strict-evidence coverage. Synthetic controls exercise source/path/hash/status failures, cross-version rejection, non-vacuity, multiplicity, result independence, diagnostic/failure occurrence semantics, and population separation. A read-only Qwen witness resolves 36 + 36 exact expectation-match measurements into 72 unique source occurrences containing 36 repeated native derivation IDs and equal 36-item native definition multisets. It creates no production package, class, review, view, or result and executes no model.
 
 Independent review at `references/phase7-v2-implementation-review.md` rejects candidate `f4d348da87be4097762590bd90d5b389b9a159d2` on two bounded decision mismatches. The resolver validates the locator string itself before history-relative resolution, rejecting a governed `../sibling/derivation.json` locator whose resolved repository path is canonical and in bounds. The v2 source-freeze path validates deterministic `source_ref` before native schema/status, byte/hash, and loaded native-ID checks rather than after them. The next gate is a narrow serialized correction with fires-controls for both defects, followed by fresh independent review. Production preflight and human-review preparation remain blocked.
+
+The corrected v2 implementation candidate now preserves the exact native locator and validates only the normalized history-relative resolved repository path. A full-package witness accepts `../sibling/derivation.json` from `records/revision-1/history.json` as exact occurrence `records/sibling/derivation.json`, while a resolved repository escape and prohibited resolved filesystem forms fail closed. Source-freeze controls prove native schema, derivation status inheritance, exact hash, loaded native identity, and deterministic occurrence identity are checked in that order before indexing. Accepted v1 and the rejection record remain unchanged. Fresh independent v2 implementation review is next; production preflight, human-review preparation, real comparison construction, and all downstream authority remain blocked.
 
 Comparisons may report dimensions such as:
 
@@ -487,7 +489,7 @@ Phase 3  Evaluation harness             COMPLETE
 Phase 4  First capability acquisition   COMPLETE
 Phase 5  Pilot experiment               COMPLETE — CALIBRATION STOPPING CRITERION SATISFIED
 Phase 6  First dossier                  COMPLETE — FIRST DURABLE DOSSIER ACCEPTED
-Phase 7  Comparative program            V1 ACCEPTED / V2 CANDIDATE REJECTED / NARROW CORRECTION NEXT  ← WE ARE HERE
+Phase 7  Comparative program            V1 ACCEPTED / V2 CORRECTED CANDIDATE BUILT / FRESH REVIEW NEXT  ← WE ARE HERE
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
 Phase 9  Integration proposal           GATED
 Phase 10 Governed admission             GATED / NOT FOUNDRY AUTHORITY
@@ -520,7 +522,7 @@ Independent review accepts `53d758cc00754ff461f2ca63a78af5df3fb8f0a2` as the Pha
 
 The first production question and exact population are selected: strict exact-interface observations across Qwen3-4B `PRIMARY_NON_THINKING` histories `EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@1` and `@2`, represented as one capability with two exact history/profile members on the shared 18-case corpus. The weak anchor is excluded only from this population; its future role remains unresolved. No comparison class, package, review attestation, generated view, aggregate, standing, or integration authority exists.
 
-That preflight confirms 72 intended native strict bindings but finds Option-C v1 representation-insufficient for this production population. Thirty-six native derivation IDs collide across two exact history-relative locations that v1 cannot simultaneously freeze, and the measurement-definition requirement can bind one representative measurement per member without proving coverage over the remaining strict evidence. The v2 candidate preserves the locator/occurrence/native-ID distinction and complete admitted strict-evidence coverage, but independent review requires a narrow locator-normalization and source-freeze-order correction before acceptance. Accepted v1 remains unchanged. Human-review packet construction stays blocked until the corrected candidate is independently accepted and this population passes a renewed preflight; no comparison class or real package is authorized.
+That preflight confirms 72 intended native strict bindings but finds Option-C v1 representation-insufficient for this production population. Thirty-six native derivation IDs collide across two exact history-relative locations that v1 cannot simultaneously freeze, and the measurement-definition requirement can bind one representative measurement per member without proving coverage over the remaining strict evidence. The corrected v2 candidate preserves the locator/occurrence/native-ID distinction and complete admitted strict-evidence coverage, resolves native locators before canonical path validation, and enforces the governed source schema/status/hash/native-ID/occurrence-ID order; fresh independent implementation review remains required before acceptance. Accepted v1 remains unchanged. Human-review packet construction stays blocked until the corrected candidate is independently accepted and this population passes a renewed preflight; no comparison class or real package is authorized.
 
 ## Open decisions carried forward
 
