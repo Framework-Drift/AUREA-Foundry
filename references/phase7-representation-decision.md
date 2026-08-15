@@ -1,6 +1,6 @@
 # Phase 7 durable representation decision
 
-**Status:** ARCHITECT / REVIEWER DECISION — IMPLEMENTED / INDEPENDENT IMPLEMENTATION REVIEW PENDING
+**Status:** ARCHITECT / REVIEWER DECISION — IMPLEMENTED / CORRECTIVE REVIEW REQUIRED
 
 **Lane:** `SCHEMA_FOUNDATION`
 
@@ -142,3 +142,12 @@ versioned Draft 2020-12 schemas, a narrow deterministic composition validator,
 and a synthetic four-class fixture package with deliberate fires-controls. This
 status update does not review or accept the implementation and does not
 authorize a real comparison record or generated view.
+
+Independent review of the first implementation found two blockers: direct
+comparability did not require complete accepted-requirement accounting, and
+source labels plus deterministic requirement claims were not proven from their
+exact bound bytes. The corrective implementation now requires all ten accepted
+requirements for `DIRECTLY_COMPARABLE`, explicit `NOT_APPLICABLE` accounting,
+source-byte `record_ref` identity, and exact per-member JSON fact equality for
+deterministic establishment. These corrections remain review-required and do
+not make the implementation independently accepted.

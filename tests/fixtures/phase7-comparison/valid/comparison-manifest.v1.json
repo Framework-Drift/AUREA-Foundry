@@ -32,13 +32,13 @@
       "source_kind": "EXPERIMENT_HISTORY",
       "record_ref": "EXP-SYNTH-A@1",
       "artifact_ref": "tests/fixtures/phase7-comparison/valid/sources/history-a.json",
-      "sha256": "54f0a6635479a748318e9cdf188b66c883d1759b3fc170f20c87f9b439e9f6c8"
+      "sha256": "a3964fa46826a1cb327e9e1e950e876ba3d023d50cc4ae3e3cad8ec4e5aeb4fa"
     },
     {
       "source_kind": "EXPERIMENT_HISTORY",
       "record_ref": "EXP-SYNTH-B@1",
       "artifact_ref": "tests/fixtures/phase7-comparison/valid/sources/history-b.json",
-      "sha256": "6284e6bbfc9f62e782d3c92893cdbb6653e28f5754356abdf11421b3efd30f0c"
+      "sha256": "71f23f1347a1768f30a4be7807de2b54b7039c35b1f944a54e877636fa70ef03"
     },
     {
       "source_kind": "DERIVATION_CHAIN",
@@ -68,13 +68,13 @@
       "dimension_id": "DIM-SYNTH-DIRECT",
       "revision": 1,
       "artifact_ref": "tests/fixtures/phase7-comparison/valid/dimensions/direct.v1.json",
-      "sha256": "fbe72ae3ec94361eeba0600af5ab187ceee8787171fcbaa32d4a8ebcdca76b93"
+      "sha256": "9608bd20850974f07476c0c3ef7e482c001164d2b3e8ddfb97cc62da2be2ad5d"
     },
     {
       "dimension_id": "DIM-SYNTH-CONTEXTUAL",
       "revision": 1,
       "artifact_ref": "tests/fixtures/phase7-comparison/valid/dimensions/contextual.v1.json",
-      "sha256": "9586ac439adbd6bf775107550d0d419861d09b3bc8026f9e6dececa728f5a372"
+      "sha256": "ad6b3a05fbab2df7e43e1d0886b9192576f6eaf3785b330fea6723eac3187016"
     },
     {
       "dimension_id": "DIM-SYNTH-NOT-COMPARABLE",

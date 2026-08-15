@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import copy
 import json
+import shutil
+import tempfile
 import unittest
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +15,7 @@ from jsonschema import Draft202012Validator
 from jsonschema.exceptions import ValidationError
 
 from src.aurea_foundry.comparison import (
+    COMPARABILITY_REQUIREMENTS,
     ComparisonValidationError,
     artifact_json_bytes,
     load_and_validate_comparison_package,
@@ -22,17 +26,51 @@ from src.aurea_foundry.comparison import (
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_REF = "tests/fixtures/phase7-comparison/valid/comparison-manifest.v1.json"
+FIXTURE_ROOT_REF = "tests/fixtures/phase7-comparison/valid"
 
 
-def _load_fixture() -> tuple[dict[str, Any], dict[str, tuple[bytes, dict[str, Any]]]]:
-    manifest_path = REPOSITORY_ROOT / MANIFEST_REF
+def _load_fixture(
+    repository_root: Path = REPOSITORY_ROOT,
+) -> tuple[dict[str, Any], dict[str, tuple[bytes, dict[str, Any]]]]:
+    manifest_path = repository_root / MANIFEST_REF
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     records = {}
     for reference in manifest["dimension_record_refs"]:
-        path = REPOSITORY_ROOT / reference["artifact_ref"]
+        path = repository_root / reference["artifact_ref"]
         raw = path.read_bytes()
         records[reference["artifact_ref"]] = (raw, json.loads(raw))
     return manifest, records
+
+
+@contextmanager
+def _copied_fixture_repository():
+    with tempfile.TemporaryDirectory() as temporary_directory:
+        root = Path(temporary_directory)
+        (root / "schemas").mkdir()
+        for filename in (
+            "comparison-manifest.v1.schema.json",
+            "comparison-dimension-record.v1.schema.json",
+        ):
+            shutil.copy2(REPOSITORY_ROOT / "schemas" / filename, root / "schemas")
+        destination = root / FIXTURE_ROOT_REF
+        destination.parent.mkdir(parents=True)
+        shutil.copytree(REPOSITORY_ROOT / FIXTURE_ROOT_REF, destination)
+        yield root
+
+
+def _rewrite_source(
+    repository_root: Path,
+    manifest: dict[str, Any],
+    record_ref: str,
+    document: dict[str, Any],
+) -> None:
+    source = next(
+        item for item in manifest["construction_sources"]
+        if item["record_ref"] == record_ref
+    )
+    raw = artifact_json_bytes(document)
+    (repository_root / source["artifact_ref"]).write_bytes(raw)
+    source["sha256"] = sha256_bytes(raw)
 
 
 def _replace_dimension(
@@ -72,9 +110,10 @@ class Phase7ComparisonRepresentationTests(unittest.TestCase):
         self,
         manifest: dict[str, Any],
         records: dict[str, tuple[bytes, dict[str, Any]]],
+        repository_root: Path = REPOSITORY_ROOT,
     ) -> list[dict[str, Any]]:
         return validate_comparison_records(
-            REPOSITORY_ROOT, MANIFEST_REF, manifest, records
+            repository_root, MANIFEST_REF, manifest, records
         )
 
     def test_synthetic_package_is_exact_source_bound_and_ordered(self) -> None:
@@ -241,6 +280,169 @@ class Phase7ComparisonRepresentationTests(unittest.TestCase):
         with self.assertRaises(ComparisonValidationError):
             self.validate(manifest, records)
 
+        manifest, records = _load_fixture()
+        dimension = copy.deepcopy(list(records.values())[1][1])
+        dimension["comparability"].update(
+            {
+                "basis_kind": "DETERMINISTIC_REQUIREMENT_CHECK",
+                "authority": "FOUNDRY_DETERMINISTIC_VALIDATOR",
+                "inherited_epistemic_status": "SOURCE_DERIVED",
+            }
+        )
+        _replace_dimension(manifest, records, 1, dimension)
+        with self.assertRaises(ComparisonValidationError):
+            self.validate(manifest, records)
+
+    def test_independent_interpretive_establishment_path_remains_valid(self) -> None:
+        _, dimensions = load_and_validate_comparison_package(
+            REPOSITORY_ROOT, MANIFEST_REF
+        )
+        contextual = dimensions[1]
+        reviewed = next(
+            requirement
+            for requirement in contextual["comparability"]["requirements_checked"]
+            if requirement["requirement_id"] == "CANDIDATE_VISIBLE_INTERFACE"
+        )
+        self.assertEqual(reviewed["status"], "ESTABLISHED")
+        self.assertNotIn("deterministic_check", reviewed)
+        self.assertEqual(
+            contextual["comparability"]["basis_kind"],
+            "INDEPENDENT_INTERPRETIVE_REVIEW",
+        )
+
+    def test_direct_requirement_accounting_is_complete_and_explicit(self) -> None:
+        manifest, records = _load_fixture()
+        dimension = copy.deepcopy(list(records.values())[0][1])
+        requirements = dimension["comparability"]["requirements_checked"]
+        schema_requirements = set(
+            self.validators["comparison_dimension_record"].schema["$defs"][
+                "requirement_check"
+            ]["properties"]["requirement_id"]["enum"]
+        )
+        self.assertEqual(schema_requirements, COMPARABILITY_REQUIREMENTS)
+        self.assertEqual(
+            {requirement["requirement_id"] for requirement in requirements},
+            COMPARABILITY_REQUIREMENTS,
+        )
+
+        requirements.pop(0)
+        _replace_dimension(manifest, records, 0, dimension)
+        with self.assertRaises((ValidationError, ComparisonValidationError)):
+            self.validate(manifest, records)
+
+        manifest, records = _load_fixture()
+        dimension = copy.deepcopy(list(records.values())[0][1])
+        requirements = dimension["comparability"]["requirements_checked"]
+        explicit_non_applicable = next(
+            requirement
+            for requirement in requirements
+            if requirement["requirement_id"] == "ATTEMPT_AND_REPEATABILITY_SCOPE"
+        )
+        explicit_non_applicable.update(
+            {
+                "status": "NOT_APPLICABLE",
+                "reason": (
+                    "This synthetic copy declares no repeatability comparison; "
+                    "the exclusion is explicit rather than inferred from omission."
+                ),
+                "source_refs": [],
+            }
+        )
+        explicit_non_applicable.pop("deterministic_check")
+        _replace_dimension(manifest, records, 0, dimension)
+        self.validate(manifest, records)
+
+        requirements.remove(explicit_non_applicable)
+        _replace_dimension(manifest, records, 0, dimension)
+        with self.assertRaises((ValidationError, ComparisonValidationError)):
+            self.validate(manifest, records)
+
+    def test_source_record_identity_is_proved_from_exact_bound_bytes(self) -> None:
+        with _copied_fixture_repository() as repository_root:
+            manifest, records = _load_fixture(repository_root)
+            source = next(
+                item for item in manifest["construction_sources"]
+                if item["record_ref"] == "CAP-SYNTH-A"
+            )
+            document = json.loads(
+                (repository_root / source["artifact_ref"]).read_text(encoding="utf-8")
+            )
+            document["record_ref"] = "CAP-SYNTH-RELABELLED"
+            _rewrite_source(repository_root, manifest, "CAP-SYNTH-A", document)
+            with self.assertRaisesRegex(
+                ComparisonValidationError, "record identity mismatch"
+            ):
+                self.validate(manifest, records, repository_root)
+
+    def test_rehashed_population_and_measurement_fact_changes_refuse_direct(self) -> None:
+        mutations = (
+            ("POPULATION_AND_DENOMINATOR", "denominator", 3),
+            ("MEASUREMENT_DEFINITION_AND_UNITS", "unit", "ratio"),
+        )
+        for requirement_id, field, changed_value in mutations:
+            with self.subTest(requirement=requirement_id):
+                with _copied_fixture_repository() as repository_root:
+                    manifest, records = _load_fixture(repository_root)
+                    source = next(
+                        item for item in manifest["construction_sources"]
+                        if item["record_ref"] == "EXP-SYNTH-B@1"
+                    )
+                    document = json.loads(
+                        (repository_root / source["artifact_ref"]).read_text(
+                            encoding="utf-8"
+                        )
+                    )
+                    document["comparison_facts"][requirement_id]["value"][field] = (
+                        changed_value
+                    )
+                    _rewrite_source(
+                        repository_root, manifest, "EXP-SYNTH-B@1", document
+                    )
+                    with self.assertRaisesRegex(
+                        ComparisonValidationError, "evidence values differ"
+                    ):
+                        self.validate(manifest, records, repository_root)
+
+    def test_deterministic_claim_requires_supported_fact_in_bound_source(self) -> None:
+        with _copied_fixture_repository() as repository_root:
+            manifest, records = _load_fixture(repository_root)
+            source = next(
+                item for item in manifest["construction_sources"]
+                if item["record_ref"] == "EXP-SYNTH-B@1"
+            )
+            document = json.loads(
+                (repository_root / source["artifact_ref"]).read_text(encoding="utf-8")
+            )
+            del document["comparison_facts"]["SCORING_AND_ASSESSMENT"]
+            _rewrite_source(repository_root, manifest, "EXP-SYNTH-B@1", document)
+            with self.assertRaisesRegex(
+                ComparisonValidationError, "pointer does not resolve"
+            ):
+                self.validate(manifest, records, repository_root)
+
+    def test_interpretive_fact_cannot_be_presented_as_deterministic(self) -> None:
+        with _copied_fixture_repository() as repository_root:
+            manifest, records = _load_fixture(repository_root)
+            for record_ref in ("EXP-SYNTH-A@1", "EXP-SYNTH-B@1"):
+                source = next(
+                    item for item in manifest["construction_sources"]
+                    if item["record_ref"] == record_ref
+                )
+                document = json.loads(
+                    (repository_root / source["artifact_ref"]).read_text(
+                        encoding="utf-8"
+                    )
+                )
+                document["comparison_facts"]["CANDIDATE_VISIBLE_INTERFACE"][
+                    "grounding"
+                ] = "INTERPRETIVE_ASSERTION"
+                _rewrite_source(repository_root, manifest, record_ref, document)
+            with self.assertRaisesRegex(
+                ComparisonValidationError,
+                "interpretive evidence cannot establish a deterministic requirement",
+            ):
+                self.validate(manifest, records, repository_root)
+
     def test_direct_classification_requires_all_checks_established(self) -> None:
         manifest, records = _load_fixture()
         dimension = copy.deepcopy(list(records.values())[0][1])
@@ -248,7 +450,7 @@ class Phase7ComparisonRepresentationTests(unittest.TestCase):
             "NOT_ESTABLISHED"
         )
         _replace_dimension(manifest, records, 0, dimension)
-        with self.assertRaises(ComparisonValidationError):
+        with self.assertRaises((ValidationError, ComparisonValidationError)):
             self.validate(manifest, records)
 
 

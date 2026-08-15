@@ -205,14 +205,114 @@
           "enum": [
             "ESTABLISHED",
             "NOT_ESTABLISHED",
-            "NOT_DETERMINABLE_FROM_RECORD"
+            "NOT_DETERMINABLE_FROM_RECORD",
+            "NOT_APPLICABLE"
           ]
         },
         "reason": {
           "$ref": "#/$defs/nonempty_string"
         },
         "source_refs": {
-          "$ref": "#/$defs/nonempty_unique_refs"
+          "$ref": "#/$defs/unique_refs"
+        },
+        "deterministic_check": {
+          "$ref": "#/$defs/deterministic_requirement_check"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NOT_APPLICABLE"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source_refs": {
+                "maxItems": 0
+              }
+            },
+            "not": {
+              "required": [
+                "deterministic_check"
+              ]
+            }
+          },
+          "else": {
+            "properties": {
+              "source_refs": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "NOT_ESTABLISHED",
+                  "NOT_DETERMINABLE_FROM_RECORD"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "deterministic_check"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "deterministic_requirement_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "evidence_bindings"
+      ],
+      "properties": {
+        "method": {
+          "const": "EXACT_BOUND_JSON_FACT_EQUALITY"
+        },
+        "evidence_bindings": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/deterministic_evidence_binding"
+          }
+        }
+      }
+    },
+    "deterministic_evidence_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "member_ref",
+        "source_ref",
+        "json_pointer"
+      ],
+      "properties": {
+        "member_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "source_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "json_pointer": {
+          "type": "string",
+          "pattern": "^/"
         }
       }
     },
@@ -315,6 +415,26 @@
               },
               "inherited_epistemic_status": {
                 "const": "INTERPRETIVE"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "const": "DIRECTLY_COMPARABLE"
+              }
+            },
+            "required": [
+              "classification"
+            ]
+          },
+          "then": {
+            "properties": {
+              "requirements_checked": {
+                "minItems": 10,
+                "maxItems": 10
               }
             }
           }

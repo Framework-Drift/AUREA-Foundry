@@ -34,6 +34,12 @@
         "status": "NOT_ESTABLISHED",
         "reason": "The synthetic profiles are intentionally different.",
         "source_refs": ["PROFILE-SYNTH-A", "PROFILE-SYNTH-B"]
+      },
+      {
+        "requirement_id": "CANDIDATE_VISIBLE_INTERFACE",
+        "status": "ESTABLISHED",
+        "reason": "The exact independent-review source accepts fixture-only interpretive interface equivalence.",
+        "source_refs": ["REVIEW-SYNTH-CONTEXT-001"]
       }
     ],
     "reasons": ["The diagnostic can provide context but cannot establish strict equivalence."],

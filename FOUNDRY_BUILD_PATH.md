@@ -318,7 +318,7 @@ A reviewer can reconstruct what was tested, what failed, what remains unknown, a
 
 # Phase 7 — Comparative capability program
 
-**Status: OPTION C SELECTED / REPRESENTATION FOUNDATION IMPLEMENTED / INDEPENDENT REVIEW NEXT**
+**Status: OPTION C SELECTED / REPRESENTATION FOUNDATION IMPLEMENTED / CORRECTIVE REVIEW REQUIRED**
 
 Repeat Phases 4–6 for additional capability classes and versions:
 
@@ -333,7 +333,9 @@ Independent review accepts commit `53d758cc00754ff461f2ca63a78af5df3fb8f0a2` as 
 
 The accepted foundation preserves strict-versus-diagnostic separation, diagnostics with provenance and inherited epistemic status but no standing, execution stage separate from causal attribution, explicit unavailable attribution, and exclusion of procedure or infrastructure failures from candidate-performance denominators unless durable evidence supports candidate attribution. Comparison remains multidimensional and source-, provenance-, and derivation-bound; it creates no total ordering, score, ranking, winner, admission, trust, arbitration or corroboration weight, collapse pressure, integration authorization, schema, engine, or execution authorization.
 
-The architect/reviewer decision dated 2026-08-14 selects Option C: a small source-bound comparison manifest, independent typed dimension records, and deterministic generated views later. The initial implementation provides versioned Draft 2020-12 manifest and dimension-record schemas, exact construction-source and dimension byte binding, narrow cross-record composition validation, and synthetic fixtures spanning all four accepted comparability classes. It structurally excludes v1 aggregates and authority-bearing score, rank, winner, trust, standing, admission, integration, and automatic role/consumer fields. Independent implementation review is next; no real comparison package or generated view is authorized by this builder checkpoint.
+The architect/reviewer decision dated 2026-08-14 selects Option C: a small source-bound comparison manifest, independent typed dimension records, and deterministic generated views later. The implementation provides versioned Draft 2020-12 manifest and dimension-record schemas, exact construction-source and dimension byte binding, narrow cross-record composition validation, and synthetic fixtures spanning all four accepted comparability classes. It structurally excludes v1 aggregates and authority-bearing score, rank, winner, trust, standing, admission, integration, and automatic role/consumer fields. Independent review found two blockers in the first implementation; the corrective implementation described below requires independent corrective review. No real comparison package or generated view is authorized by this builder checkpoint.
+
+`DIRECTLY_COMPARABLE` now requires exact, duplicate-free accounting for all ten accepted direct-comparability requirements. Every applicable requirement must be `ESTABLISHED`; a genuinely excluded requirement must be explicit `NOT_APPLICABLE` with a reason and no establishment evidence. Deterministically established requirements bind every population member to a closed requirement-specific fact inside exact hashed source bytes and require exact JSON value equality. Every construction source must prove the manifest's `record_ref` from its own supported v1 JSON identity. Missing facts, relabeled sources, rehashed population or measurement drift, and interpretive facts presented as deterministic all fail closed.
 
 The implementation preserves strict evidence separately from derived diagnostics, exact diagnostic algorithm and derivation provenance, inherited epistemic status, explicit unavailable evidence, and execution stage separately from causal attribution. It refuses candidate-authored comparability authority and requires independently reviewed interpretive equivalence to remain explicit rather than being upgraded by later deterministic processing. Manifest context does not require a proposed consumer or role when none exists.
 
@@ -469,7 +471,7 @@ Phase 3  Evaluation harness             COMPLETE
 Phase 4  First capability acquisition   COMPLETE
 Phase 5  Pilot experiment               COMPLETE — CALIBRATION STOPPING CRITERION SATISFIED
 Phase 6  First dossier                  COMPLETE — FIRST DURABLE DOSSIER ACCEPTED
-Phase 7  Comparative program            OPTION C IMPLEMENTED / INDEPENDENT REVIEW NEXT  ← WE ARE HERE
+Phase 7  Comparative program            OPTION C IMPLEMENTED / CORRECTIVE REVIEW REQUIRED  ← WE ARE HERE
 Phase 8  AUREA adversarial cases        PLANNED, SEPARATE TRACK
 Phase 9  Integration proposal           GATED
 Phase 10 Governed admission             GATED / NOT FOUNDRY AUTHORITY
@@ -498,7 +500,7 @@ Independent review accepted this representation correction at `e4d3e635b0e2efd6d
 
 Phase 6 is complete at the independently accepted first-dossier baseline. The accepted dossier remains evidence without standing, admission, consumer selection, integration authorization, or model-directed egress.
 
-Independent review accepts `53d758cc00754ff461f2ca63a78af5df3fb8f0a2` as the Phase-7 comparative-surface foundation. The later architect/reviewer decision selects Option C, and the current builder pass implements its initial comparison-manifest schema, dimension-record schema, deterministic source/composition validation, and synthetic fires-controls. That implementation still requires independent review. No real comparison record, generated view, new capability, experiment, dossier, weak-anchor peer status, Phase-8 work, or Phase-9 work is selected or authorized by this checkpoint.
+Independent review accepts `53d758cc00754ff461f2ca63a78af5df3fb8f0a2` as the Phase-7 comparative-surface foundation. The later architect/reviewer decision selects Option C. Independent implementation review then found complete-requirement-accounting and source-grounding blockers; the current corrective pass implements those controls without creating a real comparison. Corrective review remains required. No real comparison record, generated view, new capability, experiment, dossier, weak-anchor peer status, Phase-8 work, or Phase-9 work is selected or authorized by this checkpoint.
 
 ## Open decisions carried forward
 

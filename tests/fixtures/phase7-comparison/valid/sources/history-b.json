@@ -1,5 +1,72 @@
 {
   "fixture_kind": "SYNTHETIC_EXPERIMENT_HISTORY",
   "record_ref": "EXP-SYNTH-B@1",
-  "profile_ref": "PROFILE-SYNTH-B"
+  "profile_ref": "PROFILE-SYNTH-B",
+  "comparison_facts": {
+    "CORPUS_AND_CASE_REVISIONS": {
+      "requirement_id": "CORPUS_AND_CASE_REVISIONS",
+      "grounding": "DETERMINISTIC_RECORDED_FACT",
+      "value": {
+        "corpus_ref": "CORPUS-SYNTH@1",
+        "case_refs": ["CASE-SYNTH-001@1", "CASE-SYNTH-002@1"]
+      }
+    },
+    "EXPECTED_OUTCOME_DEFINITIONS": {
+      "requirement_id": "EXPECTED_OUTCOME_DEFINITIONS",
+      "grounding": "DETERMINISTIC_RECORDED_FACT",
+      "value": {"expectation_contract_ref": "EXPECT-SYNTH@1"}
+    },
+    "POPULATION_AND_DENOMINATOR": {
+      "requirement_id": "POPULATION_AND_DENOMINATOR",
+      "grounding": "DETERMINISTIC_RECORDED_FACT",
+      "value": {
+        "population_id": "POP-SYNTH-SEED-001",
+        "case_refs": ["CASE-SYNTH-001@1", "CASE-SYNTH-002@1"],
+        "denominator": 2,
+        "exclusions": []
+      }
+    },
+    "CANDIDATE_VISIBLE_INTERFACE": {
+      "requirement_id": "CANDIDATE_VISIBLE_INTERFACE",
+      "grounding": "DETERMINISTIC_RECORDED_FACT",
+      "value": {"interface_contract_ref": "INTERFACE-SYNTH@1"}
+    },
+    "SCORING_AND_ASSESSMENT": {
+      "requirement_id": "SCORING_AND_ASSESSMENT",
+      "grounding": "DETERMINISTIC_RECORDED_FACT",
+      "value": {"assessment_contract_ref": "ASSESS-SYNTH@1"}
+    },
+    "EXECUTION_PROFILE_SEMANTICS": {
+      "requirement_id": "EXECUTION_PROFILE_SEMANTICS",
+      "grounding": "DETERMINISTIC_RECORDED_FACT",
+      "value": {"profile_semantics_ref": "PROFILE-SEMANTICS-SYNTH@1"}
+    },
+    "ATTEMPT_AND_REPEATABILITY_SCOPE": {
+      "requirement_id": "ATTEMPT_AND_REPEATABILITY_SCOPE",
+      "grounding": "DETERMINISTIC_RECORDED_FACT",
+      "value": {"attempts": [1], "repeatability_scope": "SINGLE_ATTEMPT"}
+    },
+    "MEASUREMENT_DEFINITION_AND_UNITS": {
+      "requirement_id": "MEASUREMENT_DEFINITION_AND_UNITS",
+      "grounding": "DETERMINISTIC_RECORDED_FACT",
+      "value": {
+        "definition_ref": "MEASURE-SYNTH@1",
+        "measurement_name": "synthetic exact matches",
+        "unit": "count"
+      }
+    },
+    "FAILURE_ABSTENTION_AND_MISSINGNESS_TREATMENT": {
+      "requirement_id": "FAILURE_ABSTENTION_AND_MISSINGNESS_TREATMENT",
+      "grounding": "DETERMINISTIC_RECORDED_FACT",
+      "value": {"treatment_contract_ref": "FAILURE-MISSING-SYNTH@1"}
+    },
+    "RECONSTRUCTABLE_PROVENANCE": {
+      "requirement_id": "RECONSTRUCTABLE_PROVENANCE",
+      "grounding": "DETERMINISTIC_RECORDED_FACT",
+      "value": {
+        "identity_mechanism": "record_ref_plus_sha256",
+        "lineage_complete": true
+      }
+    }
+  }
 }

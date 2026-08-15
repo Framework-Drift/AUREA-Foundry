@@ -22,6 +22,20 @@ COMPARISON_SCHEMA_FILES = {
     "comparison_dimension_record": "comparison-dimension-record.v1.schema.json",
     "comparison_manifest": "comparison-manifest.v1.schema.json",
 }
+COMPARABILITY_REQUIREMENTS = frozenset(
+    {
+        "CORPUS_AND_CASE_REVISIONS",
+        "EXPECTED_OUTCOME_DEFINITIONS",
+        "POPULATION_AND_DENOMINATOR",
+        "CANDIDATE_VISIBLE_INTERFACE",
+        "SCORING_AND_ASSESSMENT",
+        "EXECUTION_PROFILE_SEMANTICS",
+        "ATTEMPT_AND_REPEATABILITY_SCOPE",
+        "MEASUREMENT_DEFINITION_AND_UNITS",
+        "FAILURE_ABSTENTION_AND_MISSINGNESS_TREATMENT",
+        "RECONSTRUCTABLE_PROVENANCE",
+    }
+)
 
 
 class ComparisonValidationError(AssertionError):
@@ -74,22 +88,46 @@ def _comparison_validators(
     return validators
 
 
-def _validate_source_freeze(repository_root: Path, manifest: dict[str, Any]) -> None:
+def _validate_source_freeze(
+    repository_root: Path, manifest: dict[str, Any]
+) -> dict[str, dict[str, Any]]:
     sources = manifest["construction_sources"]
     record_refs = [source["record_ref"] for source in sources]
     artifact_refs = [source["artifact_ref"] for source in sources]
     _require_unique(record_refs, "construction source record reference")
     _require_unique(artifact_refs, "construction source artifact reference")
+    source_documents = {}
     for source in sources:
         path = _artifact_path(repository_root, source["artifact_ref"])
         if not path.is_file():
             raise ComparisonValidationError(
                 f"missing construction source: {source['artifact_ref']}"
             )
-        if sha256_bytes(path.read_bytes()) != source["sha256"]:
+        raw_bytes = path.read_bytes()
+        if sha256_bytes(raw_bytes) != source["sha256"]:
             raise ComparisonValidationError(
                 f"construction source byte identity mismatch: {source['artifact_ref']}"
             )
+        try:
+            document = json.loads(raw_bytes)
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ComparisonValidationError(
+                f"construction source has no supported v1 JSON identity: "
+                f"{source['artifact_ref']}"
+            ) from exc
+        if not isinstance(document, dict) or not isinstance(
+            document.get("record_ref"), str
+        ):
+            raise ComparisonValidationError(
+                f"construction source has no supported v1 record_ref identity: "
+                f"{source['artifact_ref']}"
+            )
+        if document["record_ref"] != source["record_ref"]:
+            raise ComparisonValidationError(
+                f"construction source record identity mismatch: "
+                f"{source['artifact_ref']}"
+            )
+        source_documents[source["record_ref"]] = document
     for source_kind, list_name in LAYER_LISTS.items():
         expected = [
             source["record_ref"]
@@ -100,10 +138,118 @@ def _validate_source_freeze(repository_root: Path, manifest: dict[str, Any]) -> 
             raise ComparisonValidationError(
                 f"{list_name} differs from the ordered construction-source layer"
             )
+    return source_documents
+
+
+def _json_pointer(document: Any, pointer: str) -> Any:
+    if not pointer.startswith("/"):
+        raise ComparisonValidationError(
+            f"deterministic evidence pointer is not absolute: {pointer}"
+        )
+    current = document
+    for encoded_token in pointer[1:].split("/"):
+        token = encoded_token.replace("~1", "/").replace("~0", "~")
+        if isinstance(current, dict) and token in current:
+            current = current[token]
+        elif isinstance(current, list) and token.isdigit():
+            index = int(token)
+            if index >= len(current):
+                raise ComparisonValidationError(
+                    f"deterministic evidence pointer does not resolve: {pointer}"
+                )
+            current = current[index]
+        else:
+            raise ComparisonValidationError(
+                f"deterministic evidence pointer does not resolve: {pointer}"
+            )
+    return current
+
+
+def _canonical_json(value: Any) -> bytes:
+    return json.dumps(
+        value, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+
+
+def _validate_deterministic_requirement(
+    requirement: dict[str, Any],
+    members: list[dict[str, Any]],
+    source_documents: dict[str, dict[str, Any]],
+) -> None:
+    check = requirement.get("deterministic_check")
+    if check is None:
+        raise ComparisonValidationError(
+            f"deterministically established requirement lacks an exact check: "
+            f"{requirement['requirement_id']}"
+        )
+    bindings = check["evidence_bindings"]
+    member_ids = [binding["member_ref"] for binding in bindings]
+    expected_member_ids = [member["member_id"] for member in members]
+    if len(member_ids) != len(set(member_ids)) or set(member_ids) != set(
+        expected_member_ids
+    ):
+        raise ComparisonValidationError(
+            f"deterministic requirement does not bind every population member exactly "
+            f"once: {requirement['requirement_id']}"
+        )
+    binding_sources = [binding["source_ref"] for binding in bindings]
+    if len(binding_sources) != len(set(binding_sources)):
+        raise ComparisonValidationError(
+            f"deterministic requirement reuses one source for multiple members: "
+            f"{requirement['requirement_id']}"
+        )
+    if set(binding_sources) != set(requirement["source_refs"]):
+        raise ComparisonValidationError(
+            f"deterministic requirement sources differ from its evidence bindings: "
+            f"{requirement['requirement_id']}"
+        )
+
+    members_by_id = {member["member_id"]: member for member in members}
+    values = []
+    for binding in bindings:
+        member = members_by_id[binding["member_ref"]]
+        permitted_sources = {
+            member["capability_ref"],
+            member["execution_profile_ref"],
+            *member["experiment_history_refs"],
+        }
+        if "dossier_ref" in member:
+            permitted_sources.add(member["dossier_ref"])
+        source_ref = binding["source_ref"]
+        if source_ref not in permitted_sources:
+            raise ComparisonValidationError(
+                f"deterministic evidence is not bound to its population member: "
+                f"{requirement['requirement_id']}"
+            )
+        document = source_documents[source_ref]
+        fact = _json_pointer(document, binding["json_pointer"])
+        expected_fact_keys = {"requirement_id", "grounding", "value"}
+        if not isinstance(fact, dict) or set(fact) != expected_fact_keys:
+            raise ComparisonValidationError(
+                f"deterministic evidence is not a closed comparison fact: "
+                f"{requirement['requirement_id']}"
+            )
+        if fact["requirement_id"] != requirement["requirement_id"]:
+            raise ComparisonValidationError(
+                f"deterministic evidence supports a different requirement: "
+                f"{requirement['requirement_id']}"
+            )
+        if fact["grounding"] != "DETERMINISTIC_RECORDED_FACT":
+            raise ComparisonValidationError(
+                f"interpretive evidence cannot establish a deterministic requirement: "
+                f"{requirement['requirement_id']}"
+            )
+        values.append(_canonical_json(fact["value"]))
+    if len(set(values)) != 1:
+        raise ComparisonValidationError(
+            f"deterministic evidence values differ: {requirement['requirement_id']}"
+        )
 
 
 def _validate_dimension_semantics(
-    manifest: dict[str, Any], dimension: dict[str, Any]
+    manifest: dict[str, Any],
+    dimension: dict[str, Any],
+    source_documents: dict[str, dict[str, Any]],
 ) -> None:
     known_sources = {
         source["record_ref"]: source["source_kind"]
@@ -158,18 +304,61 @@ def _validate_dimension_semantics(
     for requirement in comparability["requirements_checked"]:
         _require_subset(
             requirement["source_refs"],
-            dimension_sources,
+            set(comparability["source_refs"]),
             "requirement source reference",
         )
+
+    classification = comparability["classification"]
+    if classification == "DIRECTLY_COMPARABLE" and set(
+        requirement_ids
+    ) != COMPARABILITY_REQUIREMENTS:
+        raise ComparisonValidationError(
+            "direct comparability requires complete accepted-requirement accounting"
+        )
+
+    known_source_kinds = {
+        source["record_ref"]: source["source_kind"]
+        for source in manifest["construction_sources"]
+    }
+    for requirement in comparability["requirements_checked"]:
+        status = requirement["status"]
+        if status == "NOT_APPLICABLE":
+            if requirement["source_refs"] or "deterministic_check" in requirement:
+                raise ComparisonValidationError(
+                    f"non-applicable requirement carries establishment evidence: "
+                    f"{requirement['requirement_id']}"
+                )
+            continue
+        if status != "ESTABLISHED":
+            continue
+        if "deterministic_check" in requirement:
+            _validate_deterministic_requirement(
+                requirement, members, source_documents
+            )
+        elif comparability["basis_kind"] == "INDEPENDENT_INTERPRETIVE_REVIEW":
+            if not any(
+                known_source_kinds[source_ref] == "INDEPENDENT_REVIEW"
+                for source_ref in requirement["source_refs"]
+            ):
+                raise ComparisonValidationError(
+                    f"interpretively established requirement lacks review evidence: "
+                    f"{requirement['requirement_id']}"
+                )
+        else:
+            raise ComparisonValidationError(
+                f"established requirement has no permitted establishment path: "
+                f"{requirement['requirement_id']}"
+            )
 
     statuses = {
         requirement["status"]
         for requirement in comparability["requirements_checked"]
     }
-    classification = comparability["classification"]
-    if classification == "DIRECTLY_COMPARABLE" and statuses != {"ESTABLISHED"}:
+    if classification == "DIRECTLY_COMPARABLE" and not statuses.issubset(
+        {"ESTABLISHED", "NOT_APPLICABLE"}
+    ):
         raise ComparisonValidationError(
-            "direct comparability requires every checked requirement to be established"
+            "direct comparability requires every applicable requirement to be established"
         )
     if classification in {"CONTEXTUAL_ONLY", "NOT_COMPARABLE"} and statuses == {
         "ESTABLISHED"
@@ -271,7 +460,7 @@ def validate_comparison_records(
     repository_root = repository_root.resolve()
     validators = _comparison_validators(repository_root)
     validators["comparison_manifest"].validate(manifest)
-    _validate_source_freeze(repository_root, manifest)
+    source_documents = _validate_source_freeze(repository_root, manifest)
 
     references = manifest["dimension_record_refs"]
     artifact_refs = [reference["artifact_ref"] for reference in references]
@@ -301,7 +490,7 @@ def validate_comparison_records(
             raise ComparisonValidationError("dimension reference revision mismatch")
         if record["parent_comparison"]["manifest_ref"] != manifest_ref:
             raise ComparisonValidationError("dimension parent manifest reference mismatch")
-        _validate_dimension_semantics(manifest, record)
+        _validate_dimension_semantics(manifest, record, source_documents)
         ordered_records.append(record)
     return ordered_records
 
