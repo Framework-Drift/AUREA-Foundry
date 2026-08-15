@@ -84,6 +84,38 @@ Measurements cannot become:
 - Goal authority.
 - Architectural authority.
 
+## Instrument-suspicion rule
+
+A total-floor or total-ceiling result on any measurement surface—`0/N` or `N/N` across a condition, or any result at the exact boundary of what the instrument can express—triggers **INSTRUMENT DOUBT** before any capability conclusion.
+
+A review accepting such a result is incomplete unless it records:
+
+1. which applicable instrument controls were re-run against the same instrument version;
+2. the results of those controls; and
+3. why the instrument remains believed.
+
+Applicable controls include, as appropriate to the measurement surface:
+
+- NULL;
+- ORACLE;
+- WRONG;
+- wrapped;
+- pipeline-path.
+
+A floor or ceiling accepted without that record is an **ACCEPTANCE DEFECT**, not a capability fact.
+
+This rule is procedural only. It:
+
+- does not rescore immutable experiment history;
+- does not reinterpret immutable experiment history;
+- does not reopen immutable experiment history;
+- creates no standing;
+- creates no negative standing;
+- creates no trust, arbitration, or corroboration weight; and
+- creates no capability conclusion by itself.
+
+The motivating Foundry history is Qwen3-4B `PRIMARY_NON_THINKING` revision 1. It recorded a strict total floor of 0/36 and stood as accepted immutable experiment evidence for one review cycle. Later independent inspection found the exact empty Qwen wrapper `<think>\n\n</think>\n\n` in every completed observation. The later forensic census and calibration controls separated strict interface nonconformance from the post-hoc diagnostic surface; the immutable 0/36 history was not rewritten, and the diagnostic did not replace it. This rule exists so a future boundary result triggers instrument suspicion during the accepting review rather than one review cycle later.
+
 ## Derivation rule
 
 Preserve `derivation_chain` whenever outputs pass through generative, interpretive, uncertain, or deterministic stages. A deterministic operation does not remove uncertainty inherited from an upstream predicted or interpretive step.
