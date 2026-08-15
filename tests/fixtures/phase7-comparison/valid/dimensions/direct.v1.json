@@ -39,12 +39,9 @@
       {
         "requirement_id": "POPULATION_AND_DENOMINATOR",
         "status": "ESTABLISHED",
-        "reason": "The fixed native population projection matches without outcome material.",
-        "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
-        "deterministic_check": {"method": "FIXED_NATIVE_REQUIREMENT_PROJECTION_EQUALITY", "evidence_bindings": [
-          {"member_ref": "MEMBER-A", "source_ref": "EXP-SYNTH-A@1"},
-          {"member_ref": "MEMBER-B", "source_ref": "EXP-SYNTH-B@1"}
-        ]}
+        "reason": "An exact human-owned review attests the dimension denominator and exclusion basis.",
+        "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1", "REVIEW-SYNTH-DIRECT-POPULATION-EST@1", "DERIV-SYNTH-INDEPENDENT-REVIEW-001"],
+        "review_attestation_ref": "REVIEW-SYNTH-DIRECT-POPULATION-EST@1"
       },
       {
         "requirement_id": "CANDIDATE_VISIBLE_INTERFACE",
@@ -115,6 +112,7 @@
       "DERIV-SYNTH-RESULT-A-001", "DERIV-SYNTH-RESULT-B-001", "DERIV-SYNTH-DIAGNOSTIC-001",
       "DERIV-SYNTH-INDEPENDENT-REVIEW-001",
       "REVIEW-SYNTH-DIRECT-EXPECTED-EST@1",
+      "REVIEW-SYNTH-DIRECT-POPULATION-EST@1",
       "REVIEW-SYNTH-DIRECT-INTERFACE-EST@1",
       "REVIEW-SYNTH-DIRECT-SCORING-EST@1",
       "REVIEW-SYNTH-DIRECT-TREATMENT-EST@1"
@@ -129,7 +127,8 @@
     "DERIV-SYNTH-RESULT-A-001", "DERIV-SYNTH-RESULT-B-001", "DERIV-SYNTH-DIAGNOSTIC-001",
     "DERIV-SYNTH-INDEPENDENT-REVIEW-001",
     "REVIEW-SYNTH-DIRECT-EXPECTED-EST@1", "REVIEW-SYNTH-DIRECT-INTERFACE-EST@1",
-    "REVIEW-SYNTH-DIRECT-SCORING-EST@1", "REVIEW-SYNTH-DIRECT-TREATMENT-EST@1"
+    "REVIEW-SYNTH-DIRECT-POPULATION-EST@1", "REVIEW-SYNTH-DIRECT-SCORING-EST@1",
+    "REVIEW-SYNTH-DIRECT-TREATMENT-EST@1"
   ],
   "strict_evidence": [
     {
@@ -145,6 +144,7 @@
       "native_measurement": {"source_ref": "EXP-SYNTH-A@1", "measurement_id": "MEAS-SYNTH-EXACT-MATCHES"},
       "source_refs": ["EXP-SYNTH-A@1", "DERIV-SYNTH-RESULT-A-001"],
       "derivation_chain_refs": ["DERIV-SYNTH-RESULT-A-001"],
+      "epistemic_binding": {"binding_kind": "EXACT_NATIVE_TERMINAL_STEP", "native_derivation_chain_ref": "DERIV-SYNTH-RESULT-A-001", "derivation_source_ref": "DERIV-SYNTH-RESULT-A-001", "step_ref": "strict-measurement"},
       "epistemic_status": "OBSERVED"
     },
     {
@@ -160,6 +160,7 @@
       "native_measurement": {"source_ref": "EXP-SYNTH-B@1", "measurement_id": "MEAS-SYNTH-EXACT-MATCHES"},
       "source_refs": ["EXP-SYNTH-B@1", "DERIV-SYNTH-RESULT-B-001"],
       "derivation_chain_refs": ["DERIV-SYNTH-RESULT-B-001"],
+      "epistemic_binding": {"binding_kind": "EXACT_NATIVE_TERMINAL_STEP", "native_derivation_chain_ref": "DERIV-SYNTH-RESULT-B-001", "derivation_source_ref": "DERIV-SYNTH-RESULT-B-001", "step_ref": "strict-measurement"},
       "epistemic_status": "OBSERVED"
     }
   ],

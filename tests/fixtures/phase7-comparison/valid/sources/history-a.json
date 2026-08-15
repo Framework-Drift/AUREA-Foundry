@@ -27,14 +27,11 @@
   "parameters": {
     "condition_id": "SYNTHETIC_PRIMARY",
     "attempt_count": 2,
+    "case_count_per_attempt": 2,
     "sampling": {"temperature": 0, "top_p": 1},
     "protocol_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
     "corpus_aggregate_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
-    "execution_source_aggregate_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
-    "population_id": "POP-SYNTH-SEED-001",
-    "included_case_refs": ["CASE-SYNTH-001@1", "CASE-SYNTH-002@1"],
-    "excluded_case_refs": [],
-    "exclusion_basis": "NONE"
+    "execution_source_aggregate_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
   },
   "started_at": "2026-08-14T00:00:00Z",
   "completed_at": "2026-08-14T00:00:01Z",
@@ -57,8 +54,7 @@
         "value": 1,
         "unit": "count",
         "method": "Count the recorded synthetic metamorphic counterpart.",
-        "case_ref": "CASE-SYNTH-002@1",
-        "derivation_chain_ref": "DERIV-SYNTH-RESULT-A-001"
+        "case_ref": "CASE-SYNTH-002@1"
       },
       {
         "measurement_id": "MEAS-SYNTH-DIAGNOSTIC-A",

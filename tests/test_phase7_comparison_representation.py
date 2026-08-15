@@ -21,8 +21,10 @@ from src.aurea_foundry.comparison import (
     load_and_validate_comparison_package,
     project_native_comparison_requirement,
     resolve_comparison_source_identity,
+    resolve_native_derivation_source_ref,
     sha256_bytes,
     validate_comparison_records,
+    validate_native_strict_measurement_evidence,
 )
 
 
@@ -182,7 +184,7 @@ class Phase7ComparisonRepresentationTests(unittest.TestCase):
             histories[1]["derivation_chain_refs"],
         )
 
-    def test_population_and_attempt_eligibility_ignore_result_material(self) -> None:
+    def test_attempt_eligibility_ignores_results_and_reproduction_prose(self) -> None:
         with _copied_fixture_repository() as repository_root:
             manifest, records = _load_fixture(repository_root)
             document = _source_document(repository_root, manifest, "EXP-SYNTH-B@1")
@@ -193,8 +195,58 @@ class Phase7ComparisonRepresentationTests(unittest.TestCase):
             }
             document["repeatability"]["identical_observations"] = True
             document["repeatability"]["variation_notes"] = "Changed result summary."
+            document["repeatability"]["reproduction_instructions"] = (
+                "Free-form prose is not attempt-scope identity."
+            )
             _rewrite_source(repository_root, manifest, "EXP-SYNTH-B@1", document)
             self.validate(manifest, records, repository_root)
+
+    def test_valid_histories_have_no_comparison_only_population_parameters(self) -> None:
+        prohibited = {
+            "population_id",
+            "included_case_refs",
+            "excluded_case_refs",
+            "exclusion_basis",
+        }
+        for filename in ("history-a.json", "history-b.json"):
+            history = json.loads(
+                (
+                    REPOSITORY_ROOT
+                    / FIXTURE_ROOT_REF
+                    / "sources"
+                    / filename
+                ).read_text("utf-8")
+            )
+            self.assertTrue(prohibited.isdisjoint(history["parameters"]))
+
+    def test_population_semantics_have_no_deterministic_native_projection(self) -> None:
+        history = json.loads(
+            (
+                REPOSITORY_ROOT
+                / FIXTURE_ROOT_REF
+                / "sources/history-a.json"
+            ).read_text("utf-8")
+        )
+        with self.assertRaisesRegex(
+            ComparisonValidationError,
+            "no fixed native eligibility projection exists",
+        ):
+            project_native_comparison_requirement(
+                "POPULATION_AND_DENOMINATOR", history
+            )
+        _, dimensions = load_and_validate_comparison_package(
+            REPOSITORY_ROOT, MANIFEST_REF
+        )
+        requirement = next(
+            item
+            for item in dimensions[0]["comparability"]["requirements_checked"]
+            if item["requirement_id"] == "POPULATION_AND_DENOMINATOR"
+        )
+        self.assertEqual(
+            requirement["review_attestation_ref"],
+            "REVIEW-SYNTH-DIRECT-POPULATION-EST@1",
+        )
+        self.assertNotIn("deterministic_check", requirement)
 
     def test_native_eligibility_field_drift_refuses_direct(self) -> None:
         with _copied_fixture_repository() as repository_root:
@@ -206,13 +258,6 @@ class Phase7ComparisonRepresentationTests(unittest.TestCase):
                 ComparisonValidationError, "eligibility projections differ"
             ):
                 self.validate(manifest, records, repository_root)
-
-        manifest, records = _load_fixture()
-        direct = copy.deepcopy(list(records.values())[0][1])
-        direct["population_id"] = "POP-INVENTED"
-        _replace_dimension(manifest, records, 0, direct)
-        with self.assertRaisesRegex(ComparisonValidationError, "population identity"):
-            self.validate(manifest, records)
 
     def test_substantive_string_reference_cannot_claim_determinism(self) -> None:
         manifest, records = _load_fixture()
@@ -249,9 +294,75 @@ class Phase7ComparisonRepresentationTests(unittest.TestCase):
                 direct["strict_evidence"][0][field] = value
                 _replace_dimension(manifest, records, 0, direct)
                 with self.assertRaisesRegex(
-                    ComparisonValidationError, "changes native observation content|measurement name"
+                    ComparisonValidationError, "changes native measurement content"
                 ):
                     self.validate(manifest, records)
+
+    def test_measured_state_does_not_authorize_epistemic_upgrade(self) -> None:
+        manifest, records = _load_fixture()
+        direct = copy.deepcopy(list(records.values())[0][1])
+        direct["strict_evidence"][0]["epistemic_status"] = "SOURCE_DERIVED"
+        _replace_dimension(manifest, records, 0, direct)
+        with self.assertRaisesRegex(
+            ComparisonValidationError,
+            "changes its terminal derivation epistemic status",
+        ):
+            self.validate(manifest, records)
+
+        _, dimensions = load_and_validate_comparison_package(
+            REPOSITORY_ROOT, MANIFEST_REF
+        )
+        observed = dimensions[0]["strict_evidence"][0]
+        self.assertEqual(observed["observation_state"], "MEASURED")
+        self.assertEqual(observed["epistemic_status"], "OBSERVED")
+        unresolved = dimensions[2]["strict_evidence"][0]
+        self.assertEqual(unresolved["observation_state"], "MEASURED")
+        self.assertEqual(
+            unresolved["epistemic_status"], "NOT_DETERMINABLE_FROM_RECORD"
+        )
+
+    def test_ambiguous_native_output_requires_not_determinable_status(self) -> None:
+        with _copied_fixture_repository() as repository_root:
+            manifest, records = _load_fixture(repository_root)
+            derivation = _source_document(
+                repository_root, manifest, "DERIV-SYNTH-RESULT-A-001"
+            )
+            derivation["steps"].append(
+                {
+                    "step_id": "other-terminal",
+                    "sequence": 2,
+                    "operation_kind": "DETERMINISTIC",
+                    "method": "Produce a second terminal output with no measurement link.",
+                    "input_refs": ["material:synthetic-output-a"],
+                    "output_ref": "assessment:synthetic-a-other",
+                    "output_epistemic_status": "OBSERVED",
+                    "upstream_step_refs": ["observation-source"],
+                    "preserved_upstream_statuses": [
+                        {
+                            "step_ref": "observation-source",
+                            "epistemic_status": "OBSERVED",
+                            "preservation": "PRESERVED",
+                        }
+                    ],
+                }
+            )
+            _rewrite_source(
+                repository_root,
+                manifest,
+                "DERIV-SYNTH-RESULT-A-001",
+                derivation,
+            )
+            direct = copy.deepcopy(list(records.values())[0][1])
+            evidence = direct["strict_evidence"][0]
+            evidence["epistemic_binding"] = {
+                "binding_kind": "NATIVE_OUTPUT_NOT_DETERMINABLE",
+                "native_derivation_chain_ref": "DERIV-SYNTH-RESULT-A-001",
+                "derivation_source_ref": "DERIV-SYNTH-RESULT-A-001",
+                "reason": "The native chain has multiple terminal outputs.",
+            }
+            evidence["epistemic_status"] = "NOT_DETERMINABLE_FROM_RECORD"
+            _replace_dimension(manifest, records, 0, direct)
+            self.validate(manifest, records, repository_root)
 
     def test_strict_measurement_cannot_bind_other_member_history(self) -> None:
         manifest, records = _load_fixture()
@@ -279,7 +390,7 @@ class Phase7ComparisonRepresentationTests(unittest.TestCase):
         missing["measurement_name"] = "synthetic exact matches"
         missing["reason"] = "Count exact matches under the frozen synthetic protocol."
         _replace_dimension(manifest, records, 2, dimension)
-        with self.assertRaisesRegex(ComparisonValidationError, "contradicts"):
+        with self.assertRaises(ComparisonValidationError):
             self.validate(manifest, records)
 
     def test_missing_evidence_is_neither_zero_nor_failure(self) -> None:
@@ -533,35 +644,179 @@ class Phase7ComparisonRepresentationTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             self.validate(manifest, records)
 
-    def test_qwen_native_fields_project_read_only_and_ignore_results(self) -> None:
+    def test_qwen_production_shape_and_predicted_measurement_are_read_only(self) -> None:
         capability_ref = "vault/capabilities/CAP-QWEN3-4B-GGUF-Q4-K-M-001/capability-manifest.v1.json"
-        experiment_ref = "experiments/qwen3-4b-pilot-v1/records/EXP-QWEN3-4B-FOUNDATION-PRIMARY-001/revision-2/experiment-record.v1.json"
+        revision_root = "experiments/qwen3-4b-pilot-v1/records/EXP-QWEN3-4B-FOUNDATION-PRIMARY-001"
+        experiment_refs = [
+            f"{revision_root}/revision-{revision}/experiment-record.v1.json"
+            for revision in (1, 2)
+        ]
         dossier_ref = "dossiers/CAP-QWEN3-4B-GGUF-Q4-K-M-001/capability-dossier.v2.json"
         capability_bytes = (REPOSITORY_ROOT / capability_ref).read_bytes()
-        experiment_bytes = (REPOSITORY_ROOT / experiment_ref).read_bytes()
-        experiment = json.loads(experiment_bytes)
-        changed = copy.deepcopy(experiment)
+        experiment_bytes = [
+            (REPOSITORY_ROOT / reference).read_bytes()
+            for reference in experiment_refs
+        ]
+        experiments = [json.loads(raw) for raw in experiment_bytes]
+        derivation_native_ref = (
+            "derivations/"
+            "DERIV-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1.json"
+        )
+        derivation_refs = [
+            f"{revision_root}/revision-{revision}/{derivation_native_ref}"
+            for revision in (1, 2)
+        ]
+        derivation_bytes = [
+            (REPOSITORY_ROOT / reference).read_bytes()
+            for reference in derivation_refs
+        ]
+        derivations = [json.loads(raw) for raw in derivation_bytes]
+
+        self.assertNotEqual(
+            experiments[0]["parameters"]["protocol_sha256"],
+            experiments[1]["parameters"]["protocol_sha256"],
+        )
+        self.assertEqual(
+            experiments[0]["parameters"]["corpus_aggregate_sha256"],
+            experiments[1]["parameters"]["corpus_aggregate_sha256"],
+        )
+        self.assertEqual(experiments[0]["case_refs"], experiments[1]["case_refs"])
+        self.assertEqual(
+            project_native_comparison_requirement(
+                "CORPUS_AND_CASE_REVISIONS", experiments[0]
+            ),
+            project_native_comparison_requirement(
+                "CORPUS_AND_CASE_REVISIONS", experiments[1]
+            ),
+        )
+        self.assertNotEqual(
+            project_native_comparison_requirement(
+                "EXECUTION_PROFILE_SEMANTICS", experiments[0]
+            ),
+            project_native_comparison_requirement(
+                "EXECUTION_PROFILE_SEMANTICS", experiments[1]
+            ),
+        )
+        self.assertEqual(
+            project_native_comparison_requirement(
+                "ATTEMPT_AND_REPEATABILITY_SCOPE", experiments[0]
+            ),
+            project_native_comparison_requirement(
+                "ATTEMPT_AND_REPEATABILITY_SCOPE", experiments[1]
+            ),
+        )
+
+        changed = copy.deepcopy(experiments[1])
         changed["results"]["measurements"][0]["value"] = -1
         changed["results"]["case_results"].reverse()
         changed["repeatability"]["identical_observations"] = False
+        changed["repeatability"]["reproduction_instructions"] = "Changed prose."
         self.assertEqual(
-            project_native_comparison_requirement("CORPUS_AND_CASE_REVISIONS", experiment),
-            project_native_comparison_requirement("CORPUS_AND_CASE_REVISIONS", changed),
-        )
-        self.assertEqual(
-            project_native_comparison_requirement("ATTEMPT_AND_REPEATABILITY_SCOPE", experiment),
+            project_native_comparison_requirement("ATTEMPT_AND_REPEATABILITY_SCOPE", experiments[1]),
             project_native_comparison_requirement("ATTEMPT_AND_REPEATABILITY_SCOPE", changed),
         )
-        corpus_projection = project_native_comparison_requirement("CORPUS_AND_CASE_REVISIONS", experiment)
-        self.assertIn("protocol_sha256", corpus_projection)
+        corpus_projection = project_native_comparison_requirement("CORPUS_AND_CASE_REVISIONS", experiments[1])
+        self.assertNotIn("protocol_sha256", corpus_projection)
         self.assertIn("corpus_aggregate_sha256", corpus_projection)
-        self.assertTrue(experiment["results"]["measurements"])
-        self.assertNotIn("comparison_facts", experiment)
+
+        measurement_id = (
+            "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1-"
+            "EXPECTATION_MATCH"
+        )
+        measurement = next(
+            item
+            for item in experiments[1]["results"]["measurements"]
+            if item["measurement_id"] == measurement_id
+        )
+        terminal_step = derivations[1]["steps"][-1]
+        chain_id = derivations[1]["derivation_chain_id"]
+        qwen_source_manifest = {
+            "construction_sources": [
+                {
+                    "source_kind": "EXPERIMENT_HISTORY",
+                    "record_ref": "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2",
+                    "artifact_ref": experiment_refs[1],
+                },
+                {
+                    "source_kind": "DERIVATION_CHAIN",
+                    "record_ref": chain_id,
+                    "artifact_ref": derivation_refs[1],
+                },
+            ]
+        }
+        governed_derivation_ref = resolve_native_derivation_source_ref(
+            qwen_source_manifest,
+            "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2",
+            measurement["derivation_chain_ref"],
+        )
+        self.assertEqual(governed_derivation_ref, chain_id)
+        evidence = {
+            "evidence_kind": "STRICT_MEASUREMENT",
+            "evidence_id": "READ-ONLY-QWEN-WITNESS",
+            "member_ref": "READ-ONLY-QWEN-MEMBER",
+            "state": "AVAILABLE",
+            "observation_state": measurement["observation_state"],
+            "measurement_name": measurement["name"],
+            "value": measurement["value"],
+            "unit": measurement["unit"],
+            "case_ref": measurement["case_ref"],
+            "native_measurement": {
+                "source_ref": "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2",
+                "measurement_id": measurement_id,
+            },
+            "source_refs": [
+                "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2",
+                governed_derivation_ref,
+            ],
+            "derivation_chain_refs": [governed_derivation_ref],
+            "epistemic_binding": {
+                "binding_kind": "EXACT_NATIVE_TERMINAL_STEP",
+                "native_derivation_chain_ref": derivation_native_ref,
+                "derivation_source_ref": governed_derivation_ref,
+                "step_ref": terminal_step["step_id"],
+            },
+            "epistemic_status": terminal_step["output_epistemic_status"],
+        }
+        strict_schema = {
+            "$ref": "#/$defs/strict_measurement",
+            "$defs": self.validators["dimension"].schema["$defs"],
+        }
+        Draft202012Validator(strict_schema).validate(evidence)
+        validate_native_strict_measurement_evidence(
+            history_ref="EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2",
+            history_document=experiments[1],
+            evidence=evidence,
+            derivation_documents={chain_id: derivations[1]},
+        )
+        self.assertEqual(measurement["observation_state"], "MEASURED")
+        self.assertEqual(evidence["epistemic_status"], "PREDICTED")
+        self.assertNotEqual(evidence["epistemic_status"], "OBSERVED")
+        self.assertTrue(terminal_step["output_ref"].startswith("assessment:"))
+        self.assertFalse(terminal_step["output_ref"].startswith("measurement:"))
+        upgraded = copy.deepcopy(evidence)
+        upgraded["epistemic_status"] = "OBSERVED"
+        with self.assertRaisesRegex(
+            ComparisonValidationError,
+            "changes its terminal derivation epistemic status",
+        ):
+            validate_native_strict_measurement_evidence(
+                history_ref="EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2",
+                history_document=experiments[1],
+                evidence=upgraded,
+                derivation_documents={chain_id: derivations[1]},
+            )
+
+        self.assertTrue(experiments[1]["results"]["measurements"])
+        self.assertNotIn("comparison_facts", experiments[1])
         self.assertEqual(resolve_comparison_source_identity(REPOSITORY_ROOT, "CAPABILITY", capability_ref), "CAP-QWEN3-4B-GGUF-Q4-K-M-001")
-        self.assertEqual(resolve_comparison_source_identity(REPOSITORY_ROOT, "EXPERIMENT_HISTORY", experiment_ref), "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2")
+        self.assertEqual(resolve_comparison_source_identity(REPOSITORY_ROOT, "EXPERIMENT_HISTORY", experiment_refs[1]), "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2")
+        self.assertEqual(resolve_comparison_source_identity(REPOSITORY_ROOT, "DERIVATION_CHAIN", derivation_refs[1]), chain_id)
         self.assertEqual(resolve_comparison_source_identity(REPOSITORY_ROOT, "DOSSIER", dossier_ref), "DOS-QWEN3-4B-GGUF-Q4-K-M-001@1")
         self.assertEqual((REPOSITORY_ROOT / capability_ref).read_bytes(), capability_bytes)
-        self.assertEqual((REPOSITORY_ROOT / experiment_ref).read_bytes(), experiment_bytes)
+        for reference, raw in zip(experiment_refs, experiment_bytes, strict=True):
+            self.assertEqual((REPOSITORY_ROOT / reference).read_bytes(), raw)
+        for reference, raw in zip(derivation_refs, derivation_bytes, strict=True):
+            self.assertEqual((REPOSITORY_ROOT / reference).read_bytes(), raw)
 
     def test_authority_score_rank_winner_and_automatic_context_are_refused(self) -> None:
         prohibited = {

@@ -151,3 +151,40 @@ requirements for `DIRECTLY_COMPARABLE`, explicit `NOT_APPLICABLE` accounting,
 source-byte `record_ref` identity, and exact per-member JSON fact equality for
 deterministic establishment. These corrections remain review-required and do
 not make the implementation independently accepted.
+
+Subsequent review found further production-shape and epistemic-preservation
+defects. The earlier `record_ref`-only and caller-supplied `comparison_facts`
+implementations, followed by the first fixed-projection implementation, remain
+historical implementation steps; they are superseded by the current native
+record validation and requirement-specific projection controls. This does not
+rewrite or expand the original Option-C decision.
+
+The current corrective implementation keeps native measurement state separate
+from derivation epistemic status. A strict `MEASURED` observation binds its
+exact native content and native derivation reference. When the chain has one
+mechanically identifiable terminal step, the comparison evidence names that
+step and must preserve its actual `output_epistemic_status`; no historical
+chain must emit a new comparison-specific `output_ref`. When no native
+derivation exists, or the native chain has no unique mechanically selectable
+terminal output, status remains explicitly
+`NOT_DETERMINABLE_FROM_RECORD`. Deterministic processing therefore cannot turn
+accepted Qwen `PREDICTED` generation, extraction, and assessment provenance
+into `OBSERVED`. The synthetic package retains a separate genuinely
+`OBSERVED` deterministic witness.
+
+Corpus identity now projects only ordered revisioned case references and the
+governed corpus aggregate digest. Protocol and execution-source identities are
+execution-profile semantics. Attempt scope uses condition, declared attempt
+and per-attempt case counts, repeatability attempt count, and seeds; it excludes
+repeatability outcomes and free-form reproduction prose. No deterministic v1
+projection is advertised for `POPULATION_AND_DENOMINATOR`: when native history
+does not establish exact denominator and exclusion semantics, the existing
+typed human-review path is required rather than comparison-only experiment
+parameters.
+
+`comparison-review.v1` validates a typed declaration of human review ownership,
+exact subject, reviewed sources, derivation, and bounded disposition. It is not
+cryptographic identity proof. A real attestation must be supplied and accepted
+through the human-review gate; it must never be synthesized from candidate
+output merely to satisfy schema or validation. Signing and PKI remain outside
+this pass.

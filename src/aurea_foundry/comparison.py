@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import posixpath
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -49,7 +50,6 @@ COMPARABILITY_REQUIREMENTS = frozenset(
 FIXED_PROJECTION_REQUIREMENTS = frozenset(
     {
         "CORPUS_AND_CASE_REVISIONS",
-        "POPULATION_AND_DENOMINATOR",
         "EXECUTION_PROFILE_SEMANTICS",
         "ATTEMPT_AND_REPEATABILITY_SCOPE",
     }
@@ -281,38 +281,10 @@ def project_native_comparison_requirement(
     if requirement_id == "CORPUS_AND_CASE_REVISIONS":
         return {
             "case_refs": document["case_refs"],
-            "protocol_sha256": _required_parameter(document, "protocol_sha256"),
             "corpus_aggregate_sha256": _required_parameter(
                 document, "corpus_aggregate_sha256"
             ),
         }
-    if requirement_id == "POPULATION_AND_DENOMINATOR":
-        projection = {
-            "case_refs": document["case_refs"],
-            "population_id": _required_parameter(document, "population_id"),
-            "included_case_refs": _required_parameter(
-                document, "included_case_refs"
-            ),
-            "excluded_case_refs": _required_parameter(
-                document, "excluded_case_refs"
-            ),
-            "exclusion_basis": _required_parameter(document, "exclusion_basis"),
-            "attempt_count": _required_parameter(document, "attempt_count"),
-        }
-        included = projection["included_case_refs"]
-        excluded = projection["excluded_case_refs"]
-        if (
-            not isinstance(included, list)
-            or not isinstance(excluded, list)
-            or len(included) != len(set(included))
-            or len(excluded) != len(set(excluded))
-            or set(included) & set(excluded)
-            or set(included) | set(excluded) != set(document["case_refs"])
-        ):
-            raise ComparisonValidationError(
-                "native population inclusion/exclusion does not partition case revisions"
-            )
-        return projection
     if requirement_id == "EXECUTION_PROFILE_SEMANTICS":
         return {
             "runtime": document["runtime"],
@@ -320,6 +292,7 @@ def project_native_comparison_requirement(
             "environment": document["environment"],
             "condition_id": _required_parameter(document, "condition_id"),
             "sampling": _required_parameter(document, "sampling"),
+            "protocol_sha256": _required_parameter(document, "protocol_sha256"),
             "execution_source_aggregate_sha256": _required_parameter(
                 document, "execution_source_aggregate_sha256"
             ),
@@ -336,11 +309,11 @@ def project_native_comparison_requirement(
             "parameter_attempt_count": _required_parameter(
                 document, "attempt_count"
             ),
+            "case_count_per_attempt": _required_parameter(
+                document, "case_count_per_attempt"
+            ),
             "repeatability_attempt_count": repeatability["attempt_count"],
             "random_seeds": repeatability["random_seeds"],
-            "reproduction_instructions": repeatability[
-                "reproduction_instructions"
-            ],
         }
     raise ComparisonValidationError(
         f"no fixed native eligibility projection exists: {requirement_id}"
@@ -368,6 +341,161 @@ def _native_measurement(
         raise ComparisonValidationError(
             f"native measurement identity does not resolve exactly once: "
             f"{measurement_id}"
+        )
+    return matches[0]
+
+
+def _terminal_derivation_steps(document: dict[str, Any]) -> list[dict[str, Any]]:
+    upstream_step_refs = {
+        ref for step in document["steps"] for ref in step["upstream_step_refs"]
+    }
+    return [
+        step for step in document["steps"] if step["step_id"] not in upstream_step_refs
+    ]
+
+
+def validate_native_strict_measurement_evidence(
+    *,
+    history_ref: str,
+    history_document: dict[str, Any],
+    evidence: dict[str, Any],
+    derivation_documents: Mapping[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Validate strict measurement content and its separately bound epistemic status."""
+
+    native_binding = evidence["native_measurement"]
+    if native_binding["source_ref"] != history_ref:
+        raise ComparisonValidationError(
+            "strict evidence is bound to another experiment history"
+        )
+    measurement = _native_measurement(
+        history_document, native_binding["measurement_id"]
+    )
+    expected_content = {
+        "state": "AVAILABLE",
+        "observation_state": measurement["observation_state"],
+        "measurement_name": measurement["name"],
+        "value": measurement.get("value"),
+        "unit": measurement["unit"],
+    }
+    actual_content = {
+        "state": evidence["state"],
+        "observation_state": evidence["observation_state"],
+        "measurement_name": evidence["measurement_name"],
+        "value": evidence["value"],
+        "unit": evidence.get("unit"),
+    }
+    if "case_ref" in measurement or "case_ref" in evidence:
+        expected_content["case_ref"] = measurement.get("case_ref")
+        actual_content["case_ref"] = evidence.get("case_ref")
+    if measurement["observation_state"] != "MEASURED" or actual_content != expected_content:
+        raise ComparisonValidationError(
+            "strict evidence changes native measurement content"
+        )
+
+    epistemic_binding = evidence["epistemic_binding"]
+    binding_kind = epistemic_binding["binding_kind"]
+    native_derivation_ref = measurement.get("derivation_chain_ref")
+    if binding_kind == "NO_NATIVE_DERIVATION":
+        if native_derivation_ref is not None or evidence["derivation_chain_refs"]:
+            raise ComparisonValidationError(
+                "no-native-derivation binding contradicts the native measurement"
+            )
+        if set(evidence["source_refs"]) != {history_ref}:
+            raise ComparisonValidationError(
+                "strict evidence sources differ from its no-derivation binding"
+            )
+        if evidence["epistemic_status"] != "NOT_DETERMINABLE_FROM_RECORD":
+            raise ComparisonValidationError(
+                "strict evidence without native derivation claims epistemic status"
+            )
+        return measurement
+
+    if native_derivation_ref is None:
+        raise ComparisonValidationError(
+            "strict epistemic binding invents a native derivation"
+        )
+    if (
+        epistemic_binding["native_derivation_chain_ref"] != native_derivation_ref
+        or native_derivation_ref
+        not in history_document.get("derivation_chain_refs", [])
+    ):
+        raise ComparisonValidationError(
+            "strict epistemic binding changes the native derivation reference"
+        )
+    derivation_source_ref = epistemic_binding["derivation_source_ref"]
+    if evidence["derivation_chain_refs"] != [derivation_source_ref]:
+        raise ComparisonValidationError(
+            "strict evidence does not preserve its governed derivation source"
+        )
+    if set(evidence["source_refs"]) != {history_ref, derivation_source_ref}:
+        raise ComparisonValidationError(
+            "strict evidence sources differ from its epistemic binding"
+        )
+    if derivation_source_ref not in derivation_documents:
+        raise ComparisonValidationError(
+            "strict epistemic binding does not resolve a governed derivation"
+        )
+    derivation = derivation_documents[derivation_source_ref]
+    try:
+        assert_derivation_status_inheritance(derivation)
+    except DerivationSemanticError as exc:
+        raise ComparisonValidationError(
+            "strict epistemic derivation violates status inheritance"
+        ) from exc
+
+    terminal_steps = _terminal_derivation_steps(derivation)
+    if binding_kind == "NATIVE_OUTPUT_NOT_DETERMINABLE":
+        if len(terminal_steps) == 1:
+            raise ComparisonValidationError(
+                "native derivation has an exact unique terminal step"
+            )
+        if evidence["epistemic_status"] != "NOT_DETERMINABLE_FROM_RECORD":
+            raise ComparisonValidationError(
+                "unresolved native output claims a determined epistemic status"
+            )
+        return measurement
+
+    step_ref = epistemic_binding["step_ref"]
+    matching_steps = [step for step in terminal_steps if step["step_id"] == step_ref]
+    if len(terminal_steps) != 1 or len(matching_steps) != 1:
+        raise ComparisonValidationError(
+            "strict epistemic status is not bound to the unique native terminal step"
+        )
+    actual_status = matching_steps[0]["output_epistemic_status"]
+    if evidence["epistemic_status"] != actual_status:
+        raise ComparisonValidationError(
+            "strict evidence changes its terminal derivation epistemic status"
+        )
+    return measurement
+
+
+def resolve_native_derivation_source_ref(
+    manifest: dict[str, Any], history_ref: str, native_derivation_ref: str
+) -> str:
+    sources = {
+        source["record_ref"]: source for source in manifest["construction_sources"]
+    }
+    direct = sources.get(native_derivation_ref)
+    if direct is not None and direct["source_kind"] == "DERIVATION_CHAIN":
+        return native_derivation_ref
+    history_source = sources[history_ref]
+    native_artifact_ref = posixpath.normpath(
+        posixpath.join(
+            posixpath.dirname(history_source["artifact_ref"]),
+            native_derivation_ref,
+        )
+    )
+    matches = [
+        source["record_ref"]
+        for source in manifest["construction_sources"]
+        if source["source_kind"] == "DERIVATION_CHAIN"
+        and posixpath.normpath(source["artifact_ref"]) == native_artifact_ref
+    ]
+    if len(matches) != 1:
+        raise ComparisonValidationError(
+            f"native derivation reference does not resolve exactly once: "
+            f"{history_ref} -> {native_derivation_ref}"
         )
     return matches[0]
 
@@ -416,9 +544,9 @@ def _resolve_exact_member_bindings(
 
 
 def _validate_deterministic_requirement(
+    manifest: dict[str, Any],
     requirement: dict[str, Any],
     members: list[dict[str, Any]],
-    population_id: str,
     source_documents: dict[str, dict[str, Any]],
     source_kinds: dict[str, str],
 ) -> None:
@@ -450,16 +578,6 @@ def _validate_deterministic_requirement(
             project_native_comparison_requirement(requirement_id, document)
             for _, document in resolved
         ]
-        if (
-            requirement_id == "POPULATION_AND_DENOMINATOR"
-            and any(
-                projection["population_id"] != population_id
-                for projection in projections
-            )
-        ):
-            raise ComparisonValidationError(
-                "native population identity differs from the dimension population"
-            )
         expected_sources = history_refs
     elif method == "NATIVE_MEASUREMENT_DEFINITION_EQUALITY":
         if requirement_id != "MEASUREMENT_DEFINITION_AND_UNITS":
@@ -495,11 +613,17 @@ def _validate_deterministic_requirement(
             }:
                 raise ComparisonValidationError("provenance binding is not exact")
             native_refs = document.get("derivation_chain_refs", [])
-            if binding["derivation_chain_refs"] != native_refs:
+            governed_refs = [
+                resolve_native_derivation_source_ref(
+                    manifest, binding["source_ref"], native_ref
+                )
+                for native_ref in native_refs
+            ]
+            if binding["derivation_chain_refs"] != governed_refs:
                 raise ComparisonValidationError(
                     "provenance binding does not preserve native derivation identities"
                 )
-            for ref in native_refs:
+            for ref in governed_refs:
                 if source_kinds.get(ref) != "DERIVATION_CHAIN":
                     raise ComparisonValidationError(
                         f"native provenance does not resolve to a governed chain: {ref}"
@@ -770,9 +894,9 @@ def _validate_dimension_semantics(
                     f"{requirement['requirement_id']}"
                 )
             _validate_deterministic_requirement(
+                manifest,
                 requirement,
                 members,
-                dimension["population_id"],
                 source_documents,
                 known_references,
             )
@@ -856,15 +980,22 @@ def _validate_dimension_semantics(
         )
         derivations = item["derivation_chain_refs"]
         native_derivation = measurement.get("derivation_chain_ref")
-        expected_derivations = [native_derivation] if native_derivation else []
+        expected_derivations = (
+            [
+                resolve_native_derivation_source_ref(
+                    manifest, history_ref, native_derivation
+                )
+            ]
+            if native_derivation
+            else []
+        )
         if derivations != expected_derivations:
             raise ComparisonValidationError(
                 f"{label} does not preserve its native derivation identity"
             )
-        if any(
-            ref not in source_documents[history_ref].get("derivation_chain_refs", [])
-            for ref in derivations
-        ):
+        if native_derivation and native_derivation not in source_documents[
+            history_ref
+        ].get("derivation_chain_refs", []):
             raise ComparisonValidationError(
                 f"{label} derivation is absent from its native history provenance"
             )
@@ -881,18 +1012,6 @@ def _validate_dimension_semantics(
                 raise ComparisonValidationError(
                     f"{label} cites an ungoverned derivation chain"
                 )
-            expected_output = (
-                f"measurement:{history_ref}#{binding['measurement_id']}"
-            )
-            if not any(
-                step["output_ref"] == expected_output
-                and step["output_epistemic_status"]
-                == measurement["observation_state"].replace("MEASURED", "OBSERVED")
-                for step in source_documents[ref]["steps"]
-            ):
-                raise ComparisonValidationError(
-                    f"{label} derivation does not emit the exact native measurement"
-                )
         return history_ref, measurement, member
 
     evidence_ids: list[str] = []
@@ -908,31 +1027,22 @@ def _validate_dimension_semantics(
         _, measurement, _ = validate_measurement_binding(
             evidence, "strict evidence"
         )
-        if evidence["measurement_name"] != measurement["name"]:
-            raise ComparisonValidationError(
-                "strict evidence changes its native measurement name"
-            )
         if evidence["evidence_kind"] == "STRICT_MEASUREMENT":
-            expected = {
-                "observation_state": measurement["observation_state"],
-                "value": measurement.get("value"),
-                "unit": measurement["unit"],
-            }
-            actual = {
-                "observation_state": evidence["observation_state"],
-                "value": evidence["value"],
-                "unit": evidence.get("unit"),
-            }
-            if "case_ref" in measurement or "case_ref" in evidence:
-                expected["case_ref"] = measurement.get("case_ref")
-                actual["case_ref"] = evidence.get("case_ref")
-            if actual != expected or evidence["epistemic_status"] != "OBSERVED":
-                raise ComparisonValidationError(
-                    "strict evidence changes native observation content"
-                )
+            validate_native_strict_measurement_evidence(
+                history_ref=evidence["native_measurement"]["source_ref"],
+                history_document=source_documents[
+                    evidence["native_measurement"]["source_ref"]
+                ],
+                evidence=evidence,
+                derivation_documents={
+                    ref: source_documents[ref]
+                    for ref in evidence["derivation_chain_refs"]
+                },
+            )
         else:
             if (
-                evidence["state"] != measurement["observation_state"]
+                evidence["measurement_name"] != measurement["name"]
+                or evidence["state"] != measurement["observation_state"]
                 or evidence["reason"] != measurement["method"]
                 or "value" in measurement
             ):

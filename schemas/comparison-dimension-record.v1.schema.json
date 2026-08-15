@@ -571,6 +571,7 @@
         "native_measurement",
         "source_refs",
         "derivation_chain_refs",
+        "epistemic_binding",
         "epistemic_status"
       ],
       "properties": {
@@ -615,12 +616,11 @@
         "derivation_chain_refs": {
           "$ref": "#/$defs/unique_refs"
         },
+        "epistemic_binding": {
+          "$ref": "#/$defs/measurement_epistemic_binding"
+        },
         "epistemic_status": {
-          "enum": [
-            "OBSERVED",
-            "SOURCE_DERIVED",
-            "PREDICTED"
-          ]
+          "$ref": "#/$defs/epistemic_status"
         }
       }
     },
@@ -688,6 +688,74 @@
           "$ref": "#/$defs/nonempty_string"
         }
       }
+    },
+    "measurement_epistemic_binding": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "binding_kind",
+            "native_derivation_chain_ref",
+            "derivation_source_ref",
+            "step_ref"
+          ],
+          "properties": {
+            "binding_kind": {
+              "const": "EXACT_NATIVE_TERMINAL_STEP"
+            },
+            "native_derivation_chain_ref": {
+              "$ref": "#/$defs/nonempty_string"
+            },
+            "derivation_source_ref": {
+              "$ref": "#/$defs/nonempty_string"
+            },
+            "step_ref": {
+              "$ref": "#/$defs/nonempty_string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "binding_kind",
+            "native_derivation_chain_ref",
+            "derivation_source_ref",
+            "reason"
+          ],
+          "properties": {
+            "binding_kind": {
+              "const": "NATIVE_OUTPUT_NOT_DETERMINABLE"
+            },
+            "native_derivation_chain_ref": {
+              "$ref": "#/$defs/nonempty_string"
+            },
+            "derivation_source_ref": {
+              "$ref": "#/$defs/nonempty_string"
+            },
+            "reason": {
+              "$ref": "#/$defs/nonempty_string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "binding_kind",
+            "reason"
+          ],
+          "properties": {
+            "binding_kind": {
+              "const": "NO_NATIVE_DERIVATION"
+            },
+            "reason": {
+              "$ref": "#/$defs/nonempty_string"
+            }
+          }
+        }
+      ]
     },
     "diagnostic": {
       "type": "object",

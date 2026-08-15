@@ -34,13 +34,15 @@
       "evidence_kind": "STRICT_MEASUREMENT", "evidence_id": "META-A", "member_ref": "MEMBER-A", "state": "AVAILABLE", "observation_state": "MEASURED",
       "measurement_name": "synthetic metamorphic counterpart matches", "value": 1, "unit": "count", "case_ref": "CASE-SYNTH-002@1",
       "native_measurement": {"source_ref": "EXP-SYNTH-A@1", "measurement_id": "MEAS-SYNTH-METAMORPHIC-COUNTERPART"},
-      "source_refs": ["EXP-SYNTH-A@1", "DERIV-SYNTH-RESULT-A-001"], "derivation_chain_refs": ["DERIV-SYNTH-RESULT-A-001"], "epistemic_status": "OBSERVED"
+      "source_refs": ["EXP-SYNTH-A@1"], "derivation_chain_refs": [],
+      "epistemic_binding": {"binding_kind": "NO_NATIVE_DERIVATION", "reason": "The native measurement does not identify a derivation chain."},
+      "epistemic_status": "NOT_DETERMINABLE_FROM_RECORD"
     },
     {
       "evidence_kind": "STRICT_EVIDENCE_UNAVAILABLE", "evidence_id": "META-B-MISSING", "member_ref": "MEMBER-B", "state": "ABSENT",
       "measurement_name": "synthetic metamorphic counterpart matches", "reason": "No synthetic metamorphic counterpart was executed.",
       "native_measurement": {"source_ref": "EXP-SYNTH-B@1", "measurement_id": "MEAS-SYNTH-METAMORPHIC-COUNTERPART"},
-      "source_refs": ["EXP-SYNTH-B@1", "DERIV-SYNTH-RESULT-B-001"], "derivation_chain_refs": ["DERIV-SYNTH-RESULT-B-001"]
+      "source_refs": ["EXP-SYNTH-B@1"], "derivation_chain_refs": []
     }
   ],
   "diagnostics": [],

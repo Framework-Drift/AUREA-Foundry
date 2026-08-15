@@ -39,8 +39,22 @@
       ]
     },
     {
-      "step_id": "review-direct-interface",
+      "step_id": "review-direct-population",
       "sequence": 3,
+      "operation_kind": "INTERPRETIVE",
+      "method": "Human review of the exact dimension denominator and exclusion basis.",
+      "input_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
+      "output_ref": "review:REVIEW-SYNTH-DIRECT-POPULATION-EST@1",
+      "output_epistemic_status": "INTERPRETIVE",
+      "upstream_step_refs": ["history-a-source", "history-b-source"],
+      "preserved_upstream_statuses": [
+        {"step_ref": "history-a-source", "epistemic_status": "OBSERVED", "preservation": "PRESERVED"},
+        {"step_ref": "history-b-source", "epistemic_status": "OBSERVED", "preservation": "PRESERVED"}
+      ]
+    },
+    {
+      "step_id": "review-direct-interface",
+      "sequence": 4,
       "operation_kind": "INTERPRETIVE",
       "method": "Human review of exact candidate-visible interface semantics.",
       "input_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
@@ -54,7 +68,7 @@
     },
     {
       "step_id": "review-direct-scoring",
-      "sequence": 4,
+      "sequence": 5,
       "operation_kind": "INTERPRETIVE",
       "method": "Human review of exact scoring and assessment semantics.",
       "input_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
@@ -68,7 +82,7 @@
     },
     {
       "step_id": "review-direct-treatment",
-      "sequence": 5,
+      "sequence": 6,
       "operation_kind": "INTERPRETIVE",
       "method": "Human review of exact failure, abstention, and missingness treatment.",
       "input_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
@@ -82,7 +96,7 @@
     },
     {
       "step_id": "review-contextual-interface",
-      "sequence": 6,
+      "sequence": 7,
       "operation_kind": "INTERPRETIVE",
       "method": "Human review of contextual interface equivalence.",
       "input_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
@@ -96,7 +110,7 @@
     },
     {
       "step_id": "review-direct-expected-na",
-      "sequence": 7,
+      "sequence": 8,
       "operation_kind": "INTERPRETIVE",
       "method": "Human review of exact expected-outcome non-applicability.",
       "input_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
