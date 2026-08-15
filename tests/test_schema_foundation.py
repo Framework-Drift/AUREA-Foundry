@@ -22,6 +22,7 @@ SCHEMA_FILES = {
     "capability_dossier_v2": "capability-dossier.v2.schema.json",
     "comparison_manifest": "comparison-manifest.v1.schema.json",
     "comparison_dimension_record": "comparison-dimension-record.v1.schema.json",
+    "comparison_review": "comparison-review.v1.schema.json",
     "capability_case": "capability-evaluation-case.v1.schema.json",
     "aurea_case": "aurea-evaluation-case.ruling77.v1.schema.json",
 }
@@ -445,6 +446,11 @@ class SchemaFoundationTests(unittest.TestCase):
         cls.records["comparison_dimension_record"] = json.loads(
             (fixture_root / "dimensions/direct.v1.json").read_text(encoding="utf-8")
         )
+        cls.records["comparison_review"] = json.loads(
+            (fixture_root / "sources/review-direct-expected.json").read_text(
+                encoding="utf-8"
+            )
+        )
 
     def test_all_schemas_are_valid_json_versioned_and_top_level_closed(self) -> None:
         expected_required = {
@@ -528,6 +534,17 @@ class SchemaFoundationTests(unittest.TestCase):
                 "strict_evidence",
                 "diagnostics",
                 "failures",
+                "limitations",
+            },
+            "comparison_review": {
+                "schema_version",
+                "review_id",
+                "revision",
+                "reviewer",
+                "subject",
+                "reviewed_source_refs",
+                "derivation_chain_refs",
+                "disposition",
                 "limitations",
             },
             "capability_case": {

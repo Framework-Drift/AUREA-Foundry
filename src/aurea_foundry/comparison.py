@@ -10,7 +10,11 @@ from typing import Any, Mapping
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import ValidationError
 
-from .harness import load_json
+from .harness import (
+    DerivationSemanticError,
+    assert_derivation_status_inheritance,
+    load_json,
+)
 
 
 LAYER_LISTS = {
@@ -22,6 +26,7 @@ NATIVE_SOURCE_SCHEMA_FILES = {
     "CAPABILITY": "capability-manifest.v1.schema.json",
     "EXPERIMENT_HISTORY": "experiment-record.v1.schema.json",
     "DERIVATION_CHAIN": "derivation-chain.v1.schema.json",
+    "COMPARISON_REVIEW": "comparison-review.v1.schema.json",
 }
 COMPARISON_SCHEMA_FILES = {
     "comparison_dimension_record": "comparison-dimension-record.v1.schema.json",
@@ -41,26 +46,26 @@ COMPARABILITY_REQUIREMENTS = frozenset(
         "RECONSTRUCTABLE_PROVENANCE",
     }
 )
-DIRECT_REQUIREMENT_NATIVE_POINTERS = {
-    "CORPUS_AND_CASE_REVISIONS": ("/case_refs",),
-    "EXPECTED_OUTCOME_DEFINITIONS": (
-        "/parameters/expected_outcome_contract_ref",
-    ),
-    "POPULATION_AND_DENOMINATOR": ("/case_refs", "/results/case_results"),
-    "CANDIDATE_VISIBLE_INTERFACE": ("/parameters/candidate_visible_interface",),
-    "SCORING_AND_ASSESSMENT": ("/parameters/assessment_contract_ref",),
-    "EXECUTION_PROFILE_SEMANTICS": (
-        "/runtime",
-        "/hardware",
-        "/environment",
-        "/parameters",
-    ),
-    "ATTEMPT_AND_REPEATABILITY_SCOPE": ("/repeatability",),
-    "MEASUREMENT_DEFINITION_AND_UNITS": ("/parameters/measurement_contract",),
-    "FAILURE_ABSTENTION_AND_MISSINGNESS_TREATMENT": (
-        "/parameters/outcome_treatment_contract_ref",
-    ),
-    "RECONSTRUCTABLE_PROVENANCE": ("/derivation_chain_refs",),
+FIXED_PROJECTION_REQUIREMENTS = frozenset(
+    {
+        "CORPUS_AND_CASE_REVISIONS",
+        "POPULATION_AND_DENOMINATOR",
+        "EXECUTION_PROFILE_SEMANTICS",
+        "ATTEMPT_AND_REPEATABILITY_SCOPE",
+    }
+)
+FAILURE_STAGE_BY_CLASSIFICATION = {
+    "FAILED_PREFLIGHT": "PREFLIGHT",
+    "FAILED_STARTUP": "STARTUP",
+    "FAILED_INVOCATION": "INVOCATION",
+    "FAILED_TRANSPORT": "TRANSPORT",
+    "FAILED_HTTP": "HTTP",
+    "FAILED_EXTRACTION": "EXTRACTION",
+    "FAILED_TRUNCATION": "TRUNCATION",
+    "FAILED_STORAGE": "STORAGE",
+    "FAILED_EXECUTOR": "EXECUTOR",
+    "FAILED_ASSESSMENT": "ASSESSMENT",
+    "FAILED_FINALIZATION": "FINALIZATION",
 }
 
 
@@ -142,6 +147,8 @@ def _native_source_identity(source_kind: str, document: dict[str, Any]) -> str:
         return f"{document['dossier_id']}@{document['revision']}"
     if source_kind == "DERIVATION_CHAIN":
         return document["derivation_chain_id"]
+    if source_kind == "COMPARISON_REVIEW":
+        return f"{document['review_id']}@{document['revision']}"
     raise ComparisonValidationError(
         f"unsupported comparison construction source kind: {source_kind}"
     )
@@ -176,6 +183,14 @@ def _load_native_source(
             f"{source_kind} construction source does not match its governed schema: "
             f"{artifact_ref}"
         ) from exc
+    if source_kind == "DERIVATION_CHAIN":
+        try:
+            assert_derivation_status_inheritance(document)
+        except DerivationSemanticError as exc:
+            raise ComparisonValidationError(
+                f"DERIVATION_CHAIN construction source violates status inheritance: "
+                f"{artifact_ref}"
+            ) from exc
     return raw_bytes, document, _native_source_identity(source_kind, document)
 
 
@@ -243,44 +258,128 @@ def _validate_source_freeze(
     return source_documents
 
 
-def _json_pointer(document: Any, pointer: str) -> Any:
-    if not pointer.startswith("/"):
-        raise ComparisonValidationError(
-            f"deterministic evidence pointer is not absolute: {pointer}"
-        )
-    current = document
-    for encoded_token in pointer[1:].split("/"):
-        token = encoded_token.replace("~1", "/").replace("~0", "~")
-        if isinstance(current, dict) and token in current:
-            current = current[token]
-        elif isinstance(current, list) and token.isdigit():
-            index = int(token)
-            if index >= len(current):
-                raise ComparisonValidationError(
-                    f"deterministic evidence pointer does not resolve: {pointer}"
-                )
-            current = current[index]
-        else:
-            raise ComparisonValidationError(
-                f"deterministic evidence pointer does not resolve: {pointer}"
-            )
-    return current
-
-
 def _canonical_json(value: Any) -> bytes:
     return json.dumps(
         value, ensure_ascii=False, sort_keys=True, separators=(",", ":")
     ).encode("utf-8")
 
 
+def _required_parameter(document: dict[str, Any], name: str) -> Any:
+    parameters = document["parameters"]
+    if name not in parameters:
+        raise ComparisonValidationError(
+            f"native experiment lacks required comparison projection field: {name}"
+        )
+    return parameters[name]
+
+
+def project_native_comparison_requirement(
+    requirement_id: str, document: dict[str, Any]
+) -> dict[str, Any]:
+    """Return the fixed v1 eligibility projection, excluding outcome values."""
+
+    if requirement_id == "CORPUS_AND_CASE_REVISIONS":
+        return {
+            "case_refs": document["case_refs"],
+            "protocol_sha256": _required_parameter(document, "protocol_sha256"),
+            "corpus_aggregate_sha256": _required_parameter(
+                document, "corpus_aggregate_sha256"
+            ),
+        }
+    if requirement_id == "POPULATION_AND_DENOMINATOR":
+        projection = {
+            "case_refs": document["case_refs"],
+            "population_id": _required_parameter(document, "population_id"),
+            "included_case_refs": _required_parameter(
+                document, "included_case_refs"
+            ),
+            "excluded_case_refs": _required_parameter(
+                document, "excluded_case_refs"
+            ),
+            "exclusion_basis": _required_parameter(document, "exclusion_basis"),
+            "attempt_count": _required_parameter(document, "attempt_count"),
+        }
+        included = projection["included_case_refs"]
+        excluded = projection["excluded_case_refs"]
+        if (
+            not isinstance(included, list)
+            or not isinstance(excluded, list)
+            or len(included) != len(set(included))
+            or len(excluded) != len(set(excluded))
+            or set(included) & set(excluded)
+            or set(included) | set(excluded) != set(document["case_refs"])
+        ):
+            raise ComparisonValidationError(
+                "native population inclusion/exclusion does not partition case revisions"
+            )
+        return projection
+    if requirement_id == "EXECUTION_PROFILE_SEMANTICS":
+        return {
+            "runtime": document["runtime"],
+            "hardware": document["hardware"],
+            "environment": document["environment"],
+            "condition_id": _required_parameter(document, "condition_id"),
+            "sampling": _required_parameter(document, "sampling"),
+            "execution_source_aggregate_sha256": _required_parameter(
+                document, "execution_source_aggregate_sha256"
+            ),
+        }
+    if requirement_id == "ATTEMPT_AND_REPEATABILITY_SCOPE":
+        repeatability = document.get("repeatability")
+        if not isinstance(repeatability, dict):
+            raise ComparisonValidationError(
+                "native experiment lacks repeatability scope"
+            )
+        return {
+            "condition_id": _required_parameter(document, "condition_id"),
+            "sampling": _required_parameter(document, "sampling"),
+            "parameter_attempt_count": _required_parameter(
+                document, "attempt_count"
+            ),
+            "repeatability_attempt_count": repeatability["attempt_count"],
+            "random_seeds": repeatability["random_seeds"],
+            "reproduction_instructions": repeatability[
+                "reproduction_instructions"
+            ],
+        }
+    raise ComparisonValidationError(
+        f"no fixed native eligibility projection exists: {requirement_id}"
+    )
+
+
+def _member_history_ref(member: dict[str, Any]) -> str:
+    histories = member["experiment_history_refs"]
+    if len(histories) != 1:
+        raise ComparisonValidationError(
+            "comparison v1 requires exactly one experiment history per member"
+        )
+    return histories[0]
+
+
+def _native_measurement(
+    document: dict[str, Any], measurement_id: str
+) -> dict[str, Any]:
+    matches = [
+        item
+        for item in document["results"]["measurements"]
+        if item["measurement_id"] == measurement_id
+    ]
+    if len(matches) != 1:
+        raise ComparisonValidationError(
+            f"native measurement identity does not resolve exactly once: "
+            f"{measurement_id}"
+        )
+    return matches[0]
+
+
 def _resolve_exact_member_bindings(
-    requirement_id: str,
-    requirement_sources: list[str],
-    check: dict[str, Any],
+    requirement: dict[str, Any],
     members: list[dict[str, Any]],
     source_documents: dict[str, dict[str, Any]],
-    expected_pointers: tuple[str, ...],
-) -> list[Any]:
+    source_kinds: dict[str, str],
+) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    requirement_id = requirement["requirement_id"]
+    check = requirement["deterministic_check"]
     bindings = check["evidence_bindings"]
     member_ids = [binding["member_ref"] for binding in bindings]
     expected_member_ids = [member["member_id"] for member in members]
@@ -297,53 +396,29 @@ def _resolve_exact_member_bindings(
             f"deterministic requirement reuses one source for multiple members: "
             f"{requirement_id}"
         )
-    if set(binding_sources) != set(requirement_sources):
-        raise ComparisonValidationError(
-            f"deterministic requirement sources differ from its evidence bindings: "
-            f"{requirement_id}"
-        )
-    pointer_sets = [tuple(binding["json_pointers"]) for binding in bindings]
-    if len(set(pointer_sets)) != 1 or pointer_sets[0] != expected_pointers:
-        raise ComparisonValidationError(
-            f"deterministic requirement does not bind its fixed native fields: "
-            f"{requirement_id}"
-        )
-
     members_by_id = {member["member_id"]: member for member in members}
-    values = []
+    resolved = []
     for binding in bindings:
         member = members_by_id[binding["member_ref"]]
-        permitted_sources = {
-            member["capability_ref"],
-            member["execution_profile_ref"],
-            *member["experiment_history_refs"],
-        }
-        if "dossier_ref" in member:
-            permitted_sources.add(member["dossier_ref"])
         source_ref = binding["source_ref"]
-        if source_ref not in permitted_sources:
+        if source_ref != _member_history_ref(member):
             raise ComparisonValidationError(
                 f"deterministic evidence is not bound to its population member: "
                 f"{requirement_id}"
             )
-        if source_ref not in source_documents:
+        if source_kinds.get(source_ref) != "EXPERIMENT_HISTORY":
             raise ComparisonValidationError(
                 f"deterministic evidence does not bind a native construction source: "
                 f"{requirement_id}"
             )
-        document = source_documents[source_ref]
-        values.append(
-            [
-                _json_pointer(document, pointer)
-                for pointer in binding["json_pointers"]
-            ]
-        )
-    return values
+        resolved.append((binding, source_documents[source_ref]))
+    return resolved
 
 
 def _validate_deterministic_requirement(
     requirement: dict[str, Any],
     members: list[dict[str, Any]],
+    population_id: str,
     source_documents: dict[str, dict[str, Any]],
     source_kinds: dict[str, str],
 ) -> None:
@@ -353,73 +428,160 @@ def _validate_deterministic_requirement(
             f"deterministically established requirement lacks an exact check: "
             f"{requirement['requirement_id']}"
         )
-    values = _resolve_exact_member_bindings(
-        requirement["requirement_id"],
-        requirement["source_refs"],
-        check,
-        members,
-        source_documents,
-        DIRECT_REQUIREMENT_NATIVE_POINTERS[requirement["requirement_id"]],
+    requirement_id = requirement["requirement_id"]
+    method = check["method"]
+    resolved = _resolve_exact_member_bindings(
+        requirement, members, source_documents, source_kinds
     )
-    if any(
-        source_kinds[binding["source_ref"]] != "EXPERIMENT_HISTORY"
-        for binding in check["evidence_bindings"]
-    ):
+    history_refs = {binding["source_ref"] for binding, _ in resolved}
+
+    if method == "FIXED_NATIVE_REQUIREMENT_PROJECTION_EQUALITY":
+        if requirement_id not in FIXED_PROJECTION_REQUIREMENTS:
+            raise ComparisonValidationError(
+                f"fixed projection cannot establish substantive semantics: "
+                f"{requirement_id}"
+            )
+        if any(set(binding) != {"member_ref", "source_ref"} for binding, _ in resolved):
+            raise ComparisonValidationError(
+                f"fixed projection binding carries unsupported selectors: "
+                f"{requirement_id}"
+            )
+        projections = [
+            project_native_comparison_requirement(requirement_id, document)
+            for _, document in resolved
+        ]
+        if (
+            requirement_id == "POPULATION_AND_DENOMINATOR"
+            and any(
+                projection["population_id"] != population_id
+                for projection in projections
+            )
+        ):
+            raise ComparisonValidationError(
+                "native population identity differs from the dimension population"
+            )
+        expected_sources = history_refs
+    elif method == "NATIVE_MEASUREMENT_DEFINITION_EQUALITY":
+        if requirement_id != "MEASUREMENT_DEFINITION_AND_UNITS":
+            raise ComparisonValidationError(
+                "native measurement projection is assigned to the wrong requirement"
+            )
+        projections = []
+        for binding, document in resolved:
+            if set(binding) != {"member_ref", "source_ref", "measurement_id"}:
+                raise ComparisonValidationError(
+                    "measurement definition binding is not exact"
+                )
+            measurement = _native_measurement(document, binding["measurement_id"])
+            projections.append(
+                {
+                    "name": measurement["name"],
+                    "unit": measurement["unit"],
+                    "method": measurement["method"],
+                }
+            )
+        expected_sources = history_refs
+    elif method == "INDEPENDENT_NATIVE_PROVENANCE_SUFFICIENCY":
+        if requirement_id != "RECONSTRUCTABLE_PROVENANCE":
+            raise ComparisonValidationError(
+                "native provenance sufficiency is assigned to the wrong requirement"
+            )
+        cited_derivations: set[str] = set()
+        for binding, document in resolved:
+            if set(binding) != {
+                "member_ref",
+                "source_ref",
+                "derivation_chain_refs",
+            }:
+                raise ComparisonValidationError("provenance binding is not exact")
+            native_refs = document.get("derivation_chain_refs", [])
+            if binding["derivation_chain_refs"] != native_refs:
+                raise ComparisonValidationError(
+                    "provenance binding does not preserve native derivation identities"
+                )
+            for ref in native_refs:
+                if source_kinds.get(ref) != "DERIVATION_CHAIN":
+                    raise ComparisonValidationError(
+                        f"native provenance does not resolve to a governed chain: {ref}"
+                    )
+                cited_derivations.add(ref)
+        expected_sources = history_refs | cited_derivations
+        projections = []
+    else:
         raise ComparisonValidationError(
-            f"deterministic v1 requirement must bind native experiment history: "
-            f"{requirement['requirement_id']}"
+            f"unsupported deterministic requirement method: {method}"
         )
-    if len({_canonical_json(value) for value in values}) != 1:
+
+    if set(requirement["source_refs"]) != expected_sources:
         raise ComparisonValidationError(
-            f"exact native evidence values differ: {requirement['requirement_id']}"
+            f"deterministic requirement sources differ from its exact bindings: "
+            f"{requirement_id}"
+        )
+    if projections and len({_canonical_json(value) for value in projections}) != 1:
+        raise ComparisonValidationError(
+            f"fixed native eligibility projections differ: {requirement_id}"
         )
 
 
-def _is_interpretive_review_chain(document: dict[str, Any]) -> bool:
-    return any(
-        step["operation_kind"] == "INTERPRETIVE"
-        and step["output_epistemic_status"] == "INTERPRETIVE"
-        for step in document["steps"]
-    )
-
-
-def _validate_review_lineage(
-    source_refs: list[str],
+def _validate_review_attestation(
+    manifest: dict[str, Any],
+    dimension: dict[str, Any],
+    requirement: dict[str, Any],
+    review_ref: str,
     derivation_refs: list[str],
     source_kinds: dict[str, str],
     source_documents: dict[str, dict[str, Any]],
-    label: str,
+    expected_disposition: str,
 ) -> None:
+    label = f"review attestation for {requirement['requirement_id']}"
+    if source_kinds.get(review_ref) != "COMPARISON_REVIEW":
+        raise ComparisonValidationError(f"{label} is not a typed comparison review")
+    review = source_documents[review_ref]
+    subject = review["subject"]
+    expected_subject = {
+        "comparison_id": manifest["comparison_id"],
+        "comparison_revision": manifest["revision"],
+        "dimension_id": dimension["dimension_id"],
+        "dimension_revision": dimension["revision"],
+        "requirement_id": requirement["requirement_id"],
+    }
+    if subject != expected_subject or review["disposition"] != expected_disposition:
+        raise ComparisonValidationError(f"{label} has the wrong exact subject or disposition")
     if not derivation_refs:
         raise ComparisonValidationError(f"{label} lacks derivation provenance")
-    _require_subset(derivation_refs, set(source_refs), f"{label} derivation source")
-    upstream_refs = {
-        ref for ref in source_refs if source_kinds[ref] != "DERIVATION_CHAIN"
-    }
-    review_refs = []
+    if review["derivation_chain_refs"] != derivation_refs:
+        raise ComparisonValidationError(f"{label} changes its derivation identities")
+    expected_reviewed = [
+        _member_history_ref(member) for member in dimension["population_members"]
+    ]
+    if review["reviewed_source_refs"] != expected_reviewed:
+        raise ComparisonValidationError(f"{label} changes its exact reviewed sources")
+    expected_sources = set(expected_reviewed) | {review_ref, *derivation_refs}
+    if set(requirement["source_refs"]) != expected_sources:
+        raise ComparisonValidationError(f"{label} sources do not match its attestation")
     for ref in derivation_refs:
-        if source_kinds[ref] != "DERIVATION_CHAIN":
+        if source_kinds.get(ref) != "DERIVATION_CHAIN":
             raise ComparisonValidationError(
                 f"{label} cites a non-derivation as its derivation"
             )
-        document = source_documents[ref]
-        if not _is_interpretive_review_chain(document):
-            continue
-        review_inputs = {
-            input_ref
-            for step in document["steps"]
-            if step["operation_kind"] == "INTERPRETIVE"
-            for input_ref in step["input_refs"]
-        }
-        if upstream_refs.issubset(review_inputs):
-            review_refs.append(ref)
-    if not review_refs:
+    matching_steps = [
+        step
+        for ref in derivation_refs
+        for step in source_documents[ref]["steps"]
+        if step["operation_kind"] == "INTERPRETIVE"
+        and step["output_epistemic_status"] == "INTERPRETIVE"
+        and step["output_ref"] == f"review:{review_ref}"
+        and set(step["input_refs"]) == set(expected_reviewed)
+    ]
+    if len(matching_steps) != 1:
         raise ComparisonValidationError(
-            f"{label} lacks an independently reviewed source-and-derivation chain"
+            f"{label} lacks one exact human-review derivation output"
         )
 
 
 def _validate_not_applicable_requirement(
+    manifest: dict[str, Any],
+    dimension: dict[str, Any],
     requirement: dict[str, Any],
     comparability: dict[str, Any],
     members: list[dict[str, Any]],
@@ -429,28 +591,35 @@ def _validate_not_applicable_requirement(
     basis = requirement["not_applicable_basis"]
     if basis["basis_kind"] == "DETERMINISTIC_EXACT_SOURCE_VALUE":
         check = basis["deterministic_check"]
-        expected_pointer = (
-            "/parameters/requirement_applicability/"
-            f"{requirement['requirement_id']}"
-        )
-        if any(
-            binding["json_pointers"] != [expected_pointer]
-            or source_kinds[binding["source_ref"]] != "EXPERIMENT_HISTORY"
-            for binding in check["evidence_bindings"]
-        ):
+        if check["method"] != "FIXED_NATIVE_REQUIREMENT_APPLICABILITY_FALSE":
             raise ComparisonValidationError(
-                f"deterministic non-applicability must bind the fixed native "
-                f"experiment applicability field: {requirement['requirement_id']}"
+                "deterministic non-applicability uses an unsupported method"
             )
-        values = _resolve_exact_member_bindings(
-            requirement["requirement_id"],
-            requirement["source_refs"],
-            check,
-            members,
-            source_documents,
-            (expected_pointer,),
+        check_requirement = {
+            **requirement,
+            "deterministic_check": {
+                "method": "FIXED_NATIVE_REQUIREMENT_PROJECTION_EQUALITY",
+                "evidence_bindings": check["evidence_bindings"],
+            },
+        }
+        resolved = _resolve_exact_member_bindings(
+            check_requirement, members, source_documents, source_kinds
         )
-        if any(value != [False] for value in values):
+        if set(requirement["source_refs"]) != {
+            binding["source_ref"] for binding, _ in resolved
+        }:
+            raise ComparisonValidationError(
+                "deterministic non-applicability sources differ from bindings"
+            )
+        applicability_key = requirement["requirement_id"]
+        if any(
+            set(binding) != {"member_ref", "source_ref"}
+            or document["parameters"].get("requirement_applicability", {}).get(
+                applicability_key
+            )
+            is not False
+            for binding, document in resolved
+        ):
             raise ComparisonValidationError(
                 f"deterministic non-applicability is not exactly false in every "
                 f"bound native source: {requirement['requirement_id']}"
@@ -461,12 +630,15 @@ def _validate_not_applicable_requirement(
             f"interpretive non-applicability cannot be laundered as deterministic: "
             f"{requirement['requirement_id']}"
         )
-    _validate_review_lineage(
-        requirement["source_refs"],
+    _validate_review_attestation(
+        manifest,
+        dimension,
+        requirement,
+        basis["review_attestation_ref"],
         basis["derivation_chain_refs"],
         source_kinds,
         source_documents,
-        f"interpretive non-applicability {requirement['requirement_id']}",
+        "NOT_APPLICABLE",
     )
 
 
@@ -507,22 +679,43 @@ def _validate_dimension_semantics(
             raise ComparisonValidationError(
                 "population execution profile is outside manifest"
             )
-        _require_subset(
-            member["experiment_history_refs"],
-            set(manifest["experiment_history_refs"]),
-            "population experiment history",
-        )
-        permitted_profiles = {
-            execution_profile_ref(history_ref)
-            for history_ref in member["experiment_history_refs"]
-        }
-        if member["execution_profile_ref"] not in permitted_profiles:
+        history_ref = _member_history_ref(member)
+        if history_ref not in manifest["experiment_history_refs"]:
+            raise ComparisonValidationError(
+                "population experiment history is outside manifest"
+            )
+        if member["execution_profile_ref"] != execution_profile_ref(history_ref):
             raise ComparisonValidationError(
                 "population execution profile is not derived from its native history"
             )
+        history = source_documents[history_ref]
+        if member["capability_ref"] not in history["capability_refs"]:
+            raise ComparisonValidationError(
+                "population history is not affiliated with the member capability"
+            )
+        required_member_sources = {
+            member["capability_ref"],
+            member["execution_profile_ref"],
+            history_ref,
+        }
         dossier_ref = member.get("dossier_ref")
-        if dossier_ref is not None and dossier_ref not in manifest["dossier_refs"]:
-            raise ComparisonValidationError("population dossier is outside manifest")
+        if dossier_ref is not None:
+            if dossier_ref not in manifest["dossier_refs"]:
+                raise ComparisonValidationError("population dossier is outside manifest")
+            dossier = source_documents[dossier_ref]
+            if dossier["capability_ref"] != member["capability_ref"]:
+                raise ComparisonValidationError(
+                    "population dossier is affiliated with another capability"
+                )
+            if history_ref not in dossier["evidence"]["experiment_refs"]:
+                raise ComparisonValidationError(
+                    "population dossier omits the member experiment revision"
+                )
+            required_member_sources.add(dossier_ref)
+        if not required_member_sources.issubset(dimension_sources):
+            raise ComparisonValidationError(
+                "dimension omits an exact population-layer source"
+            )
 
     comparability = dimension["comparability"]
     requirement_ids = [
@@ -559,6 +752,8 @@ def _validate_dimension_semantics(
         status = requirement["status"]
         if status == "NOT_APPLICABLE":
             _validate_not_applicable_requirement(
+                manifest,
+                dimension,
                 requirement,
                 comparability,
                 members,
@@ -569,16 +764,31 @@ def _validate_dimension_semantics(
         if status != "ESTABLISHED":
             continue
         if "deterministic_check" in requirement:
+            if "review_attestation_ref" in requirement:
+                raise ComparisonValidationError(
+                    f"established requirement mixes deterministic and review paths: "
+                    f"{requirement['requirement_id']}"
+                )
             _validate_deterministic_requirement(
-                requirement, members, source_documents, known_references
+                requirement,
+                members,
+                dimension["population_id"],
+                source_documents,
+                known_references,
             )
-        elif comparability["basis_kind"] == "INDEPENDENT_INTERPRETIVE_REVIEW":
-            _validate_review_lineage(
-                requirement["source_refs"],
+        elif (
+            comparability["basis_kind"] == "INDEPENDENT_INTERPRETIVE_REVIEW"
+            and "review_attestation_ref" in requirement
+        ):
+            _validate_review_attestation(
+                manifest,
+                dimension,
+                requirement,
+                requirement["review_attestation_ref"],
                 comparability["derivation_chain_refs"],
                 known_references,
                 source_documents,
-                f"interpretively established requirement {requirement['requirement_id']}",
+                "ESTABLISHED",
             )
         else:
             raise ComparisonValidationError(
@@ -613,13 +823,12 @@ def _validate_dimension_semantics(
     if comparability["basis_kind"] == "INDEPENDENT_INTERPRETIVE_REVIEW":
         review_sources = {
             ref
-            for ref in comparability["derivation_chain_refs"]
-            if known_references[ref] == "DERIVATION_CHAIN"
-            and _is_interpretive_review_chain(source_documents[ref])
+            for ref in comparability["source_refs"]
+            if known_references[ref] == "COMPARISON_REVIEW"
         }
         if not review_sources:
             raise ComparisonValidationError(
-                "interpretive comparability lacks an independent-review source"
+                "interpretive comparability lacks a typed independent-review source"
             )
         if any(
             known_references[ref] != "DERIVATION_CHAIN"
@@ -630,6 +839,62 @@ def _validate_dimension_semantics(
             )
 
     member_id_set = set(member_ids)
+    members_by_id = {member["member_id"]: member for member in members}
+
+    def validate_measurement_binding(
+        item: dict[str, Any], label: str
+    ) -> tuple[str, dict[str, Any], dict[str, Any]]:
+        member = members_by_id[item["member_ref"]]
+        binding = item["native_measurement"]
+        history_ref = _member_history_ref(member)
+        if binding["source_ref"] != history_ref:
+            raise ComparisonValidationError(
+                f"{label} is bound to another member's experiment history"
+            )
+        measurement = _native_measurement(
+            source_documents[history_ref], binding["measurement_id"]
+        )
+        derivations = item["derivation_chain_refs"]
+        native_derivation = measurement.get("derivation_chain_ref")
+        expected_derivations = [native_derivation] if native_derivation else []
+        if derivations != expected_derivations:
+            raise ComparisonValidationError(
+                f"{label} does not preserve its native derivation identity"
+            )
+        if any(
+            ref not in source_documents[history_ref].get("derivation_chain_refs", [])
+            for ref in derivations
+        ):
+            raise ComparisonValidationError(
+                f"{label} derivation is absent from its native history provenance"
+            )
+        expected_sources = {history_ref, *derivations}
+        if set(item["source_refs"]) != expected_sources:
+            raise ComparisonValidationError(
+                f"{label} sources differ from its exact native binding"
+            )
+        for ref in derivations:
+            if (
+                ref not in dimension_sources
+                or known_references.get(ref) != "DERIVATION_CHAIN"
+            ):
+                raise ComparisonValidationError(
+                    f"{label} cites an ungoverned derivation chain"
+                )
+            expected_output = (
+                f"measurement:{history_ref}#{binding['measurement_id']}"
+            )
+            if not any(
+                step["output_ref"] == expected_output
+                and step["output_epistemic_status"]
+                == measurement["observation_state"].replace("MEASURED", "OBSERVED")
+                for step in source_documents[ref]["steps"]
+            ):
+                raise ComparisonValidationError(
+                    f"{label} derivation does not emit the exact native measurement"
+                )
+        return history_ref, measurement, member
+
     evidence_ids: list[str] = []
     for evidence in dimension["strict_evidence"]:
         evidence_ids.append(evidence["evidence_id"])
@@ -640,6 +905,40 @@ def _validate_dimension_semantics(
         )
         derivations = evidence.get("derivation_chain_refs", [])
         _require_subset(derivations, dimension_sources, "strict derivation reference")
+        _, measurement, _ = validate_measurement_binding(
+            evidence, "strict evidence"
+        )
+        if evidence["measurement_name"] != measurement["name"]:
+            raise ComparisonValidationError(
+                "strict evidence changes its native measurement name"
+            )
+        if evidence["evidence_kind"] == "STRICT_MEASUREMENT":
+            expected = {
+                "observation_state": measurement["observation_state"],
+                "value": measurement.get("value"),
+                "unit": measurement["unit"],
+            }
+            actual = {
+                "observation_state": evidence["observation_state"],
+                "value": evidence["value"],
+                "unit": evidence.get("unit"),
+            }
+            if "case_ref" in measurement or "case_ref" in evidence:
+                expected["case_ref"] = measurement.get("case_ref")
+                actual["case_ref"] = evidence.get("case_ref")
+            if actual != expected or evidence["epistemic_status"] != "OBSERVED":
+                raise ComparisonValidationError(
+                    "strict evidence changes native observation content"
+                )
+        else:
+            if (
+                evidence["state"] != measurement["observation_state"]
+                or evidence["reason"] != measurement["method"]
+                or "value" in measurement
+            ):
+                raise ComparisonValidationError(
+                    "unavailable strict evidence contradicts its native observation"
+                )
     _require_unique(evidence_ids, "strict evidence identity")
 
     diagnostic_ids: list[str] = []
@@ -654,6 +953,9 @@ def _validate_dimension_semantics(
             diagnostic["derivation_chain_refs"],
             dimension_sources,
             "diagnostic derivation reference",
+        )
+        history_ref, measurement, _ = validate_measurement_binding(
+            diagnostic, "diagnostic"
         )
         algorithm_ref = diagnostic["algorithm"]["source_ref"]
         if (
@@ -685,6 +987,42 @@ def _validate_dimension_semantics(
             raise ComparisonValidationError(
                 "diagnostic cites a non-derivation as its derivation"
             )
+        expected_output = f"diagnostic:{diagnostic['diagnostic_id']}"
+        measurement_input = (
+            f"measurement:{history_ref}#"
+            f"{diagnostic['native_measurement']['measurement_id']}"
+        )
+        result_steps = [
+            step
+            for ref in diagnostic["derivation_chain_refs"]
+            for step in source_documents[ref]["steps"]
+            if step["operation_kind"] == "DETERMINISTIC"
+            and step["output_ref"] == expected_output
+            and set(step["input_refs"]) == {algorithm_identity, measurement_input}
+        ]
+        if (
+            diagnostic["derivation_output_ref"] != expected_output
+            or len(result_steps) != 1
+            or result_steps[0]["output_epistemic_status"]
+            != diagnostic["inherited_epistemic_status"]
+        ):
+            raise ComparisonValidationError(
+                "diagnostic is not bound to one exact deterministic result output"
+            )
+        expected_content = {
+            "diagnostic_name": measurement["name"],
+            "value": measurement.get("value"),
+            "unit": measurement["unit"],
+        }
+        actual_content = {
+            "diagnostic_name": diagnostic["diagnostic_name"],
+            "value": diagnostic["value"],
+            "unit": diagnostic.get("unit"),
+        }
+        if measurement["observation_state"] != "MEASURED" or actual_content != expected_content:
+            raise ComparisonValidationError(
+                "diagnostic changes its native deterministic result content"
+            )
     _require_unique(diagnostic_ids, "diagnostic identity")
 
     failure_ids: list[str] = []
@@ -698,6 +1036,80 @@ def _validate_dimension_semantics(
             dimension_sources,
             "failure attribution source",
         )
+        member = members_by_id[failure["member_ref"]]
+        history_ref = _member_history_ref(member)
+        binding = failure["native_failure"]
+        if binding["source_ref"] != history_ref:
+            raise ComparisonValidationError(
+                "failure is bound to another member's experiment history"
+            )
+        matches = [
+            item
+            for item in source_documents[history_ref]["results"]["failures"]
+            if item["failure_id"] == binding["failure_id"]
+        ]
+        if len(matches) != 1 or failure["failure_id"] != binding["failure_id"]:
+            raise ComparisonValidationError(
+                "failure native identity does not resolve exactly once"
+            )
+        native_failure = matches[0]
+        if (
+            failure["classification"] != native_failure["classification"]
+            or failure["description"] != native_failure["description"]
+        ):
+            raise ComparisonValidationError(
+                "failure changes native classification or description"
+            )
+        expected_stage = FAILURE_STAGE_BY_CLASSIFICATION.get(
+            native_failure["classification"]
+        )
+        if expected_stage is None or failure["execution_stage"] != expected_stage:
+            raise ComparisonValidationError(
+                "failure stage is not the closed mapping of native classification"
+            )
+        native_derivations = native_failure["derivation_chain_refs"]
+        if not isinstance(native_derivations, list):
+            native_derivations = []
+        if set(failure["source_refs"]) != {history_ref, *native_derivations}:
+            raise ComparisonValidationError(
+                "failure sources do not preserve native failure provenance"
+            )
+        if any(
+            ref
+            not in source_documents[history_ref].get("derivation_chain_refs", [])
+            for ref in native_derivations
+        ):
+            raise ComparisonValidationError(
+                "failure derivation is absent from native history provenance"
+            )
+        if any(
+            ref not in dimension_sources
+            or known_references.get(ref) != "DERIVATION_CHAIN"
+            for ref in native_derivations
+        ):
+            raise ComparisonValidationError(
+                "failure cites an ungoverned native derivation"
+            )
+        expected_failure_output = (
+            f"failure:{history_ref}#{binding['failure_id']}"
+        )
+        if native_derivations and not any(
+            step["output_ref"] == expected_failure_output
+            and step["output_epistemic_status"] == "OBSERVED"
+            for ref in native_derivations
+            for step in source_documents[ref]["steps"]
+        ):
+            raise ComparisonValidationError(
+                "failure derivation does not emit the exact native failure"
+            )
+        if failure["causal_attribution"] != "NOT_DETERMINABLE_FROM_RECORD":
+            raise ComparisonValidationError(
+                "comparison v1 has no typed causal-attestation basis"
+            )
+        if failure["attribution_evidence_refs"]:
+            raise ComparisonValidationError(
+                "indeterminate causal attribution cannot cite causal evidence"
+            )
     _require_unique(failure_ids, "failure identity")
 
 

@@ -2,67 +2,45 @@
   "schema_version": "1.0.0",
   "dimension_id": "DIM-SYNTH-NOT-COMPARABLE",
   "revision": 1,
-  "parent_comparison": {
-    "comparison_id": "CMP-SYNTH-OPTION-C-001",
-    "revision": 1,
-    "manifest_ref": "tests/fixtures/phase7-comparison/valid/comparison-manifest.v1.json"
-  },
+  "parent_comparison": {"comparison_id": "CMP-SYNTH-OPTION-C-001", "revision": 1, "manifest_ref": "tests/fixtures/phase7-comparison/valid/comparison-manifest.v1.json"},
   "dimension_type": "METAMORPHIC_BEHAVIOR",
-  "dimension_question": "Can metamorphic behavior be compared when one synthetic counterpart is absent?",
+  "dimension_question": "Can metamorphic behavior be compared when one native counterpart observation is absent?",
   "population_id": "POP-SYNTH-METAMORPHIC-001",
   "population_members": [
-    {
-      "member_id": "MEMBER-A",
-      "capability_ref": "CAP-SYNTH-A",
-      "execution_profile_ref": "EXP-SYNTH-A@1#execution-profile-v1",
-      "experiment_history_refs": ["EXP-SYNTH-A@1"]
-    },
-    {
-      "member_id": "MEMBER-B",
-      "capability_ref": "CAP-SYNTH-B",
-      "execution_profile_ref": "EXP-SYNTH-B@1#execution-profile-v1",
-      "experiment_history_refs": ["EXP-SYNTH-B@1"]
-    }
+    {"member_id": "MEMBER-A", "capability_ref": "CAP-SYNTH-A", "execution_profile_ref": "EXP-SYNTH-A@1#execution-profile-v1", "experiment_history_refs": ["EXP-SYNTH-A@1"]},
+    {"member_id": "MEMBER-B", "capability_ref": "CAP-SYNTH-B", "execution_profile_ref": "EXP-SYNTH-B@1#execution-profile-v1", "experiment_history_refs": ["EXP-SYNTH-B@1"]}
   ],
   "comparability": {
     "classification": "NOT_COMPARABLE",
     "basis_kind": "DETERMINISTIC_REQUIREMENT_CHECK",
     "authority": "FOUNDRY_DETERMINISTIC_VALIDATOR",
     "requirements_checked": [
-      {
-        "requirement_id": "POPULATION_AND_DENOMINATOR",
-        "status": "NOT_ESTABLISHED",
-        "reason": "Member B has no synthetic metamorphic counterpart.",
-        "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"]
-      }
+      {"requirement_id": "POPULATION_AND_DENOMINATOR", "status": "NOT_ESTABLISHED", "reason": "Member B has an explicit native absent counterpart observation.", "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"]}
     ],
     "reasons": ["The absent counterpart cannot be filled from another population."],
-    "confounds": ["Only member A has a synthetic metamorphic observation."],
+    "confounds": ["Only member A has the measured synthetic metamorphic observation."],
     "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
     "derivation_chain_refs": [],
     "inherited_epistemic_status": "SOURCE_DERIVED"
   },
-  "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
+  "source_refs": [
+    "CAP-SYNTH-A", "CAP-SYNTH-B",
+    "EXP-SYNTH-A@1#execution-profile-v1", "EXP-SYNTH-B@1#execution-profile-v1",
+    "EXP-SYNTH-A@1", "EXP-SYNTH-B@1",
+    "DERIV-SYNTH-RESULT-A-001", "DERIV-SYNTH-RESULT-B-001"
+  ],
   "strict_evidence": [
     {
-      "evidence_kind": "STRICT_MEASUREMENT",
-      "evidence_id": "META-A",
-      "member_ref": "MEMBER-A",
-      "state": "AVAILABLE",
-      "measurement_name": "synthetic relation matches",
-      "value": 1,
-      "unit": "count",
-      "source_refs": ["EXP-SYNTH-A@1"],
-      "derivation_chain_refs": [],
-      "epistemic_status": "OBSERVED"
+      "evidence_kind": "STRICT_MEASUREMENT", "evidence_id": "META-A", "member_ref": "MEMBER-A", "state": "AVAILABLE", "observation_state": "MEASURED",
+      "measurement_name": "synthetic metamorphic counterpart matches", "value": 1, "unit": "count", "case_ref": "CASE-SYNTH-002@1",
+      "native_measurement": {"source_ref": "EXP-SYNTH-A@1", "measurement_id": "MEAS-SYNTH-METAMORPHIC-COUNTERPART"},
+      "source_refs": ["EXP-SYNTH-A@1", "DERIV-SYNTH-RESULT-A-001"], "derivation_chain_refs": ["DERIV-SYNTH-RESULT-A-001"], "epistemic_status": "OBSERVED"
     },
     {
-      "evidence_kind": "STRICT_EVIDENCE_UNAVAILABLE",
-      "evidence_id": "META-B-MISSING",
-      "member_ref": "MEMBER-B",
-      "state": "ABSENT",
-      "reason": "No synthetic counterpart was executed.",
-      "source_refs": ["EXP-SYNTH-B@1"]
+      "evidence_kind": "STRICT_EVIDENCE_UNAVAILABLE", "evidence_id": "META-B-MISSING", "member_ref": "MEMBER-B", "state": "ABSENT",
+      "measurement_name": "synthetic metamorphic counterpart matches", "reason": "No synthetic metamorphic counterpart was executed.",
+      "native_measurement": {"source_ref": "EXP-SYNTH-B@1", "measurement_id": "MEAS-SYNTH-METAMORPHIC-COUNTERPART"},
+      "source_refs": ["EXP-SYNTH-B@1", "DERIV-SYNTH-RESULT-B-001"], "derivation_chain_refs": ["DERIV-SYNTH-RESULT-B-001"]
     }
   ],
   "diagnostics": [],

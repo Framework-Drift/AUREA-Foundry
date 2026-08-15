@@ -25,27 +25,88 @@
       "preserved_upstream_statuses": []
     },
     {
-      "step_id": "independent-interface-review",
+      "step_id": "review-direct-expected",
       "sequence": 2,
       "operation_kind": "INTERPRETIVE",
-      "method": "Independent synthetic review of substantive interface equivalence.",
+      "method": "Human review of exact expected-outcome definitions.",
       "input_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
-      "output_ref": "review:REVIEW-SYNTH-CONTEXT-001",
+      "output_ref": "review:REVIEW-SYNTH-DIRECT-EXPECTED-EST@1",
       "output_epistemic_status": "INTERPRETIVE",
       "upstream_step_refs": ["history-a-source", "history-b-source"],
       "preserved_upstream_statuses": [
-        {
-          "step_ref": "history-a-source",
-          "epistemic_status": "OBSERVED",
-          "preservation": "PRESERVED"
-        },
-        {
-          "step_ref": "history-b-source",
-          "epistemic_status": "OBSERVED",
-          "preservation": "PRESERVED"
-        }
-      ],
-      "notes": "The interpretation carries no deterministic or architectural authority."
+        {"step_ref": "history-a-source", "epistemic_status": "OBSERVED", "preservation": "PRESERVED"},
+        {"step_ref": "history-b-source", "epistemic_status": "OBSERVED", "preservation": "PRESERVED"}
+      ]
+    },
+    {
+      "step_id": "review-direct-interface",
+      "sequence": 3,
+      "operation_kind": "INTERPRETIVE",
+      "method": "Human review of exact candidate-visible interface semantics.",
+      "input_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
+      "output_ref": "review:REVIEW-SYNTH-DIRECT-INTERFACE-EST@1",
+      "output_epistemic_status": "INTERPRETIVE",
+      "upstream_step_refs": ["history-a-source", "history-b-source"],
+      "preserved_upstream_statuses": [
+        {"step_ref": "history-a-source", "epistemic_status": "OBSERVED", "preservation": "PRESERVED"},
+        {"step_ref": "history-b-source", "epistemic_status": "OBSERVED", "preservation": "PRESERVED"}
+      ]
+    },
+    {
+      "step_id": "review-direct-scoring",
+      "sequence": 4,
+      "operation_kind": "INTERPRETIVE",
+      "method": "Human review of exact scoring and assessment semantics.",
+      "input_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
+      "output_ref": "review:REVIEW-SYNTH-DIRECT-SCORING-EST@1",
+      "output_epistemic_status": "INTERPRETIVE",
+      "upstream_step_refs": ["history-a-source", "history-b-source"],
+      "preserved_upstream_statuses": [
+        {"step_ref": "history-a-source", "epistemic_status": "OBSERVED", "preservation": "PRESERVED"},
+        {"step_ref": "history-b-source", "epistemic_status": "OBSERVED", "preservation": "PRESERVED"}
+      ]
+    },
+    {
+      "step_id": "review-direct-treatment",
+      "sequence": 5,
+      "operation_kind": "INTERPRETIVE",
+      "method": "Human review of exact failure, abstention, and missingness treatment.",
+      "input_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
+      "output_ref": "review:REVIEW-SYNTH-DIRECT-TREATMENT-EST@1",
+      "output_epistemic_status": "INTERPRETIVE",
+      "upstream_step_refs": ["history-a-source", "history-b-source"],
+      "preserved_upstream_statuses": [
+        {"step_ref": "history-a-source", "epistemic_status": "OBSERVED", "preservation": "PRESERVED"},
+        {"step_ref": "history-b-source", "epistemic_status": "OBSERVED", "preservation": "PRESERVED"}
+      ]
+    },
+    {
+      "step_id": "review-contextual-interface",
+      "sequence": 6,
+      "operation_kind": "INTERPRETIVE",
+      "method": "Human review of contextual interface equivalence.",
+      "input_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
+      "output_ref": "review:REVIEW-SYNTH-CONTEXTUAL-INTERFACE-EST@1",
+      "output_epistemic_status": "INTERPRETIVE",
+      "upstream_step_refs": ["history-a-source", "history-b-source"],
+      "preserved_upstream_statuses": [
+        {"step_ref": "history-a-source", "epistemic_status": "OBSERVED", "preservation": "PRESERVED"},
+        {"step_ref": "history-b-source", "epistemic_status": "OBSERVED", "preservation": "PRESERVED"}
+      ]
+    },
+    {
+      "step_id": "review-direct-expected-na",
+      "sequence": 7,
+      "operation_kind": "INTERPRETIVE",
+      "method": "Human review of exact expected-outcome non-applicability.",
+      "input_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
+      "output_ref": "review:REVIEW-SYNTH-DIRECT-EXPECTED-NA@1",
+      "output_epistemic_status": "INTERPRETIVE",
+      "upstream_step_refs": ["history-a-source", "history-b-source"],
+      "preserved_upstream_statuses": [
+        {"step_ref": "history-a-source", "epistemic_status": "OBSERVED", "preservation": "PRESERVED"},
+        {"step_ref": "history-b-source", "epistemic_status": "OBSERVED", "preservation": "PRESERVED"}
+      ]
     }
   ]
 }

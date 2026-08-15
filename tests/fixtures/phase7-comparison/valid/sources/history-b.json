@@ -25,18 +25,16 @@
     "software_versions": {"synthetic_runner": "1.0.0"}
   },
   "parameters": {
-    "expected_outcome_contract_ref": "EXPECT-SYNTH@1",
-    "candidate_visible_interface": {
-      "interface_contract_ref": "INTERFACE-SYNTH@1",
-      "template_ref": "TEMPLATE-SYNTH@1"
-    },
-    "assessment_contract_ref": "ASSESS-SYNTH@1",
-    "measurement_contract": {
-      "measurement_name": "synthetic exact matches",
-      "unit": "count",
-      "method_ref": "ASSESS-SYNTH@1"
-    },
-    "outcome_treatment_contract_ref": "FAILURE-MISSING-SYNTH@1"
+    "condition_id": "SYNTHETIC_PRIMARY",
+    "attempt_count": 2,
+    "sampling": {"temperature": 0, "top_p": 1},
+    "protocol_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "corpus_aggregate_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "execution_source_aggregate_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "population_id": "POP-SYNTH-SEED-001",
+    "included_case_refs": ["CASE-SYNTH-001@1", "CASE-SYNTH-002@1"],
+    "excluded_case_refs": [],
+    "exclusion_basis": "NONE"
   },
   "started_at": "2026-08-14T00:00:00Z",
   "completed_at": "2026-08-14T00:00:01Z",
@@ -48,39 +46,46 @@
         "observation_state": "MEASURED",
         "value": 1,
         "unit": "count",
-        "method": "Count exact matches under ASSESS-SYNTH@1.",
+        "method": "Count exact matches under the frozen synthetic protocol.",
         "case_ref": "CASE-SYNTH-001@1",
-        "derivation_chain_ref": "DERIV-SYNTH-RESULT-001"
+        "derivation_chain_ref": "DERIV-SYNTH-RESULT-B-001"
+      },
+      {
+        "measurement_id": "MEAS-SYNTH-METAMORPHIC-COUNTERPART",
+        "name": "synthetic metamorphic counterpart matches",
+        "observation_state": "ABSENT",
+        "unit": "count",
+        "method": "No synthetic metamorphic counterpart was executed.",
+        "case_ref": "CASE-SYNTH-002@1",
+        "derivation_chain_ref": "DERIV-SYNTH-RESULT-B-001"
       }
     ],
     "case_results": [
       {
         "case_ref": "CASE-SYNTH-001@1",
         "observation_state": "MEASURED",
-        "observed_output_ref": "material:synthetic-output",
+        "observed_output_ref": "material:synthetic-output-b",
         "measurement_refs": ["MEAS-SYNTH-EXACT-MATCHES"],
-        "derivation_chain_refs": ["DERIV-SYNTH-RESULT-001"]
+        "derivation_chain_refs": ["DERIV-SYNTH-RESULT-B-001"]
       },
       {
         "case_ref": "CASE-SYNTH-002@1",
-        "observation_state": "MEASURED",
-        "observed_output_ref": "material:synthetic-output",
-        "measurement_refs": ["MEAS-SYNTH-EXACT-MATCHES"],
-        "derivation_chain_refs": ["DERIV-SYNTH-RESULT-001"]
+        "observation_state": "ABSENT",
+        "observed_output_ref": {"state": "ABSENT", "reason": "No counterpart was executed."},
+        "measurement_refs": ["MEAS-SYNTH-METAMORPHIC-COUNTERPART"],
+        "derivation_chain_refs": ["DERIV-SYNTH-RESULT-B-001"]
       }
     ],
     "failures": [],
     "abstentions": []
   },
-  "derivation_chain_refs": ["DERIV-SYNTH-RESULT-001"],
+  "derivation_chain_refs": ["DERIV-SYNTH-RESULT-B-001"],
   "repeatability": {
-    "attempt_count": 1,
-    "random_seeds": [42],
-    "reproduction_instructions": "Run the frozen synthetic fixture once.",
-    "identical_observations": {
-      "state": "NOT_DETERMINABLE_FROM_RECORD",
-      "reason": "Only one synthetic attempt exists."
-    }
+    "attempt_count": 2,
+    "random_seeds": [42, 43],
+    "reproduction_instructions": "Run the frozen synthetic fixture twice.",
+    "identical_observations": false,
+    "variation_notes": "The outcomes differ; this is result material, not attempt scope."
   },
   "limitations": ["Synthetic native-schema fixture only."]
 }

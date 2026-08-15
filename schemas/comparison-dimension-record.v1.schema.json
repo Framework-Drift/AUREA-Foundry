@@ -218,6 +218,9 @@
         "deterministic_check": {
           "$ref": "#/$defs/deterministic_requirement_check"
         },
+        "review_attestation_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
         "not_applicable_basis": {
           "$ref": "#/$defs/not_applicable_basis"
         }
@@ -291,6 +294,13 @@
                     "not_applicable_basis"
                   ]
                 }
+              },
+              {
+                "not": {
+                  "required": [
+                    "review_attestation_ref"
+                  ]
+                }
               }
             ]
           }
@@ -306,7 +316,11 @@
       ],
       "properties": {
         "method": {
-          "const": "EXACT_BOUND_NATIVE_JSON_EQUALITY"
+          "enum": [
+            "FIXED_NATIVE_REQUIREMENT_PROJECTION_EQUALITY",
+            "NATIVE_MEASUREMENT_DEFINITION_EQUALITY",
+            "INDEPENDENT_NATIVE_PROVENANCE_SUFFICIENCY"
+          ]
         },
         "evidence_bindings": {
           "type": "array",
@@ -340,12 +354,16 @@
           "additionalProperties": false,
           "required": [
             "basis_kind",
+            "review_attestation_ref",
             "derivation_chain_refs",
             "inherited_epistemic_status"
           ],
           "properties": {
             "basis_kind": {
               "const": "INDEPENDENT_INTERPRETIVE_REVIEW"
+            },
+            "review_attestation_ref": {
+              "$ref": "#/$defs/nonempty_string"
             },
             "derivation_chain_refs": {
               "$ref": "#/$defs/nonempty_unique_refs"
@@ -366,7 +384,7 @@
       ],
       "properties": {
         "method": {
-          "const": "EXACT_BOUND_NATIVE_BOOLEAN_FALSE"
+          "const": "FIXED_NATIVE_REQUIREMENT_APPLICABILITY_FALSE"
         },
         "evidence_bindings": {
           "type": "array",
@@ -382,8 +400,7 @@
       "additionalProperties": false,
       "required": [
         "member_ref",
-        "source_ref",
-        "json_pointers"
+        "source_ref"
       ],
       "properties": {
         "member_ref": {
@@ -392,13 +409,15 @@
         "source_ref": {
           "$ref": "#/$defs/nonempty_string"
         },
-        "json_pointers": {
+        "measurement_id": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "derivation_chain_refs": {
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
           "items": {
-            "type": "string",
-            "pattern": "^/.+"
+            "$ref": "#/$defs/nonempty_string"
           }
         }
       }
@@ -546,8 +565,10 @@
         "evidence_id",
         "member_ref",
         "state",
+        "observation_state",
         "measurement_name",
         "value",
+        "native_measurement",
         "source_refs",
         "derivation_chain_refs",
         "epistemic_status"
@@ -565,6 +586,9 @@
         "state": {
           "const": "AVAILABLE"
         },
+        "observation_state": {
+          "const": "MEASURED"
+        },
         "measurement_name": {
           "$ref": "#/$defs/nonempty_string"
         },
@@ -578,6 +602,12 @@
         },
         "unit": {
           "$ref": "#/$defs/nonempty_string"
+        },
+        "case_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "native_measurement": {
+          "$ref": "#/$defs/native_measurement_binding"
         },
         "source_refs": {
           "$ref": "#/$defs/nonempty_unique_refs"
@@ -602,8 +632,11 @@
         "evidence_id",
         "member_ref",
         "state",
+        "measurement_name",
         "reason",
-        "source_refs"
+        "native_measurement",
+        "source_refs",
+        "derivation_chain_refs"
       ],
       "properties": {
         "evidence_kind": {
@@ -620,15 +653,39 @@
             "ABSENT",
             "UNKNOWN",
             "AMBIGUOUS",
-            "NOT_DETERMINABLE_FROM_RECORD",
-            "WITHHELD"
+            "NOT_DETERMINABLE_FROM_RECORD"
           ]
+        },
+        "measurement_name": {
+          "$ref": "#/$defs/nonempty_string"
         },
         "reason": {
           "$ref": "#/$defs/nonempty_string"
         },
+        "native_measurement": {
+          "$ref": "#/$defs/native_measurement_binding"
+        },
         "source_refs": {
           "$ref": "#/$defs/nonempty_unique_refs"
+        },
+        "derivation_chain_refs": {
+          "$ref": "#/$defs/unique_refs"
+        }
+      }
+    },
+    "native_measurement_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_ref",
+        "measurement_id"
+      ],
+      "properties": {
+        "source_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "measurement_id": {
+          "$ref": "#/$defs/nonempty_string"
         }
       }
     },
@@ -642,6 +699,8 @@
         "state",
         "diagnostic_name",
         "value",
+        "native_measurement",
+        "derivation_output_ref",
         "algorithm",
         "source_refs",
         "derivation_chain_refs",
@@ -673,6 +732,12 @@
           ]
         },
         "unit": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "native_measurement": {
+          "$ref": "#/$defs/native_measurement_binding"
+        },
+        "derivation_output_ref": {
           "$ref": "#/$defs/nonempty_string"
         },
         "algorithm": {
@@ -723,6 +788,8 @@
       "required": [
         "failure_id",
         "member_ref",
+        "native_failure",
+        "classification",
         "execution_stage",
         "causal_attribution",
         "description",
@@ -734,6 +801,12 @@
           "$ref": "#/$defs/nonempty_string"
         },
         "member_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "native_failure": {
+          "$ref": "#/$defs/native_failure_binding"
+        },
+        "classification": {
           "$ref": "#/$defs/nonempty_string"
         },
         "execution_stage": {
@@ -770,28 +843,23 @@
         "attribution_evidence_refs": {
           "$ref": "#/$defs/unique_refs"
         }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "causal_attribution": {
-                "const": "CANDIDATE"
-              }
-            },
-            "required": [
-              "causal_attribution"
-            ]
-          },
-          "then": {
-            "properties": {
-              "attribution_evidence_refs": {
-                "minItems": 1
-              }
-            }
-          }
+      }
+    },
+    "native_failure_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_ref",
+        "failure_id"
+      ],
+      "properties": {
+        "source_ref": {
+          "$ref": "#/$defs/nonempty_string"
+        },
+        "failure_id": {
+          "$ref": "#/$defs/nonempty_string"
         }
-      ]
+      }
     }
   }
 }

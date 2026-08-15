@@ -112,7 +112,8 @@
             "CAPABILITY",
             "EXPERIMENT_HISTORY",
             "DOSSIER",
-            "DERIVATION_CHAIN"
+            "DERIVATION_CHAIN",
+            "COMPARISON_REVIEW"
           ]
         },
         "record_ref": {

@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "EXP-SYNTH-FAILURE-B",
+  "revision": 1,
+  "evaluation_question": "What native procedure failure was observed for synthetic capability B?",
+  "status": "FAILED",
+  "capability_refs": ["CAP-SYNTH-B"],
+  "artifact_refs": ["ART-SYNTH-B"],
+  "case_refs": ["CASE-SYNTH-FAILURE-001@1"],
+  "runtime": {
+    "runtime_id": "RUNTIME-SYNTH-COMPARISON",
+    "name": "Synthetic comparison runtime",
+    "version": "1.0.0",
+    "arguments": ["--fixture"]
+  },
+  "hardware": {
+    "cpu": "synthetic CPU",
+    "gpu": {"state": "ABSENT", "reason": "The synthetic fixture performs no accelerator work."},
+    "vram_gb": {"state": "ABSENT", "reason": "The synthetic fixture performs no accelerator work."},
+    "ram_gb": 16
+  },
+  "environment": {
+    "operating_system": "synthetic OS",
+    "architecture": "x86_64",
+    "software_versions": {"synthetic_runner": "1.0.0"}
+  },
+  "parameters": {
+    "condition_id": "SYNTHETIC_FAILURE",
+    "attempt_count": 1,
+    "sampling": {"temperature": 0, "top_p": 1},
+    "protocol_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+    "corpus_aggregate_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+    "execution_source_aggregate_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+  },
+  "started_at": "2026-08-14T00:00:00Z",
+  "completed_at": "2026-08-14T00:00:01Z",
+  "results": {
+    "measurements": [],
+    "case_results": [
+      {
+        "case_ref": "CASE-SYNTH-FAILURE-001@1",
+        "observation_state": "FAILED",
+        "observed_output_ref": {"state": "ABSENT", "reason": "Transport failed before output."},
+        "measurement_refs": [],
+        "derivation_chain_refs": ["DERIV-SYNTH-FAILURE-B-001"]
+      }
+    ],
+    "failures": [
+      {
+        "failure_id": "FAIL-SYNTH-B",
+        "classification": "FAILED_TRANSPORT",
+        "description": "Synthetic transport-stage failure with unresolved cause.",
+        "case_ref": "CASE-SYNTH-FAILURE-001@1",
+        "derivation_chain_refs": ["DERIV-SYNTH-FAILURE-B-001"]
+      }
+    ],
+    "abstentions": []
+  },
+  "derivation_chain_refs": ["DERIV-SYNTH-FAILURE-B-001"],
+  "limitations": ["The native record identifies the failure stage, not its cause."]
+}

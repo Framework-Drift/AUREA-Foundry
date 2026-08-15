@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "review_id": "REVIEW-SYNTH-DIRECT-INTERFACE-EST",
+  "revision": 1,
+  "reviewer": {"reviewer_kind": "HUMAN", "reviewer_id": "REVIEWER-SYNTH-INDEPENDENT", "role": "INDEPENDENT_COMPARABILITY_REVIEWER", "candidate_relationship": "NONE"},
+  "subject": {"comparison_id": "CMP-SYNTH-OPTION-C-001", "comparison_revision": 1, "dimension_id": "DIM-SYNTH-DIRECT", "dimension_revision": 1, "requirement_id": "CANDIDATE_VISIBLE_INTERFACE"},
+  "reviewed_source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
+  "derivation_chain_refs": ["DERIV-SYNTH-INDEPENDENT-REVIEW-001"],
+  "disposition": "ESTABLISHED",
+  "limitations": ["Fixture-only human review; no architectural authority."]
+}

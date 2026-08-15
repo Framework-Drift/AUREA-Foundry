@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "derivation_chain_id": "DERIV-SYNTH-RESULT-A-001",
+  "steps": [
+    {
+      "step_id": "observation-source",
+      "sequence": 0,
+      "operation_kind": "SOURCE",
+      "method": "Bind exact synthetic observations for member A.",
+      "input_refs": ["material:synthetic-output-a"],
+      "output_ref": "material:synthetic-output-a",
+      "output_epistemic_status": "OBSERVED",
+      "upstream_step_refs": [],
+      "preserved_upstream_statuses": []
+    },
+    {
+      "step_id": "strict-measurement",
+      "sequence": 1,
+      "operation_kind": "DETERMINISTIC",
+      "method": "Count exact matches under the frozen synthetic protocol.",
+      "input_refs": ["material:synthetic-output-a"],
+      "output_ref": "measurement:EXP-SYNTH-A@1#MEAS-SYNTH-EXACT-MATCHES",
+      "output_epistemic_status": "OBSERVED",
+      "upstream_step_refs": ["observation-source"],
+      "preserved_upstream_statuses": [
+        {"step_ref": "observation-source", "epistemic_status": "OBSERVED", "preservation": "PRESERVED"}
+      ]
+    },
+    {
+      "step_id": "metamorphic-measurement",
+      "sequence": 2,
+      "operation_kind": "DETERMINISTIC",
+      "method": "Count the recorded synthetic metamorphic counterpart.",
+      "input_refs": ["material:synthetic-output-a"],
+      "output_ref": "measurement:EXP-SYNTH-A@1#MEAS-SYNTH-METAMORPHIC-COUNTERPART",
+      "output_epistemic_status": "OBSERVED",
+      "upstream_step_refs": ["observation-source"],
+      "preserved_upstream_statuses": [
+        {"step_ref": "observation-source", "epistemic_status": "OBSERVED", "preservation": "PRESERVED"}
+      ]
+    }
+  ]
+}

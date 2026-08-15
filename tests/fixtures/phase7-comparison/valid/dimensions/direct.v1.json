@@ -8,338 +8,128 @@
     "manifest_ref": "tests/fixtures/phase7-comparison/valid/comparison-manifest.v1.json"
   },
   "dimension_type": "STRICT_TASK_OR_INTERFACE_OUTCOME",
-  "dimension_question": "Do the synthetic strict outcomes share an exactly checked native population and definition?",
+  "dimension_question": "Do the synthetic strict outcomes share independently established eligibility while preserving different result values?",
   "population_id": "POP-SYNTH-SEED-001",
   "population_members": [
-    {
-      "member_id": "MEMBER-A",
-      "capability_ref": "CAP-SYNTH-A",
-      "execution_profile_ref": "EXP-SYNTH-A@1#execution-profile-v1",
-      "experiment_history_refs": [
-        "EXP-SYNTH-A@1"
-      ]
-    },
-    {
-      "member_id": "MEMBER-B",
-      "capability_ref": "CAP-SYNTH-B",
-      "execution_profile_ref": "EXP-SYNTH-B@1#execution-profile-v1",
-      "experiment_history_refs": [
-        "EXP-SYNTH-B@1"
-      ]
-    }
+    {"member_id": "MEMBER-A", "capability_ref": "CAP-SYNTH-A", "execution_profile_ref": "EXP-SYNTH-A@1#execution-profile-v1", "experiment_history_refs": ["EXP-SYNTH-A@1"]},
+    {"member_id": "MEMBER-B", "capability_ref": "CAP-SYNTH-B", "execution_profile_ref": "EXP-SYNTH-B@1#execution-profile-v1", "experiment_history_refs": ["EXP-SYNTH-B@1"]}
   ],
   "comparability": {
     "classification": "DIRECTLY_COMPARABLE",
-    "basis_kind": "DETERMINISTIC_REQUIREMENT_CHECK",
-    "authority": "FOUNDRY_DETERMINISTIC_VALIDATOR",
+    "basis_kind": "INDEPENDENT_INTERPRETIVE_REVIEW",
+    "authority": "INDEPENDENT_REVIEWER",
     "requirements_checked": [
       {
         "requirement_id": "CORPUS_AND_CASE_REVISIONS",
         "status": "ESTABLISHED",
-        "reason": "Exact bound native history fields identify the same corpus and case revisions.",
-        "source_refs": [
-          "EXP-SYNTH-A@1",
-          "EXP-SYNTH-B@1"
-        ],
-        "deterministic_check": {
-          "method": "EXACT_BOUND_NATIVE_JSON_EQUALITY",
-          "evidence_bindings": [
-            {
-              "member_ref": "MEMBER-A",
-              "source_ref": "EXP-SYNTH-A@1",
-              "json_pointers": [
-                "/case_refs"
-              ]
-            },
-            {
-              "member_ref": "MEMBER-B",
-              "source_ref": "EXP-SYNTH-B@1",
-              "json_pointers": [
-                "/case_refs"
-              ]
-            }
-          ]
-        }
+        "reason": "The fixed native corpus projection matches.",
+        "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
+        "deterministic_check": {"method": "FIXED_NATIVE_REQUIREMENT_PROJECTION_EQUALITY", "evidence_bindings": [
+          {"member_ref": "MEMBER-A", "source_ref": "EXP-SYNTH-A@1"},
+          {"member_ref": "MEMBER-B", "source_ref": "EXP-SYNTH-B@1"}
+        ]}
       },
       {
         "requirement_id": "EXPECTED_OUTCOME_DEFINITIONS",
         "status": "ESTABLISHED",
-        "reason": "Exact bound native history fields identify the same expectation contract.",
-        "source_refs": [
-          "EXP-SYNTH-A@1",
-          "EXP-SYNTH-B@1"
-        ],
-        "deterministic_check": {
-          "method": "EXACT_BOUND_NATIVE_JSON_EQUALITY",
-          "evidence_bindings": [
-            {
-              "member_ref": "MEMBER-A",
-              "source_ref": "EXP-SYNTH-A@1",
-              "json_pointers": [
-                "/parameters/expected_outcome_contract_ref"
-              ]
-            },
-            {
-              "member_ref": "MEMBER-B",
-              "source_ref": "EXP-SYNTH-B@1",
-              "json_pointers": [
-                "/parameters/expected_outcome_contract_ref"
-              ]
-            }
-          ]
-        }
+        "reason": "An exact human-owned review attests the substantive definition equivalence.",
+        "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1", "REVIEW-SYNTH-DIRECT-EXPECTED-EST@1", "DERIV-SYNTH-INDEPENDENT-REVIEW-001"],
+        "review_attestation_ref": "REVIEW-SYNTH-DIRECT-EXPECTED-EST@1"
       },
       {
         "requirement_id": "POPULATION_AND_DENOMINATOR",
         "status": "ESTABLISHED",
-        "reason": "Exact bound native history fields identify the same population, cases, denominator, and exclusions.",
-        "source_refs": [
-          "EXP-SYNTH-A@1",
-          "EXP-SYNTH-B@1"
-        ],
-        "deterministic_check": {
-          "method": "EXACT_BOUND_NATIVE_JSON_EQUALITY",
-          "evidence_bindings": [
-            {
-              "member_ref": "MEMBER-A",
-              "source_ref": "EXP-SYNTH-A@1",
-              "json_pointers": [
-                "/case_refs",
-                "/results/case_results"
-              ]
-            },
-            {
-              "member_ref": "MEMBER-B",
-              "source_ref": "EXP-SYNTH-B@1",
-              "json_pointers": [
-                "/case_refs",
-                "/results/case_results"
-              ]
-            }
-          ]
-        }
+        "reason": "The fixed native population projection matches without outcome material.",
+        "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
+        "deterministic_check": {"method": "FIXED_NATIVE_REQUIREMENT_PROJECTION_EQUALITY", "evidence_bindings": [
+          {"member_ref": "MEMBER-A", "source_ref": "EXP-SYNTH-A@1"},
+          {"member_ref": "MEMBER-B", "source_ref": "EXP-SYNTH-B@1"}
+        ]}
       },
       {
         "requirement_id": "CANDIDATE_VISIBLE_INTERFACE",
         "status": "ESTABLISHED",
-        "reason": "Exact bound native history fields identify the same candidate-visible interface contract.",
-        "source_refs": [
-          "EXP-SYNTH-A@1",
-          "EXP-SYNTH-B@1"
-        ],
-        "deterministic_check": {
-          "method": "EXACT_BOUND_NATIVE_JSON_EQUALITY",
-          "evidence_bindings": [
-            {
-              "member_ref": "MEMBER-A",
-              "source_ref": "EXP-SYNTH-A@1",
-              "json_pointers": [
-                "/parameters/candidate_visible_interface"
-              ]
-            },
-            {
-              "member_ref": "MEMBER-B",
-              "source_ref": "EXP-SYNTH-B@1",
-              "json_pointers": [
-                "/parameters/candidate_visible_interface"
-              ]
-            }
-          ]
-        }
+        "reason": "An exact human-owned review attests the substantive interface equivalence.",
+        "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1", "REVIEW-SYNTH-DIRECT-INTERFACE-EST@1", "DERIV-SYNTH-INDEPENDENT-REVIEW-001"],
+        "review_attestation_ref": "REVIEW-SYNTH-DIRECT-INTERFACE-EST@1"
       },
       {
         "requirement_id": "SCORING_AND_ASSESSMENT",
         "status": "ESTABLISHED",
-        "reason": "Exact bound native history fields identify the same assessment contract.",
-        "source_refs": [
-          "EXP-SYNTH-A@1",
-          "EXP-SYNTH-B@1"
-        ],
-        "deterministic_check": {
-          "method": "EXACT_BOUND_NATIVE_JSON_EQUALITY",
-          "evidence_bindings": [
-            {
-              "member_ref": "MEMBER-A",
-              "source_ref": "EXP-SYNTH-A@1",
-              "json_pointers": [
-                "/parameters/assessment_contract_ref"
-              ]
-            },
-            {
-              "member_ref": "MEMBER-B",
-              "source_ref": "EXP-SYNTH-B@1",
-              "json_pointers": [
-                "/parameters/assessment_contract_ref"
-              ]
-            }
-          ]
-        }
+        "reason": "An exact human-owned review attests the substantive assessment equivalence.",
+        "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1", "REVIEW-SYNTH-DIRECT-SCORING-EST@1", "DERIV-SYNTH-INDEPENDENT-REVIEW-001"],
+        "review_attestation_ref": "REVIEW-SYNTH-DIRECT-SCORING-EST@1"
       },
       {
         "requirement_id": "EXECUTION_PROFILE_SEMANTICS",
         "status": "ESTABLISHED",
-        "reason": "Exact bound native history fields identify compatible execution-profile semantics.",
-        "source_refs": [
-          "EXP-SYNTH-A@1",
-          "EXP-SYNTH-B@1"
-        ],
-        "deterministic_check": {
-          "method": "EXACT_BOUND_NATIVE_JSON_EQUALITY",
-          "evidence_bindings": [
-            {
-              "member_ref": "MEMBER-A",
-              "source_ref": "EXP-SYNTH-A@1",
-              "json_pointers": [
-                "/runtime",
-                "/hardware",
-                "/environment",
-                "/parameters"
-              ]
-            },
-            {
-              "member_ref": "MEMBER-B",
-              "source_ref": "EXP-SYNTH-B@1",
-              "json_pointers": [
-                "/runtime",
-                "/hardware",
-                "/environment",
-                "/parameters"
-              ]
-            }
-          ]
-        }
+        "reason": "The fixed native execution projection matches.",
+        "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
+        "deterministic_check": {"method": "FIXED_NATIVE_REQUIREMENT_PROJECTION_EQUALITY", "evidence_bindings": [
+          {"member_ref": "MEMBER-A", "source_ref": "EXP-SYNTH-A@1"},
+          {"member_ref": "MEMBER-B", "source_ref": "EXP-SYNTH-B@1"}
+        ]}
       },
       {
         "requirement_id": "ATTEMPT_AND_REPEATABILITY_SCOPE",
         "status": "ESTABLISHED",
-        "reason": "Exact bound native history fields identify the same attempt and repeatability scope.",
-        "source_refs": [
-          "EXP-SYNTH-A@1",
-          "EXP-SYNTH-B@1"
-        ],
-        "deterministic_check": {
-          "method": "EXACT_BOUND_NATIVE_JSON_EQUALITY",
-          "evidence_bindings": [
-            {
-              "member_ref": "MEMBER-A",
-              "source_ref": "EXP-SYNTH-A@1",
-              "json_pointers": [
-                "/repeatability"
-              ]
-            },
-            {
-              "member_ref": "MEMBER-B",
-              "source_ref": "EXP-SYNTH-B@1",
-              "json_pointers": [
-                "/repeatability"
-              ]
-            }
-          ]
-        }
+        "reason": "The fixed native attempt-scope projection matches while repeatability outcomes remain separate.",
+        "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
+        "deterministic_check": {"method": "FIXED_NATIVE_REQUIREMENT_PROJECTION_EQUALITY", "evidence_bindings": [
+          {"member_ref": "MEMBER-A", "source_ref": "EXP-SYNTH-A@1"},
+          {"member_ref": "MEMBER-B", "source_ref": "EXP-SYNTH-B@1"}
+        ]}
       },
       {
         "requirement_id": "MEASUREMENT_DEFINITION_AND_UNITS",
         "status": "ESTABLISHED",
-        "reason": "Exact bound native history fields identify the same measurement definition and unit.",
-        "source_refs": [
-          "EXP-SYNTH-A@1",
-          "EXP-SYNTH-B@1"
-        ],
-        "deterministic_check": {
-          "method": "EXACT_BOUND_NATIVE_JSON_EQUALITY",
-          "evidence_bindings": [
-            {
-              "member_ref": "MEMBER-A",
-              "source_ref": "EXP-SYNTH-A@1",
-              "json_pointers": [
-                "/parameters/measurement_contract"
-              ]
-            },
-            {
-              "member_ref": "MEMBER-B",
-              "source_ref": "EXP-SYNTH-B@1",
-              "json_pointers": [
-                "/parameters/measurement_contract"
-              ]
-            }
-          ]
-        }
+        "reason": "The exact native measurement definitions and units match; result values are excluded.",
+        "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
+        "deterministic_check": {"method": "NATIVE_MEASUREMENT_DEFINITION_EQUALITY", "evidence_bindings": [
+          {"member_ref": "MEMBER-A", "source_ref": "EXP-SYNTH-A@1", "measurement_id": "MEAS-SYNTH-EXACT-MATCHES"},
+          {"member_ref": "MEMBER-B", "source_ref": "EXP-SYNTH-B@1", "measurement_id": "MEAS-SYNTH-EXACT-MATCHES"}
+        ]}
       },
       {
         "requirement_id": "FAILURE_ABSTENTION_AND_MISSINGNESS_TREATMENT",
         "status": "ESTABLISHED",
-        "reason": "Exact bound native history fields identify the same failure, abstention, and missingness treatment.",
-        "source_refs": [
-          "EXP-SYNTH-A@1",
-          "EXP-SYNTH-B@1"
-        ],
-        "deterministic_check": {
-          "method": "EXACT_BOUND_NATIVE_JSON_EQUALITY",
-          "evidence_bindings": [
-            {
-              "member_ref": "MEMBER-A",
-              "source_ref": "EXP-SYNTH-A@1",
-              "json_pointers": [
-                "/parameters/outcome_treatment_contract_ref"
-              ]
-            },
-            {
-              "member_ref": "MEMBER-B",
-              "source_ref": "EXP-SYNTH-B@1",
-              "json_pointers": [
-                "/parameters/outcome_treatment_contract_ref"
-              ]
-            }
-          ]
-        }
+        "reason": "An exact human-owned review attests the substantive treatment equivalence.",
+        "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1", "REVIEW-SYNTH-DIRECT-TREATMENT-EST@1", "DERIV-SYNTH-INDEPENDENT-REVIEW-001"],
+        "review_attestation_ref": "REVIEW-SYNTH-DIRECT-TREATMENT-EST@1"
       },
       {
         "requirement_id": "RECONSTRUCTABLE_PROVENANCE",
         "status": "ESTABLISHED",
-        "reason": "Exact bound native history fields identify the same complete provenance mechanism.",
-        "source_refs": [
-          "EXP-SYNTH-A@1",
-          "EXP-SYNTH-B@1"
-        ],
-        "deterministic_check": {
-          "method": "EXACT_BOUND_NATIVE_JSON_EQUALITY",
-          "evidence_bindings": [
-            {
-              "member_ref": "MEMBER-A",
-              "source_ref": "EXP-SYNTH-A@1",
-              "json_pointers": [
-                "/derivation_chain_refs"
-              ]
-            },
-            {
-              "member_ref": "MEMBER-B",
-              "source_ref": "EXP-SYNTH-B@1",
-              "json_pointers": [
-                "/derivation_chain_refs"
-              ]
-            }
-          ]
-        }
+        "reason": "Each member independently binds every native derivation chain; chain identities need not match.",
+        "source_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1", "DERIV-SYNTH-RESULT-A-001", "DERIV-SYNTH-DIAGNOSTIC-001", "DERIV-SYNTH-RESULT-B-001"],
+        "deterministic_check": {"method": "INDEPENDENT_NATIVE_PROVENANCE_SUFFICIENCY", "evidence_bindings": [
+          {"member_ref": "MEMBER-A", "source_ref": "EXP-SYNTH-A@1", "derivation_chain_refs": ["DERIV-SYNTH-RESULT-A-001", "DERIV-SYNTH-DIAGNOSTIC-001"]},
+          {"member_ref": "MEMBER-B", "source_ref": "EXP-SYNTH-B@1", "derivation_chain_refs": ["DERIV-SYNTH-RESULT-B-001"]}
+        ]}
       }
     ],
-    "reasons": [
-      "Every applicable synthetic requirement checked here is established."
-    ],
+    "reasons": ["Every applicable eligibility requirement is established without requiring equal result values."],
     "confounds": [],
     "source_refs": [
-      "EXP-SYNTH-A@1",
-      "EXP-SYNTH-B@1"
+      "EXP-SYNTH-A@1", "EXP-SYNTH-B@1",
+      "DERIV-SYNTH-RESULT-A-001", "DERIV-SYNTH-RESULT-B-001", "DERIV-SYNTH-DIAGNOSTIC-001",
+      "DERIV-SYNTH-INDEPENDENT-REVIEW-001",
+      "REVIEW-SYNTH-DIRECT-EXPECTED-EST@1",
+      "REVIEW-SYNTH-DIRECT-INTERFACE-EST@1",
+      "REVIEW-SYNTH-DIRECT-SCORING-EST@1",
+      "REVIEW-SYNTH-DIRECT-TREATMENT-EST@1"
     ],
-    "derivation_chain_refs": [],
-    "inherited_epistemic_status": "SOURCE_DERIVED"
+    "derivation_chain_refs": ["DERIV-SYNTH-INDEPENDENT-REVIEW-001"],
+    "inherited_epistemic_status": "INTERPRETIVE"
   },
   "source_refs": [
-    "CAP-SYNTH-A",
-    "CAP-SYNTH-B",
-    "EXP-SYNTH-A@1#execution-profile-v1",
-    "EXP-SYNTH-B@1#execution-profile-v1",
-    "EXP-SYNTH-A@1",
-    "EXP-SYNTH-B@1"
+    "CAP-SYNTH-A", "CAP-SYNTH-B",
+    "EXP-SYNTH-A@1#execution-profile-v1", "EXP-SYNTH-B@1#execution-profile-v1",
+    "EXP-SYNTH-A@1", "EXP-SYNTH-B@1",
+    "DERIV-SYNTH-RESULT-A-001", "DERIV-SYNTH-RESULT-B-001", "DERIV-SYNTH-DIAGNOSTIC-001",
+    "DERIV-SYNTH-INDEPENDENT-REVIEW-001",
+    "REVIEW-SYNTH-DIRECT-EXPECTED-EST@1", "REVIEW-SYNTH-DIRECT-INTERFACE-EST@1",
+    "REVIEW-SYNTH-DIRECT-SCORING-EST@1", "REVIEW-SYNTH-DIRECT-TREATMENT-EST@1"
   ],
   "strict_evidence": [
     {
@@ -347,13 +137,14 @@
       "evidence_id": "STRICT-A",
       "member_ref": "MEMBER-A",
       "state": "AVAILABLE",
+      "observation_state": "MEASURED",
       "measurement_name": "synthetic exact matches",
       "value": 2,
       "unit": "count",
-      "source_refs": [
-        "EXP-SYNTH-A@1"
-      ],
-      "derivation_chain_refs": [],
+      "case_ref": "CASE-SYNTH-001@1",
+      "native_measurement": {"source_ref": "EXP-SYNTH-A@1", "measurement_id": "MEAS-SYNTH-EXACT-MATCHES"},
+      "source_refs": ["EXP-SYNTH-A@1", "DERIV-SYNTH-RESULT-A-001"],
+      "derivation_chain_refs": ["DERIV-SYNTH-RESULT-A-001"],
       "epistemic_status": "OBSERVED"
     },
     {
@@ -361,19 +152,18 @@
       "evidence_id": "STRICT-B",
       "member_ref": "MEMBER-B",
       "state": "AVAILABLE",
+      "observation_state": "MEASURED",
       "measurement_name": "synthetic exact matches",
       "value": 1,
       "unit": "count",
-      "source_refs": [
-        "EXP-SYNTH-B@1"
-      ],
-      "derivation_chain_refs": [],
+      "case_ref": "CASE-SYNTH-001@1",
+      "native_measurement": {"source_ref": "EXP-SYNTH-B@1", "measurement_id": "MEAS-SYNTH-EXACT-MATCHES"},
+      "source_refs": ["EXP-SYNTH-B@1", "DERIV-SYNTH-RESULT-B-001"],
+      "derivation_chain_refs": ["DERIV-SYNTH-RESULT-B-001"],
       "epistemic_status": "OBSERVED"
     }
   ],
   "diagnostics": [],
   "failures": [],
-  "limitations": [
-    "Synthetic fixture only; it says nothing about a real capability."
-  ]
+  "limitations": ["Synthetic fixture only; it says nothing about a real capability."]
 }
