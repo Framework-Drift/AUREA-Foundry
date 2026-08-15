@@ -14,13 +14,13 @@
     {
       "member_id": "MEMBER-A",
       "capability_ref": "CAP-SYNTH-A",
-      "execution_profile_ref": "PROFILE-SYNTH-A",
+      "execution_profile_ref": "EXP-SYNTH-A@1#execution-profile-v1",
       "experiment_history_refs": ["EXP-SYNTH-A@1"]
     },
     {
       "member_id": "MEMBER-B",
       "capability_ref": "CAP-SYNTH-B",
-      "execution_profile_ref": "PROFILE-SYNTH-B",
+      "execution_profile_ref": "EXP-SYNTH-B@1#execution-profile-v1",
       "experiment_history_refs": ["EXP-SYNTH-B@1"]
     }
   ],

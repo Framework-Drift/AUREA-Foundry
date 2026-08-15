@@ -14,14 +14,18 @@
     {
       "member_id": "MEMBER-A",
       "capability_ref": "CAP-SYNTH-A",
-      "execution_profile_ref": "PROFILE-SYNTH-A",
-      "experiment_history_refs": ["EXP-SYNTH-A@1"]
+      "execution_profile_ref": "EXP-SYNTH-A@1#execution-profile-v1",
+      "experiment_history_refs": [
+        "EXP-SYNTH-A@1"
+      ]
     },
     {
       "member_id": "MEMBER-B",
       "capability_ref": "CAP-SYNTH-B",
-      "execution_profile_ref": "PROFILE-SYNTH-B",
-      "experiment_history_refs": ["EXP-SYNTH-B@1"]
+      "execution_profile_ref": "EXP-SYNTH-B@1#execution-profile-v1",
+      "experiment_history_refs": [
+        "EXP-SYNTH-B@1"
+      ]
     }
   ],
   "comparability": {
@@ -33,31 +37,49 @@
         "requirement_id": "EXECUTION_PROFILE_SEMANTICS",
         "status": "NOT_ESTABLISHED",
         "reason": "The synthetic profiles are intentionally different.",
-        "source_refs": ["PROFILE-SYNTH-A", "PROFILE-SYNTH-B"]
+        "source_refs": [
+          "EXP-SYNTH-A@1#execution-profile-v1",
+          "EXP-SYNTH-B@1#execution-profile-v1"
+        ]
       },
       {
         "requirement_id": "CANDIDATE_VISIBLE_INTERFACE",
         "status": "ESTABLISHED",
         "reason": "The exact independent-review source accepts fixture-only interpretive interface equivalence.",
-        "source_refs": ["REVIEW-SYNTH-CONTEXT-001"]
+        "source_refs": [
+          "EXP-SYNTH-A@1",
+          "EXP-SYNTH-B@1",
+          "DERIV-SYNTH-INDEPENDENT-REVIEW-001"
+        ]
       }
     ],
-    "reasons": ["The diagnostic can provide context but cannot establish strict equivalence."],
-    "confounds": ["Synthetic execution profiles differ."],
-    "source_refs": ["PROFILE-SYNTH-A", "PROFILE-SYNTH-B", "REVIEW-SYNTH-CONTEXT-001"],
-    "derivation_chain_refs": ["DERIV-SYNTH-DIAGNOSTIC-001"],
+    "reasons": [
+      "The diagnostic can provide context but cannot establish strict equivalence."
+    ],
+    "confounds": [
+      "Synthetic execution profiles differ."
+    ],
+    "source_refs": [
+      "EXP-SYNTH-A@1#execution-profile-v1",
+      "EXP-SYNTH-B@1#execution-profile-v1",
+      "EXP-SYNTH-A@1",
+      "EXP-SYNTH-B@1",
+      "DERIV-SYNTH-INDEPENDENT-REVIEW-001"
+    ],
+    "derivation_chain_refs": [
+      "DERIV-SYNTH-INDEPENDENT-REVIEW-001"
+    ],
     "inherited_epistemic_status": "INTERPRETIVE"
   },
   "source_refs": [
     "CAP-SYNTH-A",
     "CAP-SYNTH-B",
-    "PROFILE-SYNTH-A",
-    "PROFILE-SYNTH-B",
+    "EXP-SYNTH-A@1#execution-profile-v1",
+    "EXP-SYNTH-B@1#execution-profile-v1",
     "EXP-SYNTH-A@1",
     "EXP-SYNTH-B@1",
     "DERIV-SYNTH-DIAGNOSTIC-001",
-    "ALG-SYNTH-DIAGNOSTIC@1.0.0",
-    "REVIEW-SYNTH-CONTEXT-001"
+    "DERIV-SYNTH-INDEPENDENT-REVIEW-001"
   ],
   "strict_evidence": [],
   "diagnostics": [
@@ -71,14 +93,23 @@
       "algorithm": {
         "algorithm_id": "ALG-SYNTH-DIAGNOSTIC",
         "version": "1.0.0",
-        "source_ref": "ALG-SYNTH-DIAGNOSTIC@1.0.0"
+        "source_ref": "DERIV-SYNTH-DIAGNOSTIC-001"
       },
-      "source_refs": ["EXP-SYNTH-A@1", "ALG-SYNTH-DIAGNOSTIC@1.0.0"],
-      "derivation_chain_refs": ["DERIV-SYNTH-DIAGNOSTIC-001"],
-      "inherited_epistemic_status": "INTERPRETIVE",
-      "limitations": ["A deterministic rendering cannot upgrade this reviewed interpretation."]
+      "source_refs": [
+        "EXP-SYNTH-A@1",
+        "DERIV-SYNTH-DIAGNOSTIC-001"
+      ],
+      "derivation_chain_refs": [
+        "DERIV-SYNTH-DIAGNOSTIC-001"
+      ],
+      "inherited_epistemic_status": "SOURCE_DERIVED",
+      "limitations": [
+        "A deterministic rendering cannot upgrade this reviewed interpretation."
+      ]
     }
   ],
   "failures": [],
-  "limitations": ["Diagnostic evidence remains separate from the empty strict surface."]
+  "limitations": [
+    "Diagnostic evidence remains separate from the empty strict surface."
+  ]
 }

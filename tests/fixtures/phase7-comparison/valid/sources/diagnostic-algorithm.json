@@ -1,5 +1,0 @@
-{
-  "fixture_kind": "SYNTHETIC_DIAGNOSTIC_ALGORITHM",
-  "record_ref": "ALG-SYNTH-DIAGNOSTIC@1.0.0",
-  "operation": "fixture-only exact token comparison"
-}

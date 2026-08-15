@@ -8,87 +8,88 @@
       "source_kind": "CAPABILITY",
       "record_ref": "CAP-SYNTH-A",
       "artifact_ref": "tests/fixtures/phase7-comparison/valid/sources/capability-a.json",
-      "sha256": "a31db68ef62f675696355e4129edfede559b479193f666cfbd9f03c8da6b4792"
+      "sha256": "a97a18028ecc6a47cbd4639db6776e4871586adf86254f52a937270848d64998"
     },
     {
       "source_kind": "CAPABILITY",
       "record_ref": "CAP-SYNTH-B",
       "artifact_ref": "tests/fixtures/phase7-comparison/valid/sources/capability-b.json",
-      "sha256": "54f12223a12e242e607767cb13f1aeb3cf8bdbda3046bb4420319170c3b2df3c"
-    },
-    {
-      "source_kind": "EXECUTION_PROFILE",
-      "record_ref": "PROFILE-SYNTH-A",
-      "artifact_ref": "tests/fixtures/phase7-comparison/valid/sources/profile-a.json",
-      "sha256": "c9a4dffa86cd47fd0c52174dc98a98f5ce3c46f85633613ab8c33957179cf153"
-    },
-    {
-      "source_kind": "EXECUTION_PROFILE",
-      "record_ref": "PROFILE-SYNTH-B",
-      "artifact_ref": "tests/fixtures/phase7-comparison/valid/sources/profile-b.json",
-      "sha256": "79592504bfce3ba3a1f8e6e9910007b0bbe3c8ab0e5796a3e8bbddb2a6f71456"
+      "sha256": "553b68fdb7cfa36f567d3e0a5a35e1ac0c05660549ee7a6fb7983de0146b5c90"
     },
     {
       "source_kind": "EXPERIMENT_HISTORY",
       "record_ref": "EXP-SYNTH-A@1",
       "artifact_ref": "tests/fixtures/phase7-comparison/valid/sources/history-a.json",
-      "sha256": "a3964fa46826a1cb327e9e1e950e876ba3d023d50cc4ae3e3cad8ec4e5aeb4fa"
+      "sha256": "aed9ba5dc62e9b882c94302b19a0e25ab8c37c453383d894d51d7f915601aecd"
     },
     {
       "source_kind": "EXPERIMENT_HISTORY",
       "record_ref": "EXP-SYNTH-B@1",
       "artifact_ref": "tests/fixtures/phase7-comparison/valid/sources/history-b.json",
-      "sha256": "71f23f1347a1768f30a4be7807de2b54b7039c35b1f944a54e877636fa70ef03"
+      "sha256": "ab5ee118e8f5c1c0c601742fcb8025c76f72821228e251637c7435463040058f"
+    },
+    {
+      "source_kind": "DERIVATION_CHAIN",
+      "record_ref": "DERIV-SYNTH-RESULT-001",
+      "artifact_ref": "tests/fixtures/phase7-comparison/valid/sources/result-derivation.json",
+      "sha256": "865d3546ff6fdc0f5709447faa133d387aa4e8ab78d8bf5038108bedd7bd34dd"
     },
     {
       "source_kind": "DERIVATION_CHAIN",
       "record_ref": "DERIV-SYNTH-DIAGNOSTIC-001",
       "artifact_ref": "tests/fixtures/phase7-comparison/valid/sources/diagnostic-derivation.json",
-      "sha256": "255038336442e572f3444a7f8ee355f390b8eac5b36f70dee875fbfc7b56c165"
+      "sha256": "eab5de81c3b8e3454b2b95d8cbe86e4d0167f0d5235b8694ad76c432e5810667"
     },
     {
-      "source_kind": "DIAGNOSTIC_ALGORITHM",
-      "record_ref": "ALG-SYNTH-DIAGNOSTIC@1.0.0",
-      "artifact_ref": "tests/fixtures/phase7-comparison/valid/sources/diagnostic-algorithm.json",
-      "sha256": "ff13b3ccecac778f51c4efee5999edaab0c490e764280cb1729f88c052411f25"
-    },
-    {
-      "source_kind": "INDEPENDENT_REVIEW",
-      "record_ref": "REVIEW-SYNTH-CONTEXT-001",
+      "source_kind": "DERIVATION_CHAIN",
+      "record_ref": "DERIV-SYNTH-INDEPENDENT-REVIEW-001",
       "artifact_ref": "tests/fixtures/phase7-comparison/valid/sources/independent-review.json",
-      "sha256": "256bbebac9903ab7699ce3011c33cf5ee391770f44d7e185b5a3671bb6d95a1c"
+      "sha256": "89387fb426dac4b838ed6d33470f10d1c1ef07a9dc25f580eef7e06c61f3adf1"
     }
   ],
-  "capability_refs": ["CAP-SYNTH-A", "CAP-SYNTH-B"],
-  "execution_profile_refs": ["PROFILE-SYNTH-A", "PROFILE-SYNTH-B"],
-  "experiment_history_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1"],
+  "capability_refs": [
+    "CAP-SYNTH-A",
+    "CAP-SYNTH-B"
+  ],
+  "execution_profile_refs": [
+    "EXP-SYNTH-A@1#execution-profile-v1",
+    "EXP-SYNTH-B@1#execution-profile-v1"
+  ],
+  "experiment_history_refs": [
+    "EXP-SYNTH-A@1",
+    "EXP-SYNTH-B@1"
+  ],
   "dossier_refs": [],
   "dimension_record_refs": [
     {
       "dimension_id": "DIM-SYNTH-DIRECT",
       "revision": 1,
       "artifact_ref": "tests/fixtures/phase7-comparison/valid/dimensions/direct.v1.json",
-      "sha256": "9608bd20850974f07476c0c3ef7e482c001164d2b3e8ddfb97cc62da2be2ad5d"
+      "sha256": "ced7e9a627a45d85320da12c90e4e0afeb4a7d1afecec45515538064ae8047d1"
     },
     {
       "dimension_id": "DIM-SYNTH-CONTEXTUAL",
       "revision": 1,
       "artifact_ref": "tests/fixtures/phase7-comparison/valid/dimensions/contextual.v1.json",
-      "sha256": "ad6b3a05fbab2df7e43e1d0886b9192576f6eaf3785b330fea6723eac3187016"
+      "sha256": "94aeb55afd0235672daa690208d7e6a700526550d7039ab5aa10cb46c8c978c0"
     },
     {
       "dimension_id": "DIM-SYNTH-NOT-COMPARABLE",
       "revision": 1,
       "artifact_ref": "tests/fixtures/phase7-comparison/valid/dimensions/not-comparable.v1.json",
-      "sha256": "e7eba10ac2719bcc8e1ba866f0edef08a8f5c088f1150a3817ef03f88cf4e593"
+      "sha256": "31c0bd5fdda90bdc0dc33484cfec02829f908177d7278c233f69f37a47098ab3"
     },
     {
       "dimension_id": "DIM-SYNTH-NOT-DETERMINABLE",
       "revision": 1,
       "artifact_ref": "tests/fixtures/phase7-comparison/valid/dimensions/not-determinable.v1.json",
-      "sha256": "cc1c0077f416753717beac9a6a743bae9c02ab0dbf69f96029aee1e2df3d7aa3"
+      "sha256": "01fc847ed4d3282594a0abe8a45502f2d0d366dfafacf435c2db32f11c5cc99d"
     }
   ],
-  "notes": ["The package is synthetic and exists only as a validation fixture."],
-  "limitations": ["No real comparison, role, consumer, dossier, score, rank, winner, or generated view exists."]
+  "notes": [
+    "The package is synthetic and exists only as a validation fixture."
+  ],
+  "limitations": [
+    "No real comparison, role, consumer, dossier, score, rank, winner, or generated view exists."
+  ]
 }

@@ -217,6 +217,9 @@
         },
         "deterministic_check": {
           "$ref": "#/$defs/deterministic_requirement_check"
+        },
+        "not_applicable_basis": {
+          "$ref": "#/$defs/not_applicable_basis"
         }
       },
       "allOf": [
@@ -232,9 +235,12 @@
             ]
           },
           "then": {
+            "required": [
+              "not_applicable_basis"
+            ],
             "properties": {
               "source_refs": {
-                "maxItems": 0
+                "minItems": 1
               }
             },
             "not": {
@@ -244,6 +250,11 @@
             }
           },
           "else": {
+            "not": {
+              "required": [
+                "not_applicable_basis"
+              ]
+            },
             "properties": {
               "source_refs": {
                 "minItems": 1
@@ -266,11 +277,22 @@
             ]
           },
           "then": {
-            "not": {
-              "required": [
-                "deterministic_check"
-              ]
-            }
+            "allOf": [
+              {
+                "not": {
+                  "required": [
+                    "deterministic_check"
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "required": [
+                    "not_applicable_basis"
+                  ]
+                }
+              }
+            ]
           }
         }
       ]
@@ -284,7 +306,67 @@
       ],
       "properties": {
         "method": {
-          "const": "EXACT_BOUND_JSON_FACT_EQUALITY"
+          "const": "EXACT_BOUND_NATIVE_JSON_EQUALITY"
+        },
+        "evidence_bindings": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/deterministic_evidence_binding"
+          }
+        }
+      }
+    },
+    "not_applicable_basis": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "basis_kind",
+            "deterministic_check"
+          ],
+          "properties": {
+            "basis_kind": {
+              "const": "DETERMINISTIC_EXACT_SOURCE_VALUE"
+            },
+            "deterministic_check": {
+              "$ref": "#/$defs/deterministic_non_applicability_check"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "basis_kind",
+            "derivation_chain_refs",
+            "inherited_epistemic_status"
+          ],
+          "properties": {
+            "basis_kind": {
+              "const": "INDEPENDENT_INTERPRETIVE_REVIEW"
+            },
+            "derivation_chain_refs": {
+              "$ref": "#/$defs/nonempty_unique_refs"
+            },
+            "inherited_epistemic_status": {
+              "const": "INTERPRETIVE"
+            }
+          }
+        }
+      ]
+    },
+    "deterministic_non_applicability_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "evidence_bindings"
+      ],
+      "properties": {
+        "method": {
+          "const": "EXACT_BOUND_NATIVE_BOOLEAN_FALSE"
         },
         "evidence_bindings": {
           "type": "array",
@@ -301,7 +383,7 @@
       "required": [
         "member_ref",
         "source_ref",
-        "json_pointer"
+        "json_pointers"
       ],
       "properties": {
         "member_ref": {
@@ -310,9 +392,14 @@
         "source_ref": {
           "$ref": "#/$defs/nonempty_string"
         },
-        "json_pointer": {
-          "type": "string",
-          "pattern": "^/"
+        "json_pointers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^/.+"
+          }
         }
       }
     },

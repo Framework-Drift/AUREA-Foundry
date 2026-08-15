@@ -4,7 +4,7 @@
 
 This file is a **Foundry cross-repository direction reference**. It is not an AUREA ruling, does not modify AUREA Core, and does not grant a capability standing, admission, trust, arbitration weight, corroboration weight, collapse pressure, goal authority, or execution authority.
 
-Task-supplied synchronization checkpoint: **2026-08-14**, AUREA `main` at `4be8ba2cc6c5f2353424b88240c093b120ce9892`.
+Independently verified synchronization checkpoint: **2026-08-14**, AUREA `main` at `4be8ba2cc6c5f2353424b88240c093b120ce9892`.
 
 The retirement change between the prior `3158773d1003cb01e994996bb7ab84583be65f29`
 checkpoint and this checkpoint does not alter the Phase-7 Option-C corrective

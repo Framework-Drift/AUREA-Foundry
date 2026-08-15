@@ -110,13 +110,9 @@
         "source_kind": {
           "enum": [
             "CAPABILITY",
-            "EXECUTION_PROFILE",
             "EXPERIMENT_HISTORY",
             "DOSSIER",
-            "DERIVATION_CHAIN",
-            "DIAGNOSTIC_ALGORITHM",
-            "INDEPENDENT_REVIEW",
-            "OTHER_GOVERNED_SOURCE"
+            "DERIVATION_CHAIN"
           ]
         },
         "record_ref": {

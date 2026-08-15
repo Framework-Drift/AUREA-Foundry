@@ -1,72 +1,86 @@
 {
-  "fixture_kind": "SYNTHETIC_EXPERIMENT_HISTORY",
-  "record_ref": "EXP-SYNTH-A@1",
-  "profile_ref": "PROFILE-SYNTH-A",
-  "comparison_facts": {
-    "CORPUS_AND_CASE_REVISIONS": {
-      "requirement_id": "CORPUS_AND_CASE_REVISIONS",
-      "grounding": "DETERMINISTIC_RECORDED_FACT",
-      "value": {
-        "corpus_ref": "CORPUS-SYNTH@1",
-        "case_refs": ["CASE-SYNTH-001@1", "CASE-SYNTH-002@1"]
+  "schema_version": "1.0.0",
+  "experiment_id": "EXP-SYNTH-A",
+  "revision": 1,
+  "evaluation_question": "Can synthetic capability A produce the frozen strict fixture outcome?",
+  "status": "COMPLETED",
+  "capability_refs": ["CAP-SYNTH-A"],
+  "artifact_refs": ["ART-SYNTH-A"],
+  "case_refs": ["CASE-SYNTH-001@1", "CASE-SYNTH-002@1"],
+  "runtime": {
+    "runtime_id": "RUNTIME-SYNTH-COMPARISON",
+    "name": "Synthetic comparison runtime",
+    "version": "1.0.0",
+    "arguments": ["--fixture"]
+  },
+  "hardware": {
+    "cpu": "synthetic CPU",
+    "gpu": {"state": "ABSENT", "reason": "The synthetic fixture performs no accelerator work."},
+    "vram_gb": {"state": "ABSENT", "reason": "The synthetic fixture performs no accelerator work."},
+    "ram_gb": 16
+  },
+  "environment": {
+    "operating_system": "synthetic OS",
+    "architecture": "x86_64",
+    "software_versions": {"synthetic_runner": "1.0.0"}
+  },
+  "parameters": {
+    "expected_outcome_contract_ref": "EXPECT-SYNTH@1",
+    "candidate_visible_interface": {
+      "interface_contract_ref": "INTERFACE-SYNTH@1",
+      "template_ref": "TEMPLATE-SYNTH@1"
+    },
+    "assessment_contract_ref": "ASSESS-SYNTH@1",
+    "measurement_contract": {
+      "measurement_name": "synthetic exact matches",
+      "unit": "count",
+      "method_ref": "ASSESS-SYNTH@1"
+    },
+    "outcome_treatment_contract_ref": "FAILURE-MISSING-SYNTH@1"
+  },
+  "started_at": "2026-08-14T00:00:00Z",
+  "completed_at": "2026-08-14T00:00:01Z",
+  "results": {
+    "measurements": [
+      {
+        "measurement_id": "MEAS-SYNTH-EXACT-MATCHES",
+        "name": "synthetic exact matches",
+        "observation_state": "MEASURED",
+        "value": 2,
+        "unit": "count",
+        "method": "Count exact matches under ASSESS-SYNTH@1.",
+        "case_ref": "CASE-SYNTH-001@1",
+        "derivation_chain_ref": "DERIV-SYNTH-RESULT-001"
       }
-    },
-    "EXPECTED_OUTCOME_DEFINITIONS": {
-      "requirement_id": "EXPECTED_OUTCOME_DEFINITIONS",
-      "grounding": "DETERMINISTIC_RECORDED_FACT",
-      "value": {"expectation_contract_ref": "EXPECT-SYNTH@1"}
-    },
-    "POPULATION_AND_DENOMINATOR": {
-      "requirement_id": "POPULATION_AND_DENOMINATOR",
-      "grounding": "DETERMINISTIC_RECORDED_FACT",
-      "value": {
-        "population_id": "POP-SYNTH-SEED-001",
-        "case_refs": ["CASE-SYNTH-001@1", "CASE-SYNTH-002@1"],
-        "denominator": 2,
-        "exclusions": []
+    ],
+    "case_results": [
+      {
+        "case_ref": "CASE-SYNTH-001@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "material:synthetic-output",
+        "measurement_refs": ["MEAS-SYNTH-EXACT-MATCHES"],
+        "derivation_chain_refs": ["DERIV-SYNTH-RESULT-001"]
+      },
+      {
+        "case_ref": "CASE-SYNTH-002@1",
+        "observation_state": "MEASURED",
+        "observed_output_ref": "material:synthetic-output",
+        "measurement_refs": ["MEAS-SYNTH-EXACT-MATCHES"],
+        "derivation_chain_refs": ["DERIV-SYNTH-RESULT-001"]
       }
-    },
-    "CANDIDATE_VISIBLE_INTERFACE": {
-      "requirement_id": "CANDIDATE_VISIBLE_INTERFACE",
-      "grounding": "DETERMINISTIC_RECORDED_FACT",
-      "value": {"interface_contract_ref": "INTERFACE-SYNTH@1"}
-    },
-    "SCORING_AND_ASSESSMENT": {
-      "requirement_id": "SCORING_AND_ASSESSMENT",
-      "grounding": "DETERMINISTIC_RECORDED_FACT",
-      "value": {"assessment_contract_ref": "ASSESS-SYNTH@1"}
-    },
-    "EXECUTION_PROFILE_SEMANTICS": {
-      "requirement_id": "EXECUTION_PROFILE_SEMANTICS",
-      "grounding": "DETERMINISTIC_RECORDED_FACT",
-      "value": {"profile_semantics_ref": "PROFILE-SEMANTICS-SYNTH@1"}
-    },
-    "ATTEMPT_AND_REPEATABILITY_SCOPE": {
-      "requirement_id": "ATTEMPT_AND_REPEATABILITY_SCOPE",
-      "grounding": "DETERMINISTIC_RECORDED_FACT",
-      "value": {"attempts": [1], "repeatability_scope": "SINGLE_ATTEMPT"}
-    },
-    "MEASUREMENT_DEFINITION_AND_UNITS": {
-      "requirement_id": "MEASUREMENT_DEFINITION_AND_UNITS",
-      "grounding": "DETERMINISTIC_RECORDED_FACT",
-      "value": {
-        "definition_ref": "MEASURE-SYNTH@1",
-        "measurement_name": "synthetic exact matches",
-        "unit": "count"
-      }
-    },
-    "FAILURE_ABSTENTION_AND_MISSINGNESS_TREATMENT": {
-      "requirement_id": "FAILURE_ABSTENTION_AND_MISSINGNESS_TREATMENT",
-      "grounding": "DETERMINISTIC_RECORDED_FACT",
-      "value": {"treatment_contract_ref": "FAILURE-MISSING-SYNTH@1"}
-    },
-    "RECONSTRUCTABLE_PROVENANCE": {
-      "requirement_id": "RECONSTRUCTABLE_PROVENANCE",
-      "grounding": "DETERMINISTIC_RECORDED_FACT",
-      "value": {
-        "identity_mechanism": "record_ref_plus_sha256",
-        "lineage_complete": true
-      }
+    ],
+    "failures": [],
+    "abstentions": []
+  },
+  "derivation_chain_refs": ["DERIV-SYNTH-RESULT-001"],
+  "repeatability": {
+    "attempt_count": 1,
+    "random_seeds": [42],
+    "reproduction_instructions": "Run the frozen synthetic fixture once.",
+    "identical_observations": {
+      "state": "NOT_DETERMINABLE_FROM_RECORD",
+      "reason": "Only one synthetic attempt exists."
     }
-  }
+  },
+  "limitations": ["Synthetic native-schema fixture only."]
 }

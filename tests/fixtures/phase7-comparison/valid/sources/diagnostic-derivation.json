@@ -1,5 +1,50 @@
 {
-  "fixture_kind": "SYNTHETIC_DERIVATION_CHAIN",
-  "record_ref": "DERIV-SYNTH-DIAGNOSTIC-001",
-  "inherited_epistemic_status": "INTERPRETIVE"
+  "schema_version": "1.0.0",
+  "derivation_chain_id": "DERIV-SYNTH-DIAGNOSTIC-001",
+  "steps": [
+    {
+      "step_id": "algorithm-source",
+      "sequence": 0,
+      "operation_kind": "SOURCE",
+      "method": "Frozen fixture-only exact token comparison algorithm version 1.0.0.",
+      "input_refs": [],
+      "output_ref": "algorithm:ALG-SYNTH-DIAGNOSTIC@1.0.0",
+      "output_epistemic_status": "SOURCE_DERIVED",
+      "upstream_step_refs": [],
+      "preserved_upstream_statuses": []
+    },
+    {
+      "step_id": "history-source",
+      "sequence": 1,
+      "operation_kind": "SOURCE",
+      "method": "Bind the exact native synthetic history.",
+      "input_refs": ["EXP-SYNTH-A@1"],
+      "output_ref": "source:EXP-SYNTH-A@1",
+      "output_epistemic_status": "OBSERVED",
+      "upstream_step_refs": [],
+      "preserved_upstream_statuses": []
+    },
+    {
+      "step_id": "diagnostic",
+      "sequence": 2,
+      "operation_kind": "DETERMINISTIC",
+      "method": "ALG-SYNTH-DIAGNOSTIC version 1.0.0 exact token comparison.",
+      "input_refs": ["algorithm:ALG-SYNTH-DIAGNOSTIC@1.0.0", "EXP-SYNTH-A@1"],
+      "output_ref": "diagnostic:DIAG-SYNTH-A",
+      "output_epistemic_status": "SOURCE_DERIVED",
+      "upstream_step_refs": ["algorithm-source", "history-source"],
+      "preserved_upstream_statuses": [
+        {
+          "step_ref": "algorithm-source",
+          "epistemic_status": "SOURCE_DERIVED",
+          "preservation": "PRESERVED"
+        },
+        {
+          "step_ref": "history-source",
+          "epistemic_status": "OBSERVED",
+          "preservation": "PRESERVED"
+        }
+      ]
+    }
+  ]
 }

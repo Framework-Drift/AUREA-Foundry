@@ -19,6 +19,7 @@ from src.aurea_foundry.comparison import (
     ComparisonValidationError,
     artifact_json_bytes,
     load_and_validate_comparison_package,
+    resolve_comparison_source_identity,
     sha256_bytes,
     validate_comparison_records,
 )
@@ -50,6 +51,11 @@ def _copied_fixture_repository():
         for filename in (
             "comparison-manifest.v1.schema.json",
             "comparison-dimension-record.v1.schema.json",
+            "capability-manifest.v1.schema.json",
+            "experiment-record.v1.schema.json",
+            "derivation-chain.v1.schema.json",
+            "capability-dossier.v1.schema.json",
+            "capability-dossier.v2.schema.json",
         ):
             shutil.copy2(REPOSITORY_ROOT / "schemas" / filename, root / "schemas")
         destination = root / FIXTURE_ROOT_REF
@@ -274,7 +280,7 @@ class Phase7ComparisonRepresentationTests(unittest.TestCase):
         manifest, records = _load_fixture()
         dimension = copy.deepcopy(list(records.values())[1][1])
         dimension["comparability"]["source_refs"].remove(
-            "REVIEW-SYNTH-CONTEXT-001"
+            "DERIV-SYNTH-INDEPENDENT-REVIEW-001"
         )
         _replace_dimension(manifest, records, 1, dimension)
         with self.assertRaises(ComparisonValidationError):
@@ -330,116 +336,400 @@ class Phase7ComparisonRepresentationTests(unittest.TestCase):
         with self.assertRaises((ValidationError, ComparisonValidationError)):
             self.validate(manifest, records)
 
+    def test_prose_only_not_applicable_cannot_authorize_direct(self) -> None:
         manifest, records = _load_fixture()
         dimension = copy.deepcopy(list(records.values())[0][1])
-        requirements = dimension["comparability"]["requirements_checked"]
-        explicit_non_applicable = next(
+        requirement = next(
             requirement
-            for requirement in requirements
-            if requirement["requirement_id"] == "ATTEMPT_AND_REPEATABILITY_SCOPE"
+            for requirement in dimension["comparability"]["requirements_checked"]
+            if requirement["requirement_id"] == "EXPECTED_OUTCOME_DEFINITIONS"
         )
-        explicit_non_applicable.update(
+        requirement.update(
             {
                 "status": "NOT_APPLICABLE",
-                "reason": (
-                    "This synthetic copy declares no repeatability comparison; "
-                    "the exclusion is explicit rather than inferred from omission."
-                ),
+                "reason": "Prose alone cannot establish non-applicability.",
                 "source_refs": [],
             }
         )
-        explicit_non_applicable.pop("deterministic_check")
-        _replace_dimension(manifest, records, 0, dimension)
-        self.validate(manifest, records)
-
-        requirements.remove(explicit_non_applicable)
+        requirement.pop("deterministic_check")
         _replace_dimension(manifest, records, 0, dimension)
         with self.assertRaises((ValidationError, ComparisonValidationError)):
             self.validate(manifest, records)
 
-    def test_source_record_identity_is_proved_from_exact_bound_bytes(self) -> None:
+    def test_deterministic_not_applicable_uses_exact_native_false_evidence(self) -> None:
         with _copied_fixture_repository() as repository_root:
             manifest, records = _load_fixture(repository_root)
-            source = next(
-                item for item in manifest["construction_sources"]
-                if item["record_ref"] == "CAP-SYNTH-A"
-            )
-            document = json.loads(
-                (repository_root / source["artifact_ref"]).read_text(encoding="utf-8")
-            )
-            document["record_ref"] = "CAP-SYNTH-RELABELLED"
-            _rewrite_source(repository_root, manifest, "CAP-SYNTH-A", document)
-            with self.assertRaisesRegex(
-                ComparisonValidationError, "record identity mismatch"
-            ):
-                self.validate(manifest, records, repository_root)
-
-    def test_rehashed_population_and_measurement_fact_changes_refuse_direct(self) -> None:
-        mutations = (
-            ("POPULATION_AND_DENOMINATOR", "denominator", 3),
-            ("MEASUREMENT_DEFINITION_AND_UNITS", "unit", "ratio"),
-        )
-        for requirement_id, field, changed_value in mutations:
-            with self.subTest(requirement=requirement_id):
-                with _copied_fixture_repository() as repository_root:
-                    manifest, records = _load_fixture(repository_root)
-                    source = next(
-                        item for item in manifest["construction_sources"]
-                        if item["record_ref"] == "EXP-SYNTH-B@1"
-                    )
-                    document = json.loads(
-                        (repository_root / source["artifact_ref"]).read_text(
-                            encoding="utf-8"
-                        )
-                    )
-                    document["comparison_facts"][requirement_id]["value"][field] = (
-                        changed_value
-                    )
-                    _rewrite_source(
-                        repository_root, manifest, "EXP-SYNTH-B@1", document
-                    )
-                    with self.assertRaisesRegex(
-                        ComparisonValidationError, "evidence values differ"
-                    ):
-                        self.validate(manifest, records, repository_root)
-
-    def test_deterministic_claim_requires_supported_fact_in_bound_source(self) -> None:
-        with _copied_fixture_repository() as repository_root:
-            manifest, records = _load_fixture(repository_root)
-            source = next(
-                item for item in manifest["construction_sources"]
-                if item["record_ref"] == "EXP-SYNTH-B@1"
-            )
-            document = json.loads(
-                (repository_root / source["artifact_ref"]).read_text(encoding="utf-8")
-            )
-            del document["comparison_facts"]["SCORING_AND_ASSESSMENT"]
-            _rewrite_source(repository_root, manifest, "EXP-SYNTH-B@1", document)
-            with self.assertRaisesRegex(
-                ComparisonValidationError, "pointer does not resolve"
-            ):
-                self.validate(manifest, records, repository_root)
-
-    def test_interpretive_fact_cannot_be_presented_as_deterministic(self) -> None:
-        with _copied_fixture_repository() as repository_root:
-            manifest, records = _load_fixture(repository_root)
-            for record_ref in ("EXP-SYNTH-A@1", "EXP-SYNTH-B@1"):
+            history_refs = []
+            profile_refs = []
+            for suffix in ("A", "B"):
+                original_ref = f"EXP-SYNTH-{suffix}@1"
                 source = next(
-                    item for item in manifest["construction_sources"]
-                    if item["record_ref"] == record_ref
+                    item
+                    for item in manifest["construction_sources"]
+                    if item["record_ref"] == original_ref
                 )
                 document = json.loads(
                     (repository_root / source["artifact_ref"]).read_text(
                         encoding="utf-8"
                     )
                 )
-                document["comparison_facts"]["CANDIDATE_VISIBLE_INTERFACE"][
-                    "grounding"
-                ] = "INTERPRETIVE_ASSERTION"
-                _rewrite_source(repository_root, manifest, record_ref, document)
+                document["experiment_id"] = f"EXP-SYNTH-NA-{suffix}"
+                document["evaluation_question"] = (
+                    "What is the latency of the synthetic fixture?"
+                )
+                document["parameters"]["requirement_applicability"] = {
+                    "EXPECTED_OUTCOME_DEFINITIONS": False
+                }
+                record_ref = f"EXP-SYNTH-NA-{suffix}@1"
+                artifact_ref = (
+                    "tests/fixtures/phase7-comparison/valid/sources/"
+                    f"history-na-{suffix.lower()}.json"
+                )
+                raw = artifact_json_bytes(document)
+                (repository_root / artifact_ref).write_bytes(raw)
+                manifest["construction_sources"].append(
+                    {
+                        "source_kind": "EXPERIMENT_HISTORY",
+                        "record_ref": record_ref,
+                        "artifact_ref": artifact_ref,
+                        "sha256": sha256_bytes(raw),
+                    }
+                )
+                history_refs.append(record_ref)
+                profile_refs.append(f"{record_ref}#execution-profile-v1")
+            manifest["experiment_history_refs"].extend(history_refs)
+            manifest["execution_profile_refs"].extend(profile_refs)
+
+            dimension = copy.deepcopy(list(records.values())[0][1])
+            dimension["dimension_type"] = "LATENCY"
+            dimension["dimension_question"] = (
+                "Do the synthetic latency observations use the same native controls?"
+            )
+            for index, member in enumerate(dimension["population_members"]):
+                old_history = member["experiment_history_refs"][0]
+                old_profile = member["execution_profile_ref"]
+                member["experiment_history_refs"] = [history_refs[index]]
+                member["execution_profile_ref"] = profile_refs[index]
+                dimension["source_refs"] = [
+                    history_refs[index] if ref == old_history else ref
+                    for ref in dimension["source_refs"]
+                ]
+                dimension["source_refs"] = [
+                    profile_refs[index] if ref == old_profile else ref
+                    for ref in dimension["source_refs"]
+                ]
+                for evidence in dimension["strict_evidence"]:
+                    if evidence["member_ref"] == member["member_id"]:
+                        evidence["source_refs"] = [history_refs[index]]
+            comparability = dimension["comparability"]
+            comparability["source_refs"] = history_refs
+            for requirement in comparability["requirements_checked"]:
+                requirement["source_refs"] = history_refs
+                check = requirement.get("deterministic_check")
+                if check is not None:
+                    for index, binding in enumerate(check["evidence_bindings"]):
+                        binding["source_ref"] = history_refs[index]
+            non_applicable = next(
+                requirement
+                for requirement in comparability["requirements_checked"]
+                if requirement["requirement_id"] == "EXPECTED_OUTCOME_DEFINITIONS"
+            )
+            non_applicable.update(
+                {
+                    "status": "NOT_APPLICABLE",
+                    "reason": (
+                        "The frozen latency protocol explicitly records that expected "
+                        "outcome definitions do not apply."
+                    ),
+                    "not_applicable_basis": {
+                        "basis_kind": "DETERMINISTIC_EXACT_SOURCE_VALUE",
+                        "deterministic_check": {
+                            "method": "EXACT_BOUND_NATIVE_BOOLEAN_FALSE",
+                            "evidence_bindings": [
+                                {
+                                    "member_ref": "MEMBER-A",
+                                    "source_ref": history_refs[0],
+                                    "json_pointers": [
+                                        "/parameters/requirement_applicability/EXPECTED_OUTCOME_DEFINITIONS"
+                                    ],
+                                },
+                                {
+                                    "member_ref": "MEMBER-B",
+                                    "source_ref": history_refs[1],
+                                    "json_pointers": [
+                                        "/parameters/requirement_applicability/EXPECTED_OUTCOME_DEFINITIONS"
+                                    ],
+                                },
+                            ],
+                        },
+                    },
+                }
+            )
+            non_applicable.pop("deterministic_check")
+            _replace_dimension(manifest, records, 0, dimension)
+            self.validate(manifest, records, repository_root)
+
+            non_applicable["not_applicable_basis"]["deterministic_check"][
+                "evidence_bindings"
+            ][0]["json_pointers"] = ["/parameters/expected_outcome_contract_ref"]
+            _replace_dimension(manifest, records, 0, dimension)
             with self.assertRaisesRegex(
-                ComparisonValidationError,
-                "interpretive evidence cannot establish a deterministic requirement",
+                ComparisonValidationError, "fixed native experiment applicability field"
+            ):
+                self.validate(manifest, records, repository_root)
+
+    def test_interpretive_not_applicable_requires_review_lineage(self) -> None:
+        manifest, records = _load_fixture()
+        dimension = copy.deepcopy(list(records.values())[0][1])
+        review_ref = "DERIV-SYNTH-INDEPENDENT-REVIEW-001"
+        comparability = dimension["comparability"]
+        comparability.update(
+            {
+                "basis_kind": "INDEPENDENT_INTERPRETIVE_REVIEW",
+                "authority": "INDEPENDENT_REVIEWER",
+                "source_refs": [
+                    "EXP-SYNTH-A@1",
+                    "EXP-SYNTH-B@1",
+                    review_ref,
+                ],
+                "derivation_chain_refs": [review_ref],
+                "inherited_epistemic_status": "INTERPRETIVE",
+            }
+        )
+        dimension["source_refs"].append(review_ref)
+        requirement = next(
+            requirement
+            for requirement in comparability["requirements_checked"]
+            if requirement["requirement_id"] == "EXPECTED_OUTCOME_DEFINITIONS"
+        )
+        requirement.update(
+            {
+                "status": "NOT_APPLICABLE",
+                "reason": "Independent review found this requirement inapplicable.",
+                "source_refs": [
+                    "EXP-SYNTH-A@1",
+                    "EXP-SYNTH-B@1",
+                    review_ref,
+                ],
+                "not_applicable_basis": {
+                    "basis_kind": "INDEPENDENT_INTERPRETIVE_REVIEW",
+                    "derivation_chain_refs": [review_ref],
+                    "inherited_epistemic_status": "INTERPRETIVE",
+                },
+            }
+        )
+        requirement.pop("deterministic_check")
+        _replace_dimension(manifest, records, 0, dimension)
+        self.validate(manifest, records)
+
+        del requirement["not_applicable_basis"]["derivation_chain_refs"]
+        _replace_dimension(manifest, records, 0, dimension)
+        with self.assertRaises((ValidationError, ComparisonValidationError)):
+            self.validate(manifest, records)
+
+    def test_unknown_applicability_cannot_authorize_direct(self) -> None:
+        manifest, records = _load_fixture()
+        dimension = copy.deepcopy(list(records.values())[0][1])
+        requirement = dimension["comparability"]["requirements_checked"][0]
+        requirement["status"] = "NOT_DETERMINABLE_FROM_RECORD"
+        requirement["reason"] = "Applicability is unknown in the bound record."
+        requirement.pop("deterministic_check")
+        _replace_dimension(manifest, records, 0, dimension)
+        with self.assertRaises(ComparisonValidationError):
+            self.validate(manifest, records)
+
+    def test_accepted_native_qwen_identities_resolve_without_mutation(self) -> None:
+        capability_ref = (
+            "vault/capabilities/CAP-QWEN3-4B-GGUF-Q4-K-M-001/"
+            "capability-manifest.v1.json"
+        )
+        experiment_ref = (
+            "experiments/qwen3-4b-pilot-v1/records/"
+            "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001/revision-2/"
+            "experiment-record.v1.json"
+        )
+        dossier_ref = (
+            "dossiers/CAP-QWEN3-4B-GGUF-Q4-K-M-001/"
+            "capability-dossier.v2.json"
+        )
+        capability_bytes = (REPOSITORY_ROOT / capability_ref).read_bytes()
+        experiment_bytes = (REPOSITORY_ROOT / experiment_ref).read_bytes()
+        self.assertEqual(
+            resolve_comparison_source_identity(
+                REPOSITORY_ROOT, "CAPABILITY", capability_ref
+            ),
+            "CAP-QWEN3-4B-GGUF-Q4-K-M-001",
+        )
+        self.assertEqual(
+            resolve_comparison_source_identity(
+                REPOSITORY_ROOT, "EXPERIMENT_HISTORY", experiment_ref
+            ),
+            "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2",
+        )
+        self.assertEqual(
+            resolve_comparison_source_identity(
+                REPOSITORY_ROOT, "DOSSIER", dossier_ref
+            ),
+            "DOS-QWEN3-4B-GGUF-Q4-K-M-001@1",
+        )
+        self.assertEqual(
+            resolve_comparison_source_identity(
+                REPOSITORY_ROOT,
+                "DERIVATION_CHAIN",
+                "tests/fixtures/phase7-comparison/valid/sources/"
+                "diagnostic-derivation.json",
+            ),
+            "DERIV-SYNTH-DIAGNOSTIC-001",
+        )
+        self.assertEqual(
+            (REPOSITORY_ROOT / capability_ref).read_bytes(), capability_bytes
+        )
+        self.assertEqual(
+            (REPOSITORY_ROOT / experiment_ref).read_bytes(), experiment_bytes
+        )
+        self.assertNotIn("comparison_facts", json.loads(experiment_bytes))
+
+    def test_mislabeled_random_json_cannot_pass_as_capability(self) -> None:
+        with _copied_fixture_repository() as repository_root:
+            manifest, records = _load_fixture(repository_root)
+            _rewrite_source(
+                repository_root,
+                manifest,
+                "CAP-SYNTH-A",
+                {"capability_id": "CAP-SYNTH-A", "record_ref": "CAP-SYNTH-A"},
+            )
+            with self.assertRaisesRegex(
+                ComparisonValidationError, "governed schema"
+            ):
+                self.validate(manifest, records, repository_root)
+
+    def test_native_identity_change_with_rehash_is_refused(self) -> None:
+        with _copied_fixture_repository() as repository_root:
+            manifest, records = _load_fixture(repository_root)
+            source = next(
+                item
+                for item in manifest["construction_sources"]
+                if item["record_ref"] == "CAP-SYNTH-A"
+            )
+            document = json.loads(
+                (repository_root / source["artifact_ref"]).read_text(encoding="utf-8")
+            )
+            document["capability_id"] = "CAP-SYNTH-RELABELLED"
+            _rewrite_source(repository_root, manifest, "CAP-SYNTH-A", document)
+            with self.assertRaisesRegex(
+                ComparisonValidationError, "native identity mismatch"
+            ):
+                self.validate(manifest, records, repository_root)
+
+    def test_experiment_revision_change_with_old_canonical_ref_is_refused(self) -> None:
+        with _copied_fixture_repository() as repository_root:
+            manifest, records = _load_fixture(repository_root)
+            source = next(
+                item
+                for item in manifest["construction_sources"]
+                if item["record_ref"] == "EXP-SYNTH-A@1"
+            )
+            document = json.loads(
+                (repository_root / source["artifact_ref"]).read_text(encoding="utf-8")
+            )
+            document["revision"] = 2
+            _rewrite_source(repository_root, manifest, "EXP-SYNTH-A@1", document)
+            with self.assertRaisesRegex(
+                ComparisonValidationError, "native identity mismatch"
+            ):
+                self.validate(manifest, records, repository_root)
+
+    def test_native_subtree_drift_refuses_direct_comparison(self) -> None:
+        mutations = (
+            ("case_refs", lambda document: document["case_refs"].pop()),
+            (
+                "measurement unit",
+                lambda document: document["parameters"]["measurement_contract"].update(
+                    {"unit": "ratio"}
+                ),
+            ),
+        )
+        for label, mutate in mutations:
+            with self.subTest(label=label), _copied_fixture_repository() as repository_root:
+                manifest, records = _load_fixture(repository_root)
+                source = next(
+                    item
+                    for item in manifest["construction_sources"]
+                    if item["record_ref"] == "EXP-SYNTH-B@1"
+                )
+                document = json.loads(
+                    (repository_root / source["artifact_ref"]).read_text(
+                        encoding="utf-8"
+                    )
+                )
+                mutate(document)
+                _rewrite_source(repository_root, manifest, "EXP-SYNTH-B@1", document)
+                with self.assertRaisesRegex(
+                    ComparisonValidationError, "native evidence values differ"
+                ):
+                    self.validate(manifest, records, repository_root)
+
+    def test_deterministic_claim_requires_resolving_native_field(self) -> None:
+        with _copied_fixture_repository() as repository_root:
+            manifest, records = _load_fixture(repository_root)
+            source = next(
+                item
+                for item in manifest["construction_sources"]
+                if item["record_ref"] == "EXP-SYNTH-B@1"
+            )
+            document = json.loads(
+                (repository_root / source["artifact_ref"]).read_text(encoding="utf-8")
+            )
+            del document["parameters"]["assessment_contract_ref"]
+            _rewrite_source(repository_root, manifest, "EXP-SYNTH-B@1", document)
+            with self.assertRaisesRegex(
+                ComparisonValidationError, "pointer does not resolve"
+            ):
+                self.validate(manifest, records, repository_root)
+
+    def test_unrelated_equal_native_field_cannot_establish_requirement(self) -> None:
+        manifest, records = _load_fixture()
+        dimension = copy.deepcopy(list(records.values())[0][1])
+        requirement = next(
+            requirement
+            for requirement in dimension["comparability"]["requirements_checked"]
+            if requirement["requirement_id"] == "SCORING_AND_ASSESSMENT"
+        )
+        for binding in requirement["deterministic_check"]["evidence_bindings"]:
+            binding["json_pointers"] = ["/schema_version"]
+        _replace_dimension(manifest, records, 0, dimension)
+        with self.assertRaisesRegex(
+            ComparisonValidationError, "fixed native fields"
+        ):
+            self.validate(manifest, records)
+
+    def test_fixture_histories_need_no_comparison_only_fact_wrapper(self) -> None:
+        manifest, _ = _load_fixture()
+        for record_ref in ("EXP-SYNTH-A@1", "EXP-SYNTH-B@1"):
+            source = next(
+                item
+                for item in manifest["construction_sources"]
+                if item["record_ref"] == record_ref
+            )
+            document = json.loads(
+                (REPOSITORY_ROOT / source["artifact_ref"]).read_text(encoding="utf-8")
+            )
+            self.assertNotIn("comparison_facts", document)
+
+    def test_self_asserted_wrapper_without_native_lineage_is_refused(self) -> None:
+        with _copied_fixture_repository() as repository_root:
+            manifest, records = _load_fixture(repository_root)
+            _rewrite_source(
+                repository_root,
+                manifest,
+                "DERIV-SYNTH-INDEPENDENT-REVIEW-001",
+                {
+                    "record_ref": "DERIV-SYNTH-INDEPENDENT-REVIEW-001",
+                    "disposition": "self-asserted equivalence",
+                },
+            )
+            with self.assertRaisesRegex(
+                ComparisonValidationError, "governed schema"
             ):
                 self.validate(manifest, records, repository_root)
 

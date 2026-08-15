@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "derivation_chain_id": "DERIV-SYNTH-RESULT-001",
+  "steps": [
+    {
+      "step_id": "observation-source",
+      "sequence": 0,
+      "operation_kind": "SOURCE",
+      "method": "Synthetic exact-output observation.",
+      "input_refs": ["material:synthetic-output"],
+      "output_ref": "material:synthetic-output",
+      "output_epistemic_status": "OBSERVED",
+      "upstream_step_refs": [],
+      "preserved_upstream_statuses": []
+    },
+    {
+      "step_id": "assessment",
+      "sequence": 1,
+      "operation_kind": "DETERMINISTIC",
+      "method": "Count exact matches under ASSESS-SYNTH@1.",
+      "input_refs": ["material:synthetic-output"],
+      "output_ref": "measurement:MEAS-SYNTH-EXACT-MATCHES",
+      "output_epistemic_status": "OBSERVED",
+      "upstream_step_refs": ["observation-source"],
+      "preserved_upstream_statuses": [
+        {
+          "step_ref": "observation-source",
+          "epistemic_status": "OBSERVED",
+          "preservation": "PRESERVED"
+        }
+      ]
+    }
+  ]
+}
