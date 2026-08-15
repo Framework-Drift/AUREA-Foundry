@@ -31,7 +31,7 @@
   "experiment_history_refs": ["EXP-SYNTH-A@1", "EXP-SYNTH-B@1", "EXP-SYNTH-FAILURE-B@1"],
   "dossier_refs": [],
   "dimension_record_refs": [
-    {"dimension_id": "DIM-SYNTH-DIRECT", "revision": 1, "artifact_ref": "tests/fixtures/phase7-comparison/valid/dimensions/direct.v1.json", "sha256": "bf54970fdc746100f57a790e0e128822a45f1c41ef23f87c2c021925f00c0aeb"},
+    {"dimension_id": "DIM-SYNTH-DIRECT", "revision": 1, "artifact_ref": "tests/fixtures/phase7-comparison/valid/dimensions/direct.v1.json", "sha256": "66ccf83928de50c6c609cbfb36c0f2dcf64df29475aa700df73e69ee5017d97d"},
     {"dimension_id": "DIM-SYNTH-CONTEXTUAL", "revision": 1, "artifact_ref": "tests/fixtures/phase7-comparison/valid/dimensions/contextual.v1.json", "sha256": "a63d7841bed469a2d7a61987ab7f52c4e64517dfb7efb2a12dd88620c437b761"},
     {"dimension_id": "DIM-SYNTH-NOT-COMPARABLE", "revision": 1, "artifact_ref": "tests/fixtures/phase7-comparison/valid/dimensions/not-comparable.v1.json", "sha256": "9345648d871d41009553937cb0740ab3beaa93ab295db8c60a25f611840635bd"},
     {"dimension_id": "DIM-SYNTH-NOT-DETERMINABLE", "revision": 1, "artifact_ref": "tests/fixtures/phase7-comparison/valid/dimensions/not-determinable.v1.json", "sha256": "565d57d8830f6c51f0cd9d1551a49864af70ed509c5ffa848a7ac572d0cd583c"}

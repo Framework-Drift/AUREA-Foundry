@@ -620,7 +620,7 @@
           "$ref": "#/$defs/measurement_epistemic_binding"
         },
         "epistemic_status": {
-          "$ref": "#/$defs/epistemic_status"
+          "const": "NOT_DETERMINABLE_FROM_RECORD"
         }
       }
     },
@@ -691,30 +691,6 @@
     },
     "measurement_epistemic_binding": {
       "oneOf": [
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "binding_kind",
-            "native_derivation_chain_ref",
-            "derivation_source_ref",
-            "step_ref"
-          ],
-          "properties": {
-            "binding_kind": {
-              "const": "EXACT_NATIVE_TERMINAL_STEP"
-            },
-            "native_derivation_chain_ref": {
-              "$ref": "#/$defs/nonempty_string"
-            },
-            "derivation_source_ref": {
-              "$ref": "#/$defs/nonempty_string"
-            },
-            "step_ref": {
-              "$ref": "#/$defs/nonempty_string"
-            }
-          }
-        },
         {
           "type": "object",
           "additionalProperties": false,

@@ -345,15 +345,6 @@ def _native_measurement(
     return matches[0]
 
 
-def _terminal_derivation_steps(document: dict[str, Any]) -> list[dict[str, Any]]:
-    upstream_step_refs = {
-        ref for step in document["steps"] for ref in step["upstream_step_refs"]
-    }
-    return [
-        step for step in document["steps"] if step["step_id"] not in upstream_step_refs
-    ]
-
-
 def validate_native_strict_measurement_evidence(
     *,
     history_ref: str,
@@ -444,28 +435,13 @@ def validate_native_strict_measurement_evidence(
             "strict epistemic derivation violates status inheritance"
         ) from exc
 
-    terminal_steps = _terminal_derivation_steps(derivation)
-    if binding_kind == "NATIVE_OUTPUT_NOT_DETERMINABLE":
-        if len(terminal_steps) == 1:
-            raise ComparisonValidationError(
-                "native derivation has an exact unique terminal step"
-            )
-        if evidence["epistemic_status"] != "NOT_DETERMINABLE_FROM_RECORD":
-            raise ComparisonValidationError(
-                "unresolved native output claims a determined epistemic status"
-            )
-        return measurement
-
-    step_ref = epistemic_binding["step_ref"]
-    matching_steps = [step for step in terminal_steps if step["step_id"] == step_ref]
-    if len(terminal_steps) != 1 or len(matching_steps) != 1:
+    if binding_kind != "NATIVE_OUTPUT_NOT_DETERMINABLE":
         raise ComparisonValidationError(
-            "strict epistemic status is not bound to the unique native terminal step"
+            "experiment-record v1 does not bind measurements to derivation outputs"
         )
-    actual_status = matching_steps[0]["output_epistemic_status"]
-    if evidence["epistemic_status"] != actual_status:
+    if evidence["epistemic_status"] != "NOT_DETERMINABLE_FROM_RECORD":
         raise ComparisonValidationError(
-            "strict evidence changes its terminal derivation epistemic status"
+            "chain-bound measurement claims a determined epistemic status"
         )
     return measurement
 

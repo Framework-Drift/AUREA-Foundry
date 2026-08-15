@@ -159,18 +159,32 @@ historical implementation steps; they are superseded by the current native
 record validation and requirement-specific projection controls. This does not
 rewrite or expand the original Option-C decision.
 
-The current corrective implementation keeps native measurement state separate
-from derivation epistemic status. A strict `MEASURED` observation binds its
-exact native content and native derivation reference. When the chain has one
-mechanically identifiable terminal step, the comparison evidence names that
-step and must preserve its actual `output_epistemic_status`; no historical
-chain must emit a new comparison-specific `output_ref`. When no native
-derivation exists, or the native chain has no unique mechanically selectable
-terminal output, status remains explicitly
-`NOT_DETERMINABLE_FROM_RECORD`. Deterministic processing therefore cannot turn
-accepted Qwen `PREDICTED` generation, extraction, and assessment provenance
-into `OBSERVED`. The synthetic package retains a separate genuinely
-`OBSERVED` deterministic witness.
+The corrective implementation at `2a668dd985942f9d5a2accb2353c5651d83b084c`
+kept native measurement state separate from derivation epistemic status, but it
+still treated a chain's unique terminal step as the measurement's exact
+epistemic output. Final corrective review identified that as insufficient:
+terminal-step uniqueness is a graph fact, not native measurement-to-step
+identity. This description is retained as implementation history and is
+superseded by the correction below.
+
+Experiment-record v1 binds a measurement to an exact derivation chain but has
+no governed measurement step/output reference. Comparison v1 therefore
+preserves the exact measurement content, native chain reference, governed chain
+source, and the chain's real per-step statuses while assigning the measurement
+itself `NOT_DETERMINABLE_FROM_RECORD`. This remains true even when the chain has
+one terminal step. The validator does not infer measurement status from graph
+shape, measurement names or IDs, method prose, case identity, similarity, or
+output naming. A future exact binding requires separately reviewed native
+schema evolution; comparison v1 does not invent one.
+
+The accepted Qwen revision-2 case-001 expectation-match and invocation-duration
+measurements demonstrate the boundary: both are `MEASURED`, both cite the same
+chain, and that chain has one `PREDICTED` terminal assessment, but neither
+measurement is thereby `PREDICTED` or `OBSERVED`. The synthetic fixture follows
+the same experiment-record v1 rule. Its derivation chains retain genuine
+`OBSERVED` deterministic steps independently, without laundering those step
+statuses into strict-measurement status. Epistemic uncertainty does not by
+itself change comparison eligibility.
 
 Corpus identity now projects only ordered revisioned case references and the
 governed corpus aggregate digest. Protocol and execution-source identities are

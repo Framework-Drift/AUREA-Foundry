@@ -298,71 +298,65 @@ class Phase7ComparisonRepresentationTests(unittest.TestCase):
                 ):
                     self.validate(manifest, records)
 
-    def test_measured_state_does_not_authorize_epistemic_upgrade(self) -> None:
+    def test_chain_bound_measurement_status_remains_not_determinable(self) -> None:
         manifest, records = _load_fixture()
         direct = copy.deepcopy(list(records.values())[0][1])
-        direct["strict_evidence"][0]["epistemic_status"] = "SOURCE_DERIVED"
+        direct["strict_evidence"][0]["epistemic_status"] = "OBSERVED"
         _replace_dimension(manifest, records, 0, direct)
-        with self.assertRaisesRegex(
-            ComparisonValidationError,
-            "changes its terminal derivation epistemic status",
-        ):
+        with self.assertRaises((ValidationError, ComparisonValidationError)):
             self.validate(manifest, records)
 
         _, dimensions = load_and_validate_comparison_package(
             REPOSITORY_ROOT, MANIFEST_REF
         )
-        observed = dimensions[0]["strict_evidence"][0]
-        self.assertEqual(observed["observation_state"], "MEASURED")
-        self.assertEqual(observed["epistemic_status"], "OBSERVED")
+        direct = dimensions[0]
+        self.assertEqual(
+            direct["comparability"]["classification"], "DIRECTLY_COMPARABLE"
+        )
+        for evidence in direct["strict_evidence"]:
+            self.assertEqual(evidence["observation_state"], "MEASURED")
+            self.assertEqual(
+                evidence["epistemic_status"], "NOT_DETERMINABLE_FROM_RECORD"
+            )
         unresolved = dimensions[2]["strict_evidence"][0]
         self.assertEqual(unresolved["observation_state"], "MEASURED")
         self.assertEqual(
             unresolved["epistemic_status"], "NOT_DETERMINABLE_FROM_RECORD"
         )
 
-    def test_ambiguous_native_output_requires_not_determinable_status(self) -> None:
-        with _copied_fixture_repository() as repository_root:
-            manifest, records = _load_fixture(repository_root)
-            derivation = _source_document(
-                repository_root, manifest, "DERIV-SYNTH-RESULT-A-001"
-            )
-            derivation["steps"].append(
-                {
-                    "step_id": "other-terminal",
-                    "sequence": 2,
-                    "operation_kind": "DETERMINISTIC",
-                    "method": "Produce a second terminal output with no measurement link.",
-                    "input_refs": ["material:synthetic-output-a"],
-                    "output_ref": "assessment:synthetic-a-other",
-                    "output_epistemic_status": "OBSERVED",
-                    "upstream_step_refs": ["observation-source"],
-                    "preserved_upstream_statuses": [
-                        {
-                            "step_ref": "observation-source",
-                            "epistemic_status": "OBSERVED",
-                            "preservation": "PRESERVED",
-                        }
-                    ],
-                }
-            )
-            _rewrite_source(
-                repository_root,
-                manifest,
-                "DERIV-SYNTH-RESULT-A-001",
-                derivation,
-            )
-            direct = copy.deepcopy(list(records.values())[0][1])
-            evidence = direct["strict_evidence"][0]
-            evidence["epistemic_binding"] = {
-                "binding_kind": "NATIVE_OUTPUT_NOT_DETERMINABLE",
-                "native_derivation_chain_ref": "DERIV-SYNTH-RESULT-A-001",
-                "derivation_source_ref": "DERIV-SYNTH-RESULT-A-001",
-                "reason": "The native chain has multiple terminal outputs.",
-            }
-            evidence["epistemic_status"] = "NOT_DETERMINABLE_FROM_RECORD"
-            _replace_dimension(manifest, records, 0, direct)
-            self.validate(manifest, records, repository_root)
+    def test_unique_terminal_step_cannot_become_measurement_identity(self) -> None:
+        manifest, records = _load_fixture()
+        direct = copy.deepcopy(list(records.values())[0][1])
+        derivation = _source_document(
+            REPOSITORY_ROOT, manifest, "DERIV-SYNTH-RESULT-A-001"
+        )
+        upstream = {
+            ref
+            for step in derivation["steps"]
+            for ref in step["upstream_step_refs"]
+        }
+        terminals = [
+            step
+            for step in derivation["steps"]
+            if step["step_id"] not in upstream
+        ]
+        self.assertEqual(len(terminals), 1)
+        self.assertEqual(terminals[0]["output_epistemic_status"], "OBSERVED")
+        self.assertEqual(
+            direct["strict_evidence"][0]["epistemic_status"],
+            "NOT_DETERMINABLE_FROM_RECORD",
+        )
+
+        direct["strict_evidence"][0]["epistemic_binding"] = {
+            "binding_kind": "EXACT_NATIVE_TERMINAL_STEP",
+            "native_derivation_chain_ref": "DERIV-SYNTH-RESULT-A-001",
+            "derivation_source_ref": "DERIV-SYNTH-RESULT-A-001",
+            "step_ref": terminals[0]["step_id"],
+        }
+        direct["strict_evidence"][0]["epistemic_status"] = "OBSERVED"
+        _replace_dimension(manifest, records, 0, direct)
+        with self.assertRaises(ValidationError):
+            self.validate(manifest, records)
 
     def test_strict_measurement_cannot_bind_other_member_history(self) -> None:
         manifest, records = _load_fixture()
@@ -644,7 +638,7 @@ class Phase7ComparisonRepresentationTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             self.validate(manifest, records)
 
-    def test_qwen_production_shape_and_predicted_measurement_are_read_only(self) -> None:
+    def test_qwen_production_shape_and_same_chain_measurements_are_read_only(self) -> None:
         capability_ref = "vault/capabilities/CAP-QWEN3-4B-GGUF-Q4-K-M-001/capability-manifest.v1.json"
         revision_root = "experiments/qwen3-4b-pilot-v1/records/EXP-QWEN3-4B-FOUNDATION-PRIMARY-001"
         experiment_refs = [
@@ -719,16 +713,57 @@ class Phase7ComparisonRepresentationTests(unittest.TestCase):
         self.assertNotIn("protocol_sha256", corpus_projection)
         self.assertIn("corpus_aggregate_sha256", corpus_projection)
 
-        measurement_id = (
-            "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1-"
-            "EXPECTATION_MATCH"
+        measurement_ids = [
+            (
+                "MEAS-PRIMARY_NON_THINKING-CEC-FOUNDATION-001-R1-A1-"
+                + suffix
+            )
+            for suffix in ("EXPECTATION_MATCH", "DURATION_NS")
+        ]
+        measurements = [
+            next(
+                item
+                for item in experiments[1]["results"]["measurements"]
+                if item["measurement_id"] == measurement_id
+            )
+            for measurement_id in measurement_ids
+        ]
+        self.assertTrue(
+            all(item["observation_state"] == "MEASURED" for item in measurements)
         )
-        measurement = next(
-            item
-            for item in experiments[1]["results"]["measurements"]
-            if item["measurement_id"] == measurement_id
+        self.assertEqual(
+            {item["derivation_chain_ref"] for item in measurements},
+            {derivation_native_ref},
         )
-        terminal_step = derivations[1]["steps"][-1]
+
+        upstream = {
+            ref
+            for step in derivations[1]["steps"]
+            for ref in step["upstream_step_refs"]
+        }
+        terminal_steps = [
+            step
+            for step in derivations[1]["steps"]
+            if step["step_id"] not in upstream
+        ]
+        self.assertEqual(len(terminal_steps), 1)
+        terminal_step = terminal_steps[0]
+        self.assertTrue(terminal_step["step_id"].endswith(":ASSESSMENT"))
+        self.assertEqual(terminal_step["output_epistemic_status"], "PREDICTED")
+        predicted_steps = {
+            step["step_id"].rsplit(":", 1)[-1]: step["output_epistemic_status"]
+            for step in derivations[1]["steps"]
+            if step["step_id"].rsplit(":", 1)[-1]
+            in {"GENERATION", "EXTRACTION", "ASSESSMENT"}
+        }
+        self.assertEqual(
+            predicted_steps,
+            {
+                "GENERATION": "PREDICTED",
+                "EXTRACTION": "PREDICTED",
+                "ASSESSMENT": "PREDICTED",
+            },
+        )
         chain_id = derivations[1]["derivation_chain_id"]
         qwen_source_manifest = {
             "construction_sources": [
@@ -747,64 +782,74 @@ class Phase7ComparisonRepresentationTests(unittest.TestCase):
         governed_derivation_ref = resolve_native_derivation_source_ref(
             qwen_source_manifest,
             "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2",
-            measurement["derivation_chain_ref"],
+            measurements[0]["derivation_chain_ref"],
         )
         self.assertEqual(governed_derivation_ref, chain_id)
-        evidence = {
-            "evidence_kind": "STRICT_MEASUREMENT",
-            "evidence_id": "READ-ONLY-QWEN-WITNESS",
-            "member_ref": "READ-ONLY-QWEN-MEMBER",
-            "state": "AVAILABLE",
-            "observation_state": measurement["observation_state"],
-            "measurement_name": measurement["name"],
-            "value": measurement["value"],
-            "unit": measurement["unit"],
-            "case_ref": measurement["case_ref"],
-            "native_measurement": {
-                "source_ref": "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2",
-                "measurement_id": measurement_id,
-            },
-            "source_refs": [
-                "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2",
-                governed_derivation_ref,
-            ],
-            "derivation_chain_refs": [governed_derivation_ref],
-            "epistemic_binding": {
-                "binding_kind": "EXACT_NATIVE_TERMINAL_STEP",
-                "native_derivation_chain_ref": derivation_native_ref,
-                "derivation_source_ref": governed_derivation_ref,
-                "step_ref": terminal_step["step_id"],
-            },
-            "epistemic_status": terminal_step["output_epistemic_status"],
-        }
         strict_schema = {
             "$ref": "#/$defs/strict_measurement",
             "$defs": self.validators["dimension"].schema["$defs"],
         }
-        Draft202012Validator(strict_schema).validate(evidence)
-        validate_native_strict_measurement_evidence(
-            history_ref="EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2",
-            history_document=experiments[1],
-            evidence=evidence,
-            derivation_documents={chain_id: derivations[1]},
-        )
-        self.assertEqual(measurement["observation_state"], "MEASURED")
-        self.assertEqual(evidence["epistemic_status"], "PREDICTED")
-        self.assertNotEqual(evidence["epistemic_status"], "OBSERVED")
-        self.assertTrue(terminal_step["output_ref"].startswith("assessment:"))
-        self.assertFalse(terminal_step["output_ref"].startswith("measurement:"))
-        upgraded = copy.deepcopy(evidence)
-        upgraded["epistemic_status"] = "OBSERVED"
-        with self.assertRaisesRegex(
-            ComparisonValidationError,
-            "changes its terminal derivation epistemic status",
-        ):
+        evidences = []
+        for measurement in measurements:
+            evidence = {
+                "evidence_kind": "STRICT_MEASUREMENT",
+                "evidence_id": f"READ-ONLY-QWEN-{measurement['measurement_id']}",
+                "member_ref": "READ-ONLY-QWEN-MEMBER",
+                "state": "AVAILABLE",
+                "observation_state": measurement["observation_state"],
+                "measurement_name": measurement["name"],
+                "value": measurement["value"],
+                "unit": measurement["unit"],
+                "case_ref": measurement["case_ref"],
+                "native_measurement": {
+                    "source_ref": "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2",
+                    "measurement_id": measurement["measurement_id"],
+                },
+                "source_refs": [
+                    "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2",
+                    governed_derivation_ref,
+                ],
+                "derivation_chain_refs": [governed_derivation_ref],
+                "epistemic_binding": {
+                    "binding_kind": "NATIVE_OUTPUT_NOT_DETERMINABLE",
+                    "native_derivation_chain_ref": derivation_native_ref,
+                    "derivation_source_ref": governed_derivation_ref,
+                    "reason": (
+                        "Experiment-record v1 identifies the chain but no exact "
+                        "measurement step or output."
+                    ),
+                },
+                "epistemic_status": "NOT_DETERMINABLE_FROM_RECORD",
+            }
+            Draft202012Validator(strict_schema).validate(evidence)
             validate_native_strict_measurement_evidence(
                 history_ref="EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2",
                 history_document=experiments[1],
-                evidence=upgraded,
+                evidence=evidence,
                 derivation_documents={chain_id: derivations[1]},
             )
+            evidences.append(evidence)
+
+        self.assertEqual(
+            {item["epistemic_status"] for item in evidences},
+            {"NOT_DETERMINABLE_FROM_RECORD"},
+        )
+        for evidence in evidences:
+            for claimed_status in ("PREDICTED", "OBSERVED"):
+                claimed = copy.deepcopy(evidence)
+                claimed["epistemic_status"] = claimed_status
+                with self.assertRaises(ValidationError):
+                    Draft202012Validator(strict_schema).validate(claimed)
+                with self.assertRaisesRegex(
+                    ComparisonValidationError,
+                    "chain-bound measurement claims a determined epistemic status",
+                ):
+                    validate_native_strict_measurement_evidence(
+                        history_ref="EXP-QWEN3-4B-FOUNDATION-PRIMARY-001@2",
+                        history_document=experiments[1],
+                        evidence=claimed,
+                        derivation_documents={chain_id: derivations[1]},
+                    )
 
         self.assertTrue(experiments[1]["results"]["measurements"])
         self.assertNotIn("comparison_facts", experiments[1])

@@ -144,8 +144,8 @@
       "native_measurement": {"source_ref": "EXP-SYNTH-A@1", "measurement_id": "MEAS-SYNTH-EXACT-MATCHES"},
       "source_refs": ["EXP-SYNTH-A@1", "DERIV-SYNTH-RESULT-A-001"],
       "derivation_chain_refs": ["DERIV-SYNTH-RESULT-A-001"],
-      "epistemic_binding": {"binding_kind": "EXACT_NATIVE_TERMINAL_STEP", "native_derivation_chain_ref": "DERIV-SYNTH-RESULT-A-001", "derivation_source_ref": "DERIV-SYNTH-RESULT-A-001", "step_ref": "strict-measurement"},
-      "epistemic_status": "OBSERVED"
+      "epistemic_binding": {"binding_kind": "NATIVE_OUTPUT_NOT_DETERMINABLE", "native_derivation_chain_ref": "DERIV-SYNTH-RESULT-A-001", "derivation_source_ref": "DERIV-SYNTH-RESULT-A-001", "reason": "Experiment-record v1 binds the measurement to this chain but not to a specific step or output."},
+      "epistemic_status": "NOT_DETERMINABLE_FROM_RECORD"
     },
     {
       "evidence_kind": "STRICT_MEASUREMENT",
@@ -160,8 +160,8 @@
       "native_measurement": {"source_ref": "EXP-SYNTH-B@1", "measurement_id": "MEAS-SYNTH-EXACT-MATCHES"},
       "source_refs": ["EXP-SYNTH-B@1", "DERIV-SYNTH-RESULT-B-001"],
       "derivation_chain_refs": ["DERIV-SYNTH-RESULT-B-001"],
-      "epistemic_binding": {"binding_kind": "EXACT_NATIVE_TERMINAL_STEP", "native_derivation_chain_ref": "DERIV-SYNTH-RESULT-B-001", "derivation_source_ref": "DERIV-SYNTH-RESULT-B-001", "step_ref": "strict-measurement"},
-      "epistemic_status": "OBSERVED"
+      "epistemic_binding": {"binding_kind": "NATIVE_OUTPUT_NOT_DETERMINABLE", "native_derivation_chain_ref": "DERIV-SYNTH-RESULT-B-001", "derivation_source_ref": "DERIV-SYNTH-RESULT-B-001", "reason": "Experiment-record v1 binds the measurement to this chain but not to a specific step or output."},
+      "epistemic_status": "NOT_DETERMINABLE_FROM_RECORD"
     }
   ],
   "diagnostics": [],
