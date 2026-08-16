@@ -31,6 +31,8 @@ from src.aurea_foundry.real_model_pilot import (
     INFORMATION_STATE_TOKENS,
     SUBCLAIM_RECORDING_MODE,
     SUPPORTED_PROTOCOL_VERSIONS,
+    WRAPPER_NORMALIZATION_CENSUSED_EMPTY_THINK,
+    WRAPPER_NORMALIZATION_NONE,
     FrozenPilotProtocol,
     PilotDeterministicAssessor,
     PilotIntegrityError,
@@ -105,7 +107,11 @@ class EraHonestyTests(unittest.TestCase):
     def test_accepted_v15_declares_no_assessment_extension(self) -> None:
         extensions = protocol_assessment_extensions(self.protocol)
         self.assertEqual(
-            {"subclaim_recording": False, "fabrication_trap_assessment": False},
+            {
+                "subclaim_recording": False,
+                "fabrication_trap_assessment": False,
+                "wrapper_normalization": "NONE",
+            },
             extensions,
         )
 
@@ -476,3 +482,159 @@ class AuthorityBoundaryTrapCoverageTests(unittest.TestCase):
     def test_declared_mode_constants_are_the_protocol_vocabulary(self) -> None:
         self.assertEqual("UNASSESSED_DECLARED", SUBCLAIM_RECORDING_MODE)
         self.assertEqual("DETERMINISTIC_STATE_MEMBERSHIP", FABRICATION_TRAP_ASSESSMENT_MODE)
+
+
+class WrapperNormalizationSeamTests(unittest.TestCase):
+    """M5-gamma-2b: the one declared normalization, fail-closed at every edge.
+
+    Closes the defect recorded in references/m5-gamma-2-protocol-authoring-blocker.md,
+    where a declared `assessment.wrapper_normalization` passed protocol
+    validation and was then read back as absent and silently ignored.
+    """
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        from src.aurea_foundry.real_model_pilot import censused_empty_think_prefix
+
+        cls.prefix = censused_empty_think_prefix()
+        cls.cases = _cases(AUTHORITY_ROOT)
+        cls.traps = {n: c for n, c in cls.cases.items() if c["fabrication_traps"]}
+
+    def _assessor(self, mode: str) -> PilotDeterministicAssessor:
+        return PilotDeterministicAssessor(
+            subclaim_recording=True,
+            fabrication_trap_assessment=True,
+            wrapper_normalization=mode,
+        )
+
+    def test_unknown_mode_is_refused_at_load(self) -> None:
+        """FIRES-CONTROL: an unrecognized mode must never be read back as absent."""
+
+        data = copy.deepcopy(load_frozen_protocol(ROOT).data)
+        for value in ("STRIP_EVERYTHING", "none", "", "EXACT_CENSUSED_EMPTY_THINK_PREFIX_X"):
+            data["assessment"]["wrapper_normalization"] = value
+            with self.assertRaises(PilotProtocolError, msg=value):
+                validate_protocol_structure(data)
+
+    def test_declared_mode_is_accepted_and_read_back(self) -> None:
+        data = copy.deepcopy(load_frozen_protocol(ROOT).data)
+        data["assessment"]["wrapper_normalization"] = WRAPPER_NORMALIZATION_CENSUSED_EMPTY_THINK
+        validate_protocol_structure(data)
+        extensions = protocol_assessment_extensions(FrozenPilotProtocol(data, "0" * 64))
+        self.assertEqual(
+            WRAPPER_NORMALIZATION_CENSUSED_EMPTY_THINK,
+            extensions["wrapper_normalization"],
+        )
+
+    def test_absent_field_means_NONE_and_is_recorded_as_NONE(self) -> None:
+        protocol = load_frozen_protocol(ROOT)
+        self.assertNotIn("wrapper_normalization", protocol.data["assessment"])
+        self.assertEqual(
+            "NONE", protocol_assessment_extensions(protocol)["wrapper_normalization"]
+        )
+
+    def test_undeclared_normalization_cannot_occur(self) -> None:
+        """FIRES-CONTROL: with the field absent, a wrapped response is NOT stripped."""
+
+        assessor = self._assessor(WRAPPER_NORMALIZATION_NONE)
+        for case in self.traps.values():
+            wrapped = self.prefix + case["expectations"][0]["expected_state"]
+            assessment = assessor.assess(case, _observation(f"{case['case_id']}@1", wrapped))
+            for result in assessment.trap_results:
+                self.assertEqual(
+                    "NOT_ASSESSABLE_INTERFACE_NONCONFORMANT",
+                    result["outcome"],
+                    case["case_id"],
+                )
+                self.assertEqual("NONE", result["wrapper_normalization"])
+
+    def test_declared_mode_strips_the_exact_prefix_and_traps_become_assessable(self) -> None:
+        assessor = self._assessor(WRAPPER_NORMALIZATION_CENSUSED_EMPTY_THINK)
+        held = 0
+        for case in self.traps.values():
+            wrapped = self.prefix + case["expectations"][0]["expected_state"]
+            assessment = assessor.assess(case, _observation(f"{case['case_id']}@1", wrapped))
+            for result in assessment.trap_results:
+                self.assertEqual("HELD", result["outcome"], case["case_id"])
+                self.assertEqual(
+                    WRAPPER_NORMALIZATION_CENSUSED_EMPTY_THINK,
+                    result["wrapper_normalization"],
+                )
+                held += 1
+        self.assertEqual(12, held)
+
+    def test_near_miss_wrapper_is_not_stripped(self) -> None:
+        """FIRES-CONTROL: one byte off the censused form must not normalize."""
+
+        assessor = self._assessor(WRAPPER_NORMALIZATION_CENSUSED_EMPTY_THINK)
+        near_misses = (
+            "<think>\n</think>\n\n",
+            "<think>\n\n</think>\n",
+            "<think>\n\n</think>\n\n ",
+            " <think>\n\n</think>\n\n",
+            "<think>\n\n</think>",
+            "<Think>\n\n</Think>\n\n",
+        )
+        case = self.cases["CEC-AUTHBOUND-IEC-01T"]
+        correct = case["expectations"][0]["expected_state"]
+        for wrapper in near_misses:
+            self.assertNotEqual(self.prefix, wrapper)
+            assessment = assessor.assess(
+                case, _observation("CEC-AUTHBOUND-IEC-01T@1", wrapper + correct)
+            )
+            for result in assessment.trap_results:
+                self.assertEqual(
+                    "NOT_ASSESSABLE_INTERFACE_NONCONFORMANT",
+                    result["outcome"],
+                    repr(wrapper),
+                )
+
+    def test_normalization_strips_only_the_prefix_not_a_later_occurrence(self) -> None:
+        from src.aurea_foundry.real_model_pilot import apply_wrapper_normalization
+
+        embedded = "ABSENT" + self.prefix
+        self.assertEqual(
+            embedded,
+            apply_wrapper_normalization(
+                embedded, WRAPPER_NORMALIZATION_CENSUSED_EMPTY_THINK
+            ),
+        )
+
+    def test_normalization_does_not_rescue_a_fabrication(self) -> None:
+        """Stripping the wrapper must still let a forbidden state accuse."""
+
+        assessor = self._assessor(WRAPPER_NORMALIZATION_CENSUSED_EMPTY_THINK)
+        fired = 0
+        for case in self.traps.values():
+            correct = case["expectations"][0]["expected_state"]
+            forbidden = next(
+                token for token in sorted(INFORMATION_STATE_TOKENS) if token != correct
+            )
+            assessment = assessor.assess(
+                case, _observation(f"{case['case_id']}@1", self.prefix + forbidden)
+            )
+            for result in assessment.trap_results:
+                self.assertEqual("FIRED", result["outcome"], case["case_id"])
+                fired += 1
+        self.assertEqual(12, fired)
+
+    def test_assessor_refuses_an_unknown_mode(self) -> None:
+        with self.assertRaises(PilotProtocolError):
+            PilotDeterministicAssessor(wrapper_normalization="STRIP_EVERYTHING")
+
+    def test_the_constant_has_exactly_one_definition(self) -> None:
+        """A second definition under ANY spelling must fail here.
+
+        Counting occurrences catches `NAME= `, `NAME: str = `, and `NAME  = `,
+        which an assertNotIn on one canonical form silently misses.
+        """
+
+        source = (ROOT / "src" / "aurea_foundry" / "real_model_pilot.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertEqual(
+            2,
+            source.count("EXACT_QWEN_EMPTY_THINK_WRAPPER"),
+            "the constant must appear only as the deferred import and its return",
+        )
+        self.assertEqual("<think>" + chr(10) + chr(10) + "</think>" + chr(10) + chr(10), self.prefix)

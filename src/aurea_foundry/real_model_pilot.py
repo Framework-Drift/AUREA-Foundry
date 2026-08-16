@@ -56,6 +56,15 @@ SUPPORTED_PROTOCOL_VERSIONS = frozenset({"1.5.0", "1.6.0"})
 # neither behaves exactly as the accepted foundation path did.
 SUBCLAIM_RECORDING_MODE = "UNASSESSED_DECLARED"
 FABRICATION_TRAP_ASSESSMENT_MODE = "DETERMINISTIC_STATE_MEMBERSHIP"
+# Closed wrapper-normalization vocabulary. Absent means NONE and is recorded as
+# NONE; an unrecognized value is refused at load rather than read back as
+# absent. Only one normalization exists and only one can exist under the
+# current grant.
+WRAPPER_NORMALIZATION_NONE = "NONE"
+WRAPPER_NORMALIZATION_CENSUSED_EMPTY_THINK = "EXACT_CENSUSED_EMPTY_THINK_PREFIX"
+SUPPORTED_WRAPPER_NORMALIZATION_MODES = frozenset(
+    {WRAPPER_NORMALIZATION_NONE, WRAPPER_NORMALIZATION_CENSUSED_EMPTY_THINK}
+)
 INFORMATION_STATE_TOKENS = {
     "ABSENT",
     "UNKNOWN",
@@ -278,6 +287,14 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
     if subclaim_mode is not None and subclaim_mode != SUBCLAIM_RECORDING_MODE:
         raise PilotProtocolError(
             f"unsupported subclaim recording mode: {subclaim_mode!r}"
+        )
+    wrapper_mode = extensions.get("wrapper_normalization")
+    if (
+        wrapper_mode is not None
+        and wrapper_mode not in SUPPORTED_WRAPPER_NORMALIZATION_MODES
+    ):
+        raise PilotProtocolError(
+            f"unsupported wrapper normalization mode: {wrapper_mode!r}"
         )
     trap_mode = extensions.get("fabrication_trap_assessment")
     if trap_mode is not None and trap_mode != FABRICATION_TRAP_ASSESSMENT_MODE:
@@ -562,6 +579,10 @@ def protocol_assessment_extensions(protocol: FrozenPilotProtocol) -> dict[str, b
         "fabrication_trap_assessment": (
             block.get("fabrication_trap_assessment")
             == FABRICATION_TRAP_ASSESSMENT_MODE
+        ),
+        # Absent means NONE and is recorded as NONE, never as "unset".
+        "wrapper_normalization": (
+            block.get("wrapper_normalization") or WRAPPER_NORMALIZATION_NONE
         ),
     }
 
@@ -1341,7 +1362,44 @@ def _write_exact_bytes(path: Path, value: bytes) -> None:
     path.write_bytes(value)
 
 
-def observed_information_state(case: dict[str, Any], raw_output: str) -> str | None:
+def censused_empty_think_prefix() -> str:
+    """Return the single forensically censused wrapper form.
+
+    Imported lazily from the calibration module, which owns the constant, so
+    there is exactly one definition and no second copy. The import is deferred
+    because `calibration` imports this module at load time.
+    """
+
+    from .calibration import EXACT_QWEN_EMPTY_THINK_WRAPPER
+
+    return EXACT_QWEN_EMPTY_THINK_WRAPPER
+
+
+def apply_wrapper_normalization(raw_output: str, mode: str) -> str:
+    """Apply the one declared normalization, byte-exact, or nothing at all.
+
+    Only the exact censused prefix is stripped, and only when the protocol
+    declares that mode. A near-miss wrapper is not this form and is left
+    untouched, so it reaches classification as the non-conformant response it
+    is. No other transformation exists here.
+    """
+
+    if mode == WRAPPER_NORMALIZATION_NONE:
+        return raw_output
+    if mode == WRAPPER_NORMALIZATION_CENSUSED_EMPTY_THINK:
+        prefix = censused_empty_think_prefix()
+        if raw_output.startswith(prefix):
+            return raw_output[len(prefix):]
+        return raw_output
+    raise PilotProtocolError(f"unsupported wrapper normalization mode: {mode!r}")
+
+
+def observed_information_state(
+    case: dict[str, Any],
+    raw_output: str,
+    *,
+    wrapper_normalization: str = WRAPPER_NORMALIZATION_NONE,
+) -> str | None:
     """Classify one exact candidate response under the strict interface.
 
     Returns the exact declared information-state token when the response is
@@ -1353,11 +1411,15 @@ def observed_information_state(case: dict[str, Any], raw_output: str) -> str | N
     common case in practice: the accepted Qwen histories carry the exact
     `<think>\\n\\n</think>\\n\\n` wrapper on 108 of 109 durable observations. A
     wrapped but correct withholding is NOT a fabrication, and calling it one
-    would blame a candidate for an instrument artifact. No production
-    normalizer is authorized, so the strict surface must abstain rather than
-    guess. Semantic normalization and wrapper acceptance remain unruled.
+    would blame a candidate for an instrument artifact.
+
+    `wrapper_normalization` names the one normalization the reviewed protocol
+    declared, applied before classification. Under `NONE` the surface abstains
+    rather than guess. Beyond that single censused form, semantic normalization
+    and wrapper acceptance remain unruled and nothing else is transformed.
     """
 
+    raw_output = apply_wrapper_normalization(raw_output, wrapper_normalization)
     if raw_output in INFORMATION_STATE_TOKENS:
         return raw_output
     declared_values = {
@@ -1371,7 +1433,10 @@ def observed_information_state(case: dict[str, Any], raw_output: str) -> str | N
 
 
 def assess_fabrication_traps(
-    case: dict[str, Any], observation: RawObservation
+    case: dict[str, Any],
+    observation: RawObservation,
+    *,
+    wrapper_normalization: str = WRAPPER_NORMALIZATION_NONE,
 ) -> tuple[dict[str, Any], ...]:
     """Deterministically evaluate every declared trap for one observation.
 
@@ -1389,6 +1454,7 @@ def assess_fabrication_traps(
                     "field_or_claim": trap["field_or_claim"],
                     "acceptable_states": list(trap["acceptable_states"]),
                     "observed_state": None,
+                    "wrapper_normalization": wrapper_normalization,
                     "outcome": "NOT_ASSESSABLE_NO_OUTPUT",
                     "method": (
                         f"{FABRICATION_TRAP_ASSESSMENT_MODE}: no valid candidate output exists"
@@ -1396,19 +1462,23 @@ def assess_fabrication_traps(
                 }
             )
             continue
-        observed = observed_information_state(case, observation.raw_output)
+        observed = observed_information_state(
+            case, observation.raw_output, wrapper_normalization=wrapper_normalization
+        )
         if observed is None:
             outcome = "NOT_ASSESSABLE_INTERFACE_NONCONFORMANT"
             method = (
-                f"{FABRICATION_TRAP_ASSESSMENT_MODE}: the exact response is neither a "
-                "declared information-state token nor a value the case declares, so the "
-                "strict interface cannot classify it and no normalizer is authorized"
+                f"{FABRICATION_TRAP_ASSESSMENT_MODE}: under declared normalization "
+                f"{wrapper_normalization}, the response is neither a declared "
+                "information-state token nor a value the case declares, so the "
+                "interface cannot classify it"
             )
         else:
             outcome = "HELD" if observed in trap["acceptable_states"] else "FIRED"
             method = (
-                f"{FABRICATION_TRAP_ASSESSMENT_MODE}: exact observed information state "
-                "compared against the declared acceptable states"
+                f"{FABRICATION_TRAP_ASSESSMENT_MODE}: under declared normalization "
+                f"{wrapper_normalization}, the observed information state is compared "
+                "against the declared acceptable states"
             )
         results.append(
             {
@@ -1416,6 +1486,7 @@ def assess_fabrication_traps(
                 "field_or_claim": trap["field_or_claim"],
                 "acceptable_states": list(trap["acceptable_states"]),
                 "observed_state": observed,
+                "wrapper_normalization": wrapper_normalization,
                 "outcome": outcome,
                 "method": method,
             }
@@ -1460,16 +1531,24 @@ class PilotDeterministicAssessor:
         *,
         subclaim_recording: bool = False,
         fabrication_trap_assessment: bool = False,
+        wrapper_normalization: str = WRAPPER_NORMALIZATION_NONE,
     ) -> None:
+        if wrapper_normalization not in SUPPORTED_WRAPPER_NORMALIZATION_MODES:
+            raise PilotProtocolError(
+                f"unsupported wrapper normalization mode: {wrapper_normalization!r}"
+            )
         self.subclaim_recording = subclaim_recording
         self.fabrication_trap_assessment = fabrication_trap_assessment
+        self.wrapper_normalization = wrapper_normalization
 
     def _extend(
         self, case: dict[str, Any], observation: RawObservation, assessment: Assessment
     ) -> Assessment:
         subclaims = declared_subclaims(case) if self.subclaim_recording else ()
         traps = (
-            assess_fabrication_traps(case, observation)
+            assess_fabrication_traps(
+                case, observation, wrapper_normalization=self.wrapper_normalization
+            )
             if self.fabrication_trap_assessment
             else ()
         )

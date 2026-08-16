@@ -49,6 +49,7 @@ from .real_model_pilot import (
     condition_attempt_signature,
     condition_by_id,
     PROTOCOL_RELATIVE_PATH,
+    WRAPPER_NORMALIZATION_NONE,
     load_frozen_protocol,
     pilot_execution_id,
     promote_evidence,
@@ -1029,6 +1030,9 @@ def build_condition_experiment_record(
             "execution_source_aggregate_sha256": source_identity.aggregate_sha256,
             "execution_git_head_control": source_identity.git_head,
             "experiment_revision": experiment_revision,
+            "wrapper_normalization": protocol_assessment_extensions(protocol)[
+                "wrapper_normalization"
+            ],
             "no_post_result_tuning": True,
         },
         "started_at": started_at,
@@ -1334,6 +1338,9 @@ class PilotExecutionEngine:
                                 fabrication_trap_assessment=assessment_extensions[
                                     "fabrication_trap_assessment"
                                 ],
+                                wrapper_normalization=assessment_extensions[
+                                    "wrapper_normalization"
+                                ],
                             ),
                             attempt=attempt,
                             output_directory=generated_root,
@@ -1359,6 +1366,16 @@ class PilotExecutionEngine:
                     write_json(generated_root / derivation_ref, execution.derivation_chain)
                     assessment_record: dict[str, Any] = {
                         "observation_id": execution.observation.observation_id,
+                        **(
+                            {
+                                "wrapper_normalization": assessment_extensions[
+                                    "wrapper_normalization"
+                                ]
+                            }
+                            if assessment_extensions["wrapper_normalization"]
+                            != WRAPPER_NORMALIZATION_NONE
+                            else {}
+                        ),
                         "expectation_matched": execution.assessment.expectation_matched,
                         "method": execution.assessment.method,
                         "parsed_output": execution.assessment.parsed_output,

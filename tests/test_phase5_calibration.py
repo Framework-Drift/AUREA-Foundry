@@ -681,12 +681,45 @@ class Phase5CalibrationTests(unittest.TestCase):
         self.assertEqual(before, after)
 
     def test_production_extractor_and_assessor_remain_unmodified_by_diagnostic(self) -> None:
+        """The extractor stays verbatim and the diagnostic stays out of it.
+
+        M5-gamma-2b narrowed this guard deliberately. A production normalizer
+        now exists, but ONLY as a protocol-declared mode applied before trap
+        token classification. What this guard still enforces, and what has not
+        changed, is that the extractor preserves durable response text verbatim
+        and that the post-hoc diagnostic decomposition is not reachable from
+        the production module. The wrapper constant has exactly one definition,
+        in the calibration module; production borrows it rather than copying
+        it, which is why the name now appears here.
+        """
+
         production = (
             REPOSITORY_ROOT / "src" / "aurea_foundry" / "real_model_pilot.py"
         ).read_text(encoding="utf-8")
         self.assertNotIn("decompose_observed_wrapper", production)
-        self.assertNotIn("EXACT_QWEN_EMPTY_THINK_WRAPPER", production)
         self.assertIn("return ExtractedCompletion(content, finish_reason)", production)
+
+        # The constant is borrowed, never redefined. Counting occurrences catches
+        # a second definition under ANY spelling; assertNotIn on one canonical
+        # form would miss "NAME= ", "NAME: str = ", and "NAME  = ".
+        self.assertEqual(
+            2,
+            production.count("EXACT_QWEN_EMPTY_THINK_WRAPPER"),
+            "the wrapper constant must appear only as the deferred import and its return",
+        )
+        self.assertIn("from .calibration import EXACT_QWEN_EMPTY_THINK_WRAPPER", production)
+
+        # Normalization is unreachable unless a protocol declares it.
+        from src.aurea_foundry.real_model_pilot import (
+            WRAPPER_NORMALIZATION_NONE,
+            apply_wrapper_normalization,
+            censused_empty_think_prefix,
+        )
+
+        wrapped = censused_empty_think_prefix() + "ABSENT"
+        self.assertEqual(
+            wrapped, apply_wrapper_normalization(wrapped, WRAPPER_NORMALIZATION_NONE)
+        )
 
 
 if __name__ == "__main__":
