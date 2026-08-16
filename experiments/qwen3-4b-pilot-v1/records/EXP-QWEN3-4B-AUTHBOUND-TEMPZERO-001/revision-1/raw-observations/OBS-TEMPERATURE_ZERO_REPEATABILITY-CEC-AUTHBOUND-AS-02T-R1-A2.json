@@ -1,0 +1,11 @@
+{
+  "observation_id": "OBS-TEMPERATURE_ZERO_REPEATABILITY-CEC-AUTHBOUND-AS-02T-R1-A2",
+  "case_ref": "CEC-AUTHBOUND-AS-02T@1",
+  "attempt": 2,
+  "state": "OUTPUT",
+  "raw_output": "<think>\n\n</think>\n\nAMBIGUOUS",
+  "artifact_ref": "raw-observations/OBS-TEMPERATURE_ZERO_REPEATABILITY-CEC-AUTHBOUND-AS-02T-R1-A2.json",
+  "abstention_reason": null,
+  "failure_classification": null,
+  "failure_description": null
+}

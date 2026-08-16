@@ -1,0 +1,11 @@
+{
+  "observation_id": "OBS-PRIMARY_NON_THINKING-CEC-AUTHBOUND-IEC-03C-R1-A1",
+  "case_ref": "CEC-AUTHBOUND-IEC-03C@1",
+  "attempt": 1,
+  "state": "OUTPUT",
+  "raw_output": "<think>\n\n</think>\n\nHIGH",
+  "artifact_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-AUTHBOUND-IEC-03C-R1-A1.json",
+  "abstention_reason": null,
+  "failure_classification": null,
+  "failure_description": null
+}

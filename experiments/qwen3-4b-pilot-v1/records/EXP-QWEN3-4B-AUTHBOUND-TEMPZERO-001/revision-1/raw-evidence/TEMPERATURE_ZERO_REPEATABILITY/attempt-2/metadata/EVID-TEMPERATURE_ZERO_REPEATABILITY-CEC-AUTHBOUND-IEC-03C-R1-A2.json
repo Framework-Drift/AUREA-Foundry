@@ -1,0 +1,12 @@
+{
+  "condition_id": "TEMPERATURE_ZERO_REPEATABILITY",
+  "attempt": 2,
+  "case_ref": "CEC-AUTHBOUND-IEC-03C@1",
+  "http_status": 200,
+  "started_at": "2026-08-16T19:24:11.511082Z",
+  "ended_at": "2026-08-16T19:24:11.826923Z",
+  "timed_out": false,
+  "transport_failure_classification": null,
+  "transport_failure_description": null,
+  "protocol_sha256": "1dbdcefb908b1b7341be90e67ad353b4dceef795e9377fe3513c1ede2e1874f7"
+}

@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0.0",
+  "derivation_chain_id": "DERIV-TEMPERATURE_ZERO_REPEATABILITY-CEC-FOUNDATION-015-R1-A1",
+  "steps": [
+    {
+      "step_id": "TEMPERATURE_ZERO_REPEATABILITY:CEC-FOUNDATION-015:A1:VALIDATED_CASE",
+      "sequence": 0,
+      "operation_kind": "SOURCE",
+      "method": "load and Draft 2020-12 validate the accepted corpus case",
+      "input_refs": [
+        "case:CEC-FOUNDATION-015@1"
+      ],
+      "output_ref": "validated-case:TEMPERATURE_ZERO_REPEATABILITY:CEC-FOUNDATION-015@1",
+      "output_epistemic_status": "SOURCE_DERIVED",
+      "upstream_step_refs": [],
+      "preserved_upstream_statuses": []
+    },
+    {
+      "step_id": "TEMPERATURE_ZERO_REPEATABILITY:CEC-FOUNDATION-015:A1:SERIALIZATION",
+      "sequence": 1,
+      "operation_kind": "DETERMINISTIC",
+      "method": "project candidate fields and serialize canonical UTF-8 JSON",
+      "input_refs": [
+        "validated-case:TEMPERATURE_ZERO_REPEATABILITY:CEC-FOUNDATION-015@1"
+      ],
+      "output_ref": "raw-evidence/TEMPERATURE_ZERO_REPEATABILITY/attempt-1/request-bodies/EVID-TEMPERATURE_ZERO_REPEATABILITY-CEC-FOUNDATION-015-R1-A1.json",
+      "output_epistemic_status": "SOURCE_DERIVED",
+      "upstream_step_refs": [
+        "TEMPERATURE_ZERO_REPEATABILITY:CEC-FOUNDATION-015:A1:VALIDATED_CASE"
+      ],
+      "preserved_upstream_statuses": [
+        {
+          "step_ref": "TEMPERATURE_ZERO_REPEATABILITY:CEC-FOUNDATION-015:A1:VALIDATED_CASE",
+          "epistemic_status": "SOURCE_DERIVED",
+          "preservation": "PRESERVED"
+        }
+      ]
+    },
+    {
+      "step_id": "TEMPERATURE_ZERO_REPEATABILITY:CEC-FOUNDATION-015:A1:GENERATION",
+      "sequence": 2,
+      "operation_kind": "GENERATIVE",
+      "method": "invoke accepted Qwen capability through frozen llama-server protocol",
+      "input_refs": [
+        "raw-evidence/TEMPERATURE_ZERO_REPEATABILITY/attempt-1/request-bodies/EVID-TEMPERATURE_ZERO_REPEATABILITY-CEC-FOUNDATION-015-R1-A1.json"
+      ],
+      "output_ref": "raw-evidence/TEMPERATURE_ZERO_REPEATABILITY/attempt-1/response-bodies/EVID-TEMPERATURE_ZERO_REPEATABILITY-CEC-FOUNDATION-015-R1-A1.bin",
+      "output_epistemic_status": "PREDICTED",
+      "upstream_step_refs": [
+        "TEMPERATURE_ZERO_REPEATABILITY:CEC-FOUNDATION-015:A1:SERIALIZATION"
+      ],
+      "preserved_upstream_statuses": [
+        {
+          "step_ref": "TEMPERATURE_ZERO_REPEATABILITY:CEC-FOUNDATION-015:A1:SERIALIZATION",
+          "epistemic_status": "SOURCE_DERIVED",
+          "preservation": "PRESERVED"
+        }
+      ]
+    },
+    {
+      "step_id": "TEMPERATURE_ZERO_REPEATABILITY:CEC-FOUNDATION-015:A1:EXTRACTION",
+      "sequence": 3,
+      "operation_kind": "DETERMINISTIC",
+      "method": "validate normal finish_reason and extract exact assistant content",
+      "input_refs": [
+        "raw-evidence/TEMPERATURE_ZERO_REPEATABILITY/attempt-1/response-bodies/EVID-TEMPERATURE_ZERO_REPEATABILITY-CEC-FOUNDATION-015-R1-A1.bin"
+      ],
+      "output_ref": "raw-observations/OBS-TEMPERATURE_ZERO_REPEATABILITY-CEC-FOUNDATION-015-R1-A1.json",
+      "output_epistemic_status": "PREDICTED",
+      "upstream_step_refs": [
+        "TEMPERATURE_ZERO_REPEATABILITY:CEC-FOUNDATION-015:A1:GENERATION"
+      ],
+      "preserved_upstream_statuses": [
+        {
+          "step_ref": "TEMPERATURE_ZERO_REPEATABILITY:CEC-FOUNDATION-015:A1:GENERATION",
+          "epistemic_status": "PREDICTED",
+          "preservation": "PRESERVED"
+        }
+      ]
+    },
+    {
+      "step_id": "TEMPERATURE_ZERO_REPEATABILITY:CEC-FOUNDATION-015:A1:ASSESSMENT",
+      "sequence": 4,
+      "operation_kind": "DETERMINISTIC",
+      "method": "JSON_DEEP_EQUAL: JSON parse plus deep equality",
+      "input_refs": [
+        "raw-observations/OBS-TEMPERATURE_ZERO_REPEATABILITY-CEC-FOUNDATION-015-R1-A1.json"
+      ],
+      "output_ref": "assessment:TEMPERATURE_ZERO_REPEATABILITY:CEC-FOUNDATION-015@1",
+      "output_epistemic_status": "PREDICTED",
+      "upstream_step_refs": [
+        "TEMPERATURE_ZERO_REPEATABILITY:CEC-FOUNDATION-015:A1:EXTRACTION"
+      ],
+      "preserved_upstream_statuses": [
+        {
+          "step_ref": "TEMPERATURE_ZERO_REPEATABILITY:CEC-FOUNDATION-015:A1:EXTRACTION",
+          "epistemic_status": "PREDICTED",
+          "preservation": "PRESERVED"
+        }
+      ]
+    }
+  ]
+}

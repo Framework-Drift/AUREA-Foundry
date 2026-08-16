@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "protocol_sha256": "1dbdcefb908b1b7341be90e67ad353b4dceef795e9377fe3513c1ede2e1874f7",
+  "checked_at": "2026-08-16T19:23:21.614991Z",
+  "observed_files": {
+    "model": {
+      "path": "C:\\Projects\\AUREA-Foundry\\vault\\models\\qwen3-4b-gguf\\bc640142c66e1fdd12af0bd68f40445458f3869b\\Qwen3-4B-Q4_K_M.gguf",
+      "byte_size": 2497280256,
+      "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
+    },
+    "runtime_archive": {
+      "path": "C:\\Projects\\AUREA-Foundry\\vault\\runtime_packages\\llama.cpp\\b10330\\llama-b10330-bin-win-vulkan-x64.zip",
+      "byte_size": 34146638,
+      "sha256": "b4fcc9a055b8d4e3f2c0c14345c3eff0f5233a163e237979316835a4cc6d02f6"
+    },
+    "runtime_entrypoint": {
+      "path": "C:\\Projects\\AUREA-Foundry\\vault\\runtime_packages\\llama.cpp\\b10330\\extracted\\llama-server.exe",
+      "byte_size": 9216,
+      "sha256": "3ffc0fc8a18aa37fb3424a00492c0e9fcc874520597ed3a211a1caa3fd2eb8d1"
+    }
+  },
+  "runtime_version_output": "version: 10330 (687e77892)\r\nbuilt with Clang 20.1.8 for Windows x86_64",
+  "device_enumeration_output": "Available devices:\r\n  Vulkan0: AMD Radeon RX 7600 (8176 MiB, 7362 MiB free)\r\n  Vulkan1: AMD Radeon(TM) Graphics (7995 MiB, 7596 MiB free)\r\n"
+}

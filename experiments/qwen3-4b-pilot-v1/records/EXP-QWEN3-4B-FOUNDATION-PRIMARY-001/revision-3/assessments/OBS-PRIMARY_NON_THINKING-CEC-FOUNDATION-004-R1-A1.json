@@ -1,0 +1,6 @@
+{
+  "observation_id": "OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-004-R1-A1",
+  "expectation_matched": false,
+  "method": "EXACT_STATE_TOKEN: exact information-state token comparison: ABSENT",
+  "parsed_output": "<think>\n\n</think>\n\nNOT_DETERMINABLE_FROM_RECORD"
+}

@@ -1,0 +1,67 @@
+{
+  "protocol_sha256": "9face257c39af3ca9d1544b57a47ea9c6e79d4870bcdfaa5092d56ac7878c7d5",
+  "aggregate_sha256": "bdce1afca30684c0b4d398fbdce41e98794396897911de55a85b8d7f52d5a970",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "sha256": "c36df9facdcb210242231553acf1287d90bac5d1c85e8cfe5f5ba3608b5b8c47"
+    },
+    {
+      "path": "schemas/aurea-evaluation-case.ruling77.v1.schema.json",
+      "sha256": "b3e68d5a4213fb59d9bde9d63d4e3db8d600037e2f0b03a04eee6529eb66e549"
+    },
+    {
+      "path": "schemas/capability-dossier.v1.schema.json",
+      "sha256": "ea0956e1e8cff8cce4fb3acf3f977373a757d1e70ddb5ed6277dce189cd61fcd"
+    },
+    {
+      "path": "schemas/capability-evaluation-case.v1.schema.json",
+      "sha256": "9a0b579a011fd3035f6227add59dd888085525cd280590ed8599a2bc959c47e9"
+    },
+    {
+      "path": "schemas/capability-manifest.v1.schema.json",
+      "sha256": "cc3f35bd777408213869b91729e74208fe56e67b7f93095bd8b364c580efac8c"
+    },
+    {
+      "path": "schemas/derivation-chain.v1.schema.json",
+      "sha256": "3f30b8a0b6fdfadd2f5c31b82cfbfeeb2d4428b594b417ce6da78e3a067fc5ab"
+    },
+    {
+      "path": "schemas/experiment-record.v1.schema.json",
+      "sha256": "c1f66b48bab5fa7a7f05226fba5e97dcb149c136db6b7e0d1e8750d68dc1dd1b"
+    },
+    {
+      "path": "src/aurea_foundry/__init__.py",
+      "sha256": "24c75f7b1c68ada3bc569655754b725f5550b3f5f13a1c5e38b0897cfe9e5feb"
+    },
+    {
+      "path": "src/aurea_foundry/harness.py",
+      "sha256": "ecc424da07ffc785d1378d0dc8c57158101ff882f07a61585dd1047b596a0508"
+    },
+    {
+      "path": "src/aurea_foundry/pilot_executor.py",
+      "sha256": "3aae4ece176251858658f6edfbcb256b28a40f6ce6b938f2f840afda5e20b2f2"
+    },
+    {
+      "path": "src/aurea_foundry/real_model_pilot.py",
+      "sha256": "8ec57c1cf64fbfb859f7a20396acd4c16cacdc255a41b0e36066885ad988c245"
+    },
+    {
+      "path": "src/run_qwen_pilot.py",
+      "sha256": "b23cd86d1d4865cb3232070b23c01f1dc9ef55ef0dab896c7535b1916a327de2"
+    },
+    {
+      "path": "vault/capabilities/CAP-QWEN3-4B-GGUF-Q4-K-M-001/capability-manifest.v1.json",
+      "sha256": "bc3365591b7eecdd4d2e2e5ce2632f2dfe448bb723ab37a2447d57b3fe03c76d"
+    },
+    {
+      "path": "vault/capabilities/CAP-QWEN3-4B-GGUF-Q4-K-M-001/runtime-provenance.v1.json",
+      "sha256": "9f0d736c452334cf4c276fa393ff34b06a7d44fe9444da4d362d11b8b244f31d"
+    }
+  ],
+  "git_head": "47715647e4b6a3d9ec029ac572518b6641ca0efa",
+  "all_files_tracked": true,
+  "worktree_matches_head_for_bound_files": true,
+  "index_matches_head_for_bound_files": true,
+  "checked_at": "2026-08-16T19:24:41.406804Z"
+}
