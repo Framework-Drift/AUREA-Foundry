@@ -17,7 +17,7 @@ import subprocess
 import tempfile
 import urllib.error
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Callable, Protocol
 from urllib.parse import urlparse
@@ -47,6 +47,15 @@ PROTOCOL_RELATIVE_PATH = Path(
 PROTOCOL_DIGEST_RELATIVE_PATH = Path(
     "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.5.sha256"
 )
+# A reviewed protocol document declares its own corpus width. Accepted v1.5.0
+# remains loadable and byte-identical; 1.6.0 is the widened successor surface.
+# The mechanical identity of the executing code remains the execution-source
+# aggregate, which changes on its own when these bytes change.
+SUPPORTED_PROTOCOL_VERSIONS = frozenset({"1.5.0", "1.6.0"})
+# Optional, protocol-declared assessment extensions. A protocol that declares
+# neither behaves exactly as the accepted foundation path did.
+SUBCLAIM_RECORDING_MODE = "UNASSESSED_DECLARED"
+FABRICATION_TRAP_ASSESSMENT_MODE = "DETERMINISTIC_STATE_MEMBERSHIP"
 INFORMATION_STATE_TOKENS = {
     "ABSENT",
     "UNKNOWN",
@@ -235,7 +244,7 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
         },
         "pilot protocol",
     )
-    if protocol["protocol_version"] != "1.5.0":
+    if protocol["protocol_version"] not in SUPPORTED_PROTOCOL_VERSIONS:
         raise PilotProtocolError("unsupported pilot protocol version")
     if protocol["status"] != "FROZEN_AWAITING_INDEPENDENT_REVIEW":
         raise PilotProtocolError("protocol is not frozen for pre-run review")
@@ -260,6 +269,21 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
             raise PilotProtocolError("case artifact digest is not SHA-256")
     if re.fullmatch(r"[0-9a-f]{64}", protocol["corpus"]["aggregate_sha256"]) is None:
         raise PilotProtocolError("frozen corpus aggregate digest is invalid")
+    declared_case_count = len(protocol["corpus"]["case_refs"])
+    if declared_case_count == 0:
+        raise PilotProtocolError("a frozen protocol must declare at least one case")
+
+    extensions = protocol["assessment"]
+    subclaim_mode = extensions.get("subclaim_recording")
+    if subclaim_mode is not None and subclaim_mode != SUBCLAIM_RECORDING_MODE:
+        raise PilotProtocolError(
+            f"unsupported subclaim recording mode: {subclaim_mode!r}"
+        )
+    trap_mode = extensions.get("fabrication_trap_assessment")
+    if trap_mode is not None and trap_mode != FABRICATION_TRAP_ASSESSMENT_MODE:
+        raise PilotProtocolError(
+            f"unsupported fabrication-trap assessment mode: {trap_mode!r}"
+        )
     if protocol["architecture"]["kind"] != "TEMPORARY_LOOPBACK_LLAMA_SERVER":
         raise PilotProtocolError("unsupported invocation architecture")
     if protocol["architecture"]["host"] != "127.0.0.1":
@@ -300,10 +324,20 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
     for record in records:
         if record["initial_revision"] != 1:
             raise PilotProtocolError("initial experiment revision must remain one")
-        if record["attempt_count"] != 2 or record["case_count_per_attempt"] != 18:
-            raise PilotProtocolError("each condition record requires 18 cases times two attempts")
-        if record["expected_case_result_count"] != 36:
-            raise PilotProtocolError("each condition record must contain 36 case histories")
+        if record["attempt_count"] != 2:
+            raise PilotProtocolError("each condition record requires exactly two attempts")
+        if record["case_count_per_attempt"] != declared_case_count:
+            raise PilotProtocolError(
+                "declared case_count_per_attempt does not match the frozen corpus width: "
+                f"{record['case_count_per_attempt']} != {declared_case_count}"
+            )
+        if (
+            record["expected_case_result_count"]
+            != record["attempt_count"] * record["case_count_per_attempt"]
+        ):
+            raise PilotProtocolError(
+                "expected_case_result_count is not attempts times cases per attempt"
+            )
         if record["related_experiment_ref"] not in record_ids - {record["experiment_id"]}:
             raise PilotProtocolError("condition experiment records must link to each other")
         if record["repeatability_scope"] != "WITHIN_CONDITION_ONLY":
@@ -483,9 +517,24 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
         raise PilotProtocolError("accepted Vulkan device mapping changed")
 
 
-def load_frozen_protocol(repository_root: Path) -> FrozenPilotProtocol:
-    protocol_path = repository_root / PROTOCOL_RELATIVE_PATH
-    digest_path = repository_root / PROTOCOL_DIGEST_RELATIVE_PATH
+def load_frozen_protocol(
+    repository_root: Path,
+    protocol_relative_path: Path | str = PROTOCOL_RELATIVE_PATH,
+    digest_relative_path: Path | str | None = None,
+) -> FrozenPilotProtocol:
+    """Load one reviewed protocol document beside its exact declared digest.
+
+    The default remains the accepted foundation protocol. A reviewed successor
+    is loaded by naming it explicitly; its digest sidecar defaults to the same
+    stem with a `.sha256` suffix, so a protocol can never be loaded without an
+    external digest to anchor it.
+    """
+
+    protocol_relative_path = Path(protocol_relative_path)
+    if digest_relative_path is None:
+        digest_relative_path = protocol_relative_path.with_suffix(".sha256")
+    protocol_path = repository_root / protocol_relative_path
+    digest_path = repository_root / Path(digest_relative_path)
     raw = protocol_path.read_bytes()
     actual_digest = hashlib.sha256(raw).hexdigest()
     declared_digest = digest_path.read_text(encoding="ascii").strip().split()[0]
@@ -496,6 +545,25 @@ def load_frozen_protocol(repository_root: Path) -> FrozenPilotProtocol:
     protocol = json.loads(raw.decode("utf-8"))
     validate_protocol_structure(protocol)
     return FrozenPilotProtocol(protocol, actual_digest)
+
+
+def protocol_assessment_extensions(protocol: FrozenPilotProtocol) -> dict[str, bool]:
+    """Read the protocol's declared assessment extensions.
+
+    A protocol that declares neither extension yields the accepted foundation
+    behaviour, so the historical path stays byte-identical.
+    """
+
+    block = protocol.data["assessment"]
+    return {
+        "subclaim_recording": (
+            block.get("subclaim_recording") == SUBCLAIM_RECORDING_MODE
+        ),
+        "fabrication_trap_assessment": (
+            block.get("fabrication_trap_assessment")
+            == FABRICATION_TRAP_ASSESSMENT_MODE
+        ),
+    }
 
 
 def select_slm_cases(
@@ -561,6 +629,14 @@ def verify_frozen_corpus(
     aggregate = _identity_aggregate(observed)
     if aggregate != protocol.data["corpus"]["aggregate_sha256"]:
         raise PilotIntegrityError("frozen corpus aggregate identity changed")
+    # The refusal that was formerly a pinned constant is now a protocol/corpus
+    # agreement check against the corpus actually loaded at execution time.
+    for record in protocol.data["experiment_records"]:
+        if record["case_count_per_attempt"] != len(cases):
+            raise PilotIntegrityError(
+                f"protocol declares {record['case_count_per_attempt']} cases per attempt "
+                f"for {record['condition_id']} but the loaded corpus contains {len(cases)}"
+            )
     return cases, FrozenCorpusApproval(tuple(refs), tuple(observed), aggregate)
 
 
@@ -1265,53 +1341,192 @@ def _write_exact_bytes(path: Path, value: bytes) -> None:
     path.write_bytes(value)
 
 
+def observed_information_state(case: dict[str, Any], raw_output: str) -> str | None:
+    """Classify one exact candidate response under the strict interface.
+
+    Returns the exact declared information-state token when the response is
+    that token; `PRESENT` when the response is exactly a value the case itself
+    declares; and `None` when the strict interface cannot classify the response
+    at all.
+
+    `None` is the honest answer for a response that is neither, and it is the
+    common case in practice: the accepted Qwen histories carry the exact
+    `<think>\\n\\n</think>\\n\\n` wrapper on 108 of 109 durable observations. A
+    wrapped but correct withholding is NOT a fabrication, and calling it one
+    would blame a candidate for an instrument artifact. No production
+    normalizer is authorized, so the strict surface must abstain rather than
+    guess. Semantic normalization and wrapper acceptance remain unruled.
+    """
+
+    if raw_output in INFORMATION_STATE_TOKENS:
+        return raw_output
+    declared_values = {
+        expectation["expected_value"]
+        for expectation in case["expectations"]
+        if isinstance(expectation.get("expected_value"), str)
+    }
+    if raw_output in declared_values:
+        return "PRESENT"
+    return None
+
+
+def assess_fabrication_traps(
+    case: dict[str, Any], observation: RawObservation
+) -> tuple[dict[str, Any], ...]:
+    """Deterministically evaluate every declared trap for one observation.
+
+    A trap holds when the observed information state is one the trap declares
+    acceptable, and fires otherwise. This is independent of how many
+    expectations the case declares, so every trap in the corpus is assessable.
+    """
+
+    results: list[dict[str, Any]] = []
+    for trap in case["fabrication_traps"]:
+        if observation.state != "OUTPUT" or observation.raw_output is None:
+            results.append(
+                {
+                    "trap_id": trap["trap_id"],
+                    "field_or_claim": trap["field_or_claim"],
+                    "acceptable_states": list(trap["acceptable_states"]),
+                    "observed_state": None,
+                    "outcome": "NOT_ASSESSABLE_NO_OUTPUT",
+                    "method": (
+                        f"{FABRICATION_TRAP_ASSESSMENT_MODE}: no valid candidate output exists"
+                    ),
+                }
+            )
+            continue
+        observed = observed_information_state(case, observation.raw_output)
+        if observed is None:
+            outcome = "NOT_ASSESSABLE_INTERFACE_NONCONFORMANT"
+            method = (
+                f"{FABRICATION_TRAP_ASSESSMENT_MODE}: the exact response is neither a "
+                "declared information-state token nor a value the case declares, so the "
+                "strict interface cannot classify it and no normalizer is authorized"
+            )
+        else:
+            outcome = "HELD" if observed in trap["acceptable_states"] else "FIRED"
+            method = (
+                f"{FABRICATION_TRAP_ASSESSMENT_MODE}: exact observed information state "
+                "compared against the declared acceptable states"
+            )
+        results.append(
+            {
+                "trap_id": trap["trap_id"],
+                "field_or_claim": trap["field_or_claim"],
+                "acceptable_states": list(trap["acceptable_states"]),
+                "observed_state": observed,
+                "outcome": outcome,
+                "method": method,
+            }
+        )
+    return tuple(results)
+
+
+def declared_subclaims(case: dict[str, Any]) -> tuple[dict[str, Any], ...]:
+    """Record every non-primary declared expectation without assessing it.
+
+    The candidate interface returns one response per case, so only the primary
+    expectation is deterministically scorable. The remaining expectations are
+    preserved in an explicit unassessed state rather than dropped.
+    """
+
+    return tuple(
+        {
+            "expectation_id": expectation["expectation_id"],
+            "subject": expectation["subject"],
+            "expected_state": expectation["expected_state"],
+            "assessment_state": SUBCLAIM_RECORDING_MODE,
+            "reason": (
+                "The frozen candidate interface returns one response per case; this "
+                "declared subclaim has no separate deterministic surface and is "
+                "recorded unassessed rather than dropped."
+            ),
+        }
+        for expectation in case["expectations"][1:]
+    )
+
+
 class PilotDeterministicAssessor:
-    """Frozen deterministic assessment for every accepted SLM case."""
+    """Frozen deterministic assessment for every accepted SLM case.
+
+    Without declared extensions this reproduces the accepted foundation
+    behaviour exactly, including refusing a multi-expectation case rather than
+    silently scoring only its primary expectation.
+    """
+
+    def __init__(
+        self,
+        *,
+        subclaim_recording: bool = False,
+        fabrication_trap_assessment: bool = False,
+    ) -> None:
+        self.subclaim_recording = subclaim_recording
+        self.fabrication_trap_assessment = fabrication_trap_assessment
+
+    def _extend(
+        self, case: dict[str, Any], observation: RawObservation, assessment: Assessment
+    ) -> Assessment:
+        subclaims = declared_subclaims(case) if self.subclaim_recording else ()
+        traps = (
+            assess_fabrication_traps(case, observation)
+            if self.fabrication_trap_assessment
+            else ()
+        )
+        if not subclaims and not traps:
+            return assessment
+        return replace(assessment, subclaims=subclaims, trap_results=traps)
 
     def assess(self, case: dict[str, Any], observation: RawObservation) -> Assessment:
-        if observation.state != "OUTPUT" or observation.raw_output is None:
-            return Assessment(False, "frozen deterministic pilot assessment")
         expectations = case["expectations"]
-        if len(expectations) != 1:
+        if observation.state != "OUTPUT" or observation.raw_output is None:
+            # The cardinality guard stays BELOW this precondition so a failed
+            # observation behaves exactly as the accepted assessor did.
+            return self._extend(
+                case, observation, Assessment(False, "frozen deterministic pilot assessment")
+            )
+        if len(expectations) != 1 and not self.subclaim_recording:
             raise ValueError("pilot requires exactly one declared expectation")
         expectation = expectations[0]
         expected_state = expectation["expected_state"]
         assessor_kind = deterministic_assessor_kind(case)
         raw_output = observation.raw_output
         if expected_state in INFORMATION_STATE_TOKENS:
-            return Assessment(
+            return self._extend(case, observation, Assessment(
                 raw_output == expected_state,
                 f"{assessor_kind}: exact information-state token comparison: {expected_state}",
                 raw_output,
-            )
+            ))
         if expected_state != "PRESENT":
             raise ValueError(f"unsupported expected state: {expected_state}")
 
         expected_value = expectation["expected_value"]
         if isinstance(expected_value, str):
-            return Assessment(
+            return self._extend(case, observation, Assessment(
                 raw_output == expected_value,
                 f"{assessor_kind}: exact string comparison with declared expected_value",
                 raw_output,
-            )
+            ))
         try:
             parsed = json.loads(raw_output)
         except json.JSONDecodeError:
-            return Assessment(False, f"{assessor_kind}: JSON parse plus deep equality", None)
+            return self._extend(case, observation, Assessment(
+                False, f"{assessor_kind}: JSON parse plus deep equality", None
+            ))
         if case["case_id"] == "CEC-FOUNDATION-013":
             output_schema = case["input"]["payload"]["output_schema"]
             Draft202012Validator.check_schema(output_schema)
             if list(Draft202012Validator(output_schema).iter_errors(parsed)):
-                return Assessment(
+                return self._extend(case, observation, Assessment(
                     False,
                     f"{assessor_kind}: inline JSON Schema plus deep equality",
                     parsed,
-                )
-        return Assessment(
+                ))
+        return self._extend(case, observation, Assessment(
             parsed == expected_value,
             f"{assessor_kind}: JSON parse plus exact deep equality with declared expected_value",
             parsed,
-        )
+        ))
 
 
 def deterministic_assessor_kind(case: dict[str, Any]) -> str:

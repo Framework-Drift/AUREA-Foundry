@@ -32,6 +32,14 @@ def build_argument_parser() -> argparse.ArgumentParser:
         type=_approved_protocol_sha256_argument,
         help="exact lowercase SHA-256 supplied by independent protocol review",
     )
+    parser.add_argument(
+        "--protocol",
+        default=None,
+        help=(
+            "repository-relative path of the reviewed protocol document; "
+            "defaults to the accepted foundation protocol"
+        ),
+    )
     return parser
 
 
@@ -49,6 +57,11 @@ def main() -> int:
         run_id=arguments.run_id,
         experiment_revision=arguments.experiment_revision,
         approved_protocol_sha256=arguments.approved_protocol_sha256,
+        **(
+            {"protocol_relative_path": arguments.protocol}
+            if arguments.protocol is not None
+            else {}
+        ),
     )
     try:
         result = engine.run()

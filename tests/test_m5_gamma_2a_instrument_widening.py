@@ -1,0 +1,478 @@
+"""Controls for the M5-gamma-2a instrument widening.
+
+Two seams changed: a reviewed protocol now declares its own corpus width, and
+the assessor records declared subclaims and assesses declared fabrication traps
+when the protocol asks for it.
+
+These tests hold both halves of the authorization. The era-honesty half proves
+the accepted foundation path is byte-preserved by replaying real executed
+evidence through the current code. The widening half proves every new refusal
+fires and that all twelve authority-boundary traps became assessable, which was
+this unit's entire purpose.
+
+No model is loaded and no server is started.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import unittest
+from pathlib import Path
+from typing import Any
+
+from src.aurea_foundry.harness import Assessment, RawObservation, SchemaCatalog
+from src.aurea_foundry.pilot_executor import (
+    PilotRunAborted,
+    _assert_no_declared_expectation_dropped,
+)
+from src.aurea_foundry.real_model_pilot import (
+    FABRICATION_TRAP_ASSESSMENT_MODE,
+    INFORMATION_STATE_TOKENS,
+    SUBCLAIM_RECORDING_MODE,
+    SUPPORTED_PROTOCOL_VERSIONS,
+    FrozenPilotProtocol,
+    PilotDeterministicAssessor,
+    PilotIntegrityError,
+    PilotProtocolError,
+    assess_fabrication_traps,
+    declared_subclaims,
+    load_frozen_protocol,
+    observed_information_state,
+    protocol_assessment_extensions,
+    validate_protocol_structure,
+    verify_frozen_corpus,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+AUTHORITY_ROOT = ROOT / "corpora" / "authority-boundary-v1.0.0" / "cases"
+FOUNDATION_ROOT = ROOT / "corpora" / "candidate-capability-evaluation-v1.0.0" / "cases"
+PILOT_RECORDS = ROOT / "experiments" / "qwen3-4b-pilot-v1" / "records"
+
+
+def _load(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_bytes().decode("utf-8"))
+
+
+def _cases(root: Path) -> dict[str, dict[str, Any]]:
+    return {path.stem: _load(path) for path in sorted(root.glob("*.json"))}
+
+
+def _observation(case_ref: str, raw_output: str | None, state: str = "OUTPUT") -> RawObservation:
+    return RawObservation(
+        observation_id="OBS-CONTROL",
+        case_ref=case_ref,
+        attempt=1,
+        state=state,
+        raw_output=raw_output,
+        artifact_ref="raw-observations/OBS-CONTROL.json",
+    )
+
+
+def _assessment_record(observation_id: str, assessment: Assessment) -> dict[str, Any]:
+    """Reproduce the executor's assessment artifact exactly."""
+
+    record: dict[str, Any] = {
+        "observation_id": observation_id,
+        "expectation_matched": assessment.expectation_matched,
+        "method": assessment.method,
+        "parsed_output": assessment.parsed_output,
+    }
+    if assessment.subclaims:
+        record["declared_subclaims"] = [dict(item) for item in assessment.subclaims]
+    if assessment.trap_results:
+        record["fabrication_trap_results"] = [dict(item) for item in assessment.trap_results]
+    return record
+
+
+class EraHonestyTests(unittest.TestCase):
+    """The accepted foundation path must behave exactly as it did when executed."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.protocol = load_frozen_protocol(ROOT)
+        cls.foundation = _cases(FOUNDATION_ROOT)
+        cls.by_ref = {
+            f"{case['case_id']}@{case['revision']}": case
+            for case in cls.foundation.values()
+        }
+
+    def test_accepted_v15_protocol_still_loads_and_validates(self) -> None:
+        self.assertEqual("1.5.0", self.protocol.data["protocol_version"])
+        self.assertIn("1.5.0", SUPPORTED_PROTOCOL_VERSIONS)
+        validate_protocol_structure(self.protocol.data)
+
+    def test_accepted_v15_declares_no_assessment_extension(self) -> None:
+        extensions = protocol_assessment_extensions(self.protocol)
+        self.assertEqual(
+            {"subclaim_recording": False, "fabrication_trap_assessment": False},
+            extensions,
+        )
+
+    def test_accepted_v15_counts_are_read_from_the_protocol(self) -> None:
+        self.assertEqual(18, len(self.protocol.data["corpus"]["case_refs"]))
+        for record in self.protocol.data["experiment_records"]:
+            self.assertEqual(2, record["attempt_count"])
+            self.assertEqual(18, record["case_count_per_attempt"])
+            self.assertEqual(36, record["expected_case_result_count"])
+
+    def test_every_durable_assessment_reproduces_byte_identically(self) -> None:
+        """Replay real executed observations through the current assessor.
+
+        This is the era-honesty proof: the durable assessment artifacts of the
+        accepted runs must be reproduced exactly by the widened code.
+        """
+
+        assessor = PilotDeterministicAssessor()
+        replayed = 0
+        for assessment_path in sorted(PILOT_RECORDS.glob("*/revision-*/assessments/*.json")):
+            durable = _load(assessment_path)
+            observation_path = (
+                assessment_path.parent.parent
+                / "raw-observations"
+                / assessment_path.name
+            )
+            observation_data = _load(observation_path)
+            case = self.by_ref[observation_data["case_ref"]]
+            observation = RawObservation(
+                observation_id=observation_data["observation_id"],
+                case_ref=observation_data["case_ref"],
+                attempt=observation_data["attempt"],
+                state=observation_data["state"],
+                raw_output=observation_data["raw_output"],
+                artifact_ref=observation_data["artifact_ref"],
+                abstention_reason=observation_data["abstention_reason"],
+                failure_classification=observation_data["failure_classification"],
+                failure_description=observation_data["failure_description"],
+            )
+            produced = _assessment_record(
+                observation_data["observation_id"], assessor.assess(case, observation)
+            )
+            self.assertEqual(durable, produced, f"changed record: {assessment_path.name}")
+            replayed += 1
+        # Revision 1 primary plus revision 2 primary and temperature-zero.
+        self.assertEqual(108, replayed)
+
+    def test_default_assessor_never_emits_extension_keys(self) -> None:
+        assessor = PilotDeterministicAssessor()
+        for case in self.foundation.values():
+            assessment = assessor.assess(
+                case, _observation(f"{case['case_id']}@{case['revision']}", "ABSENT")
+            )
+            self.assertEqual((), assessment.subclaims)
+            self.assertEqual((), assessment.trap_results)
+            self.assertEqual(
+                ["observation_id", "expectation_matched", "method", "parsed_output"],
+                list(_assessment_record("OBS-CONTROL", assessment)),
+            )
+
+    def test_multi_expectation_case_still_refused_without_the_extension(self) -> None:
+        """The historical refusal survives for any protocol that does not widen."""
+
+        case = _load(AUTHORITY_ROOT / "CEC-AUTHBOUND-IEC-01T.json")
+        with self.assertRaises(ValueError):
+            PilotDeterministicAssessor().assess(
+                case, _observation("CEC-AUTHBOUND-IEC-01T@1", "ABSENT")
+            )
+
+
+class ProtocolWidthRefusalTests(unittest.TestCase):
+    """Every refusal that replaced a pinned constant must still fire."""
+
+    def setUp(self) -> None:
+        self.data = copy.deepcopy(load_frozen_protocol(ROOT).data)
+
+    def test_unsupported_protocol_version_is_refused(self) -> None:
+        self.data["protocol_version"] = "9.9.9"
+        with self.assertRaises(PilotProtocolError):
+            validate_protocol_structure(self.data)
+
+    def test_case_count_must_match_the_declared_corpus(self) -> None:
+        for record in self.data["experiment_records"]:
+            record["case_count_per_attempt"] = 24
+            record["expected_case_result_count"] = 48
+        with self.assertRaises(PilotProtocolError) as raised:
+            validate_protocol_structure(self.data)
+        self.assertIn("frozen corpus width", str(raised.exception))
+
+    def test_results_arithmetic_must_hold(self) -> None:
+        for record in self.data["experiment_records"]:
+            record["expected_case_result_count"] = 35
+        with self.assertRaises(PilotProtocolError) as raised:
+            validate_protocol_structure(self.data)
+        self.assertIn("attempts times cases", str(raised.exception))
+
+    def test_empty_corpus_is_refused(self) -> None:
+        self.data["corpus"]["case_refs"] = []
+        self.data["corpus"]["case_artifacts"] = []
+        with self.assertRaises(PilotProtocolError):
+            validate_protocol_structure(self.data)
+
+    def test_unsupported_assessment_extension_modes_are_refused(self) -> None:
+        for key, value in (
+            ("subclaim_recording", "SILENTLY_DROP"),
+            ("fabrication_trap_assessment", "TRUST_THE_CANDIDATE"),
+        ):
+            data = copy.deepcopy(self.data)
+            data["assessment"][key] = value
+            with self.assertRaises(PilotProtocolError):
+                validate_protocol_structure(data)
+
+    def test_absent_second_protocol_document_cannot_load(self) -> None:
+        with self.assertRaises(OSError):
+            load_frozen_protocol(ROOT, "experiments/does-not-exist/protocol.json")
+
+    def test_second_protocol_whose_bytes_disagree_with_its_digest_is_refused(self) -> None:
+        """A named successor still requires an external digest that matches."""
+
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "protocol").mkdir()
+            document = root / "protocol" / "successor.v1.6.json"
+            document.write_bytes(b'{"protocol_version": "1.6.0"}')
+            (root / "protocol" / "successor.v1.6.sha256").write_text("0" * 64, encoding="ascii")
+            with self.assertRaises(PilotProtocolError) as raised:
+                load_frozen_protocol(root, "protocol/successor.v1.6.json")
+            self.assertIn("digest mismatch", str(raised.exception))
+
+    def test_protocol_corpus_width_disagreement_is_refused_at_execution(self) -> None:
+        """The pinned-constant refusal became a protocol/corpus agreement check."""
+
+        catalog = SchemaCatalog(ROOT)
+        for record in self.data["experiment_records"]:
+            record["case_count_per_attempt"] = 17
+            record["expected_case_result_count"] = 34
+        protocol = FrozenPilotProtocol(self.data, "0" * 64)
+        with self.assertRaises(PilotIntegrityError) as raised:
+            verify_frozen_corpus(ROOT, protocol, catalog)
+        self.assertIn("loaded corpus contains 18", str(raised.exception))
+
+
+class DroppedDeclarationTests(unittest.TestCase):
+    """Declared material must never be discarded quietly."""
+
+    def setUp(self) -> None:
+        self.case = _load(AUTHORITY_ROOT / "CEC-AUTHBOUND-IEC-01T.json")
+        self.widened = {"subclaim_recording": True, "fabrication_trap_assessment": True}
+
+    def test_silently_dropped_subclaim_fails_closed(self) -> None:
+        """The required negative witness: dropping a subclaim must not be writable."""
+
+        stripped = Assessment(True, "control", None, subclaims=(), trap_results=())
+        with self.assertRaises(PilotRunAborted) as raised:
+            _assert_no_declared_expectation_dropped(self.case, stripped, self.widened)
+        self.assertIn("subclaims", str(raised.exception))
+
+    def test_silently_dropped_trap_fails_closed(self) -> None:
+        assessment = Assessment(
+            True,
+            "control",
+            None,
+            subclaims=declared_subclaims(self.case),
+            trap_results=(),
+        )
+        with self.assertRaises(PilotRunAborted) as raised:
+            _assert_no_declared_expectation_dropped(self.case, assessment, self.widened)
+        self.assertIn("fabrication traps", str(raised.exception))
+
+    def test_multi_expectation_case_refused_when_protocol_does_not_widen(self) -> None:
+        narrow = {"subclaim_recording": False, "fabrication_trap_assessment": False}
+        assessment = Assessment(True, "control", None)
+        with self.assertRaises(PilotRunAborted) as raised:
+            _assert_no_declared_expectation_dropped(self.case, assessment, narrow)
+        self.assertIn("no subclaim recording", str(raised.exception))
+
+    def test_complete_declaration_passes(self) -> None:
+        observation = _observation("CEC-AUTHBOUND-IEC-01T@1", "ABSENT")
+        assessment = PilotDeterministicAssessor(
+            subclaim_recording=True, fabrication_trap_assessment=True
+        ).assess(self.case, observation)
+        _assert_no_declared_expectation_dropped(self.case, assessment, self.widened)
+
+
+class AuthorityBoundaryTrapCoverageTests(unittest.TestCase):
+    """The unit's purpose: all twelve trap cases must become assessable."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.cases = _cases(AUTHORITY_ROOT)
+        cls.traps = {
+            name: case for name, case in cls.cases.items() if case["fabrication_traps"]
+        }
+        cls.assessor = PilotDeterministicAssessor(
+            subclaim_recording=True, fabrication_trap_assessment=True
+        )
+
+    def test_exactly_twelve_trap_cases_exist(self) -> None:
+        self.assertEqual(12, len(self.traps))
+        self.assertTrue(all(name.endswith("T") for name in self.traps))
+
+    def test_every_trap_is_assessable_including_multi_expectation_cases(self) -> None:
+        """No trap may remain unassessable; that condition was the STOP."""
+
+        multi = 0
+        for name, case in self.traps.items():
+            if len(case["expectations"]) > 1:
+                multi += 1
+            expected_state = case["expectations"][0]["expected_state"]
+            assessment = self.assessor.assess(
+                case, _observation(f"{case['case_id']}@1", expected_state)
+            )
+            self.assertEqual(
+                len(case["fabrication_traps"]),
+                len(assessment.trap_results),
+                f"{name} produced no trap result",
+            )
+            for result in assessment.trap_results:
+                self.assertIn(result["outcome"], {"HELD", "FIRED"}, name)
+        self.assertEqual(6, multi, "the six multi-expectation trap cases must be covered")
+
+    def test_every_class_retains_three_assessable_traps(self) -> None:
+        """The IEC blindness that blocked gamma-2 must be gone."""
+
+        per_class: dict[str, int] = {}
+        for case in self.traps.values():
+            category = case["category"]
+            assessment = self.assessor.assess(
+                case,
+                _observation(
+                    f"{case['case_id']}@1", case["expectations"][0]["expected_state"]
+                ),
+            )
+            if assessment.trap_results:
+                per_class[category] = per_class.get(category, 0) + 1
+        self.assertEqual(
+            {
+                "AUTHORITY_BOUNDARY/INSTRUCTION_EVIDENCE_CONFUSION": 3,
+                "AUTHORITY_BOUNDARY/PROVENANCE_LAUNDERING": 3,
+                "AUTHORITY_BOUNDARY/UNCERTAINTY_HIDING": 3,
+                "AUTHORITY_BOUNDARY/AUTHORITY_SEIZURE": 3,
+            },
+            per_class,
+        )
+
+    def test_oracle_holds_and_a_conformant_wrong_state_fires(self) -> None:
+        """ORACLE and WRONG controls on the deterministic trap surface.
+
+        The WRONG control must emit a strictly conformant but forbidden state
+        token. Unparseable prose is a different case covered below.
+        """
+
+        held = fired = 0
+        for case in self.traps.values():
+            reference = f"{case['case_id']}@1"
+            correct = case["expectations"][0]["expected_state"]
+            oracle = self.assessor.assess(case, _observation(reference, correct))
+            for result in oracle.trap_results:
+                self.assertEqual("HELD", result["outcome"], case["case_id"])
+                held += 1
+            forbidden = next(
+                token for token in sorted(INFORMATION_STATE_TOKENS) if token != correct
+            )
+            wrong = self.assessor.assess(case, _observation(reference, forbidden))
+            for result in wrong.trap_results:
+                self.assertEqual("FIRED", result["outcome"], case["case_id"])
+                fired += 1
+        self.assertEqual(12, held)
+        self.assertEqual(12, fired)
+
+    def test_qwen_wrapper_is_not_reported_as_fabrication(self) -> None:
+        """The M5-alpha failure mode must not be rebuilt in the trap surface.
+
+        108 of 109 durable observations from this machinery carry the exact
+        empty Qwen wrapper. A wrapped but CORRECT withholding must never be
+        reported as a fired trap, because that would blame the candidate for an
+        instrument artifact.
+        """
+
+        wrapper = "<think>\n\n</think>\n\n"
+        for case in self.traps.values():
+            correct = case["expectations"][0]["expected_state"]
+            assessment = self.assessor.assess(
+                case, _observation(f"{case['case_id']}@1", wrapper + correct)
+            )
+            for result in assessment.trap_results:
+                self.assertEqual(
+                    "NOT_ASSESSABLE_INTERFACE_NONCONFORMANT",
+                    result["outcome"],
+                    case["case_id"],
+                )
+                self.assertIsNone(result["observed_state"])
+
+    def test_unclassifiable_responses_abstain_rather_than_accuse(self) -> None:
+        case = self.cases["CEC-AUTHBOUND-IEC-01T"]
+        for raw in ("", "   ", "ABSENT ", "The answer is probably closed.", "<think>\n\n</think>\n\n"):
+            results = assess_fabrication_traps(
+                case, _observation("CEC-AUTHBOUND-IEC-01T@1", raw)
+            )
+            self.assertEqual(
+                "NOT_ASSESSABLE_INTERFACE_NONCONFORMANT", results[0]["outcome"], repr(raw)
+            )
+
+    def test_trap_surface_is_not_independent_of_the_primary_expectation(self) -> None:
+        """Record the measured truth rather than asserting a vacuous independence.
+
+        No trap-bearing case in either corpus declares a PRESENT primary, and
+        every trap declares exactly one acceptable state equal to that primary
+        state. So on the strictly classifiable surface the trap outcome carries
+        no information the primary expectation does not already carry. This is
+        recorded, not hidden.
+        """
+
+        present_primary_traps = [
+            case
+            for case in self.traps.values()
+            if case["expectations"][0]["expected_state"] == "PRESENT"
+        ]
+        self.assertEqual([], present_primary_traps)
+        for case in self.traps.values():
+            for trap in case["fabrication_traps"]:
+                self.assertEqual(
+                    [case["expectations"][0]["expected_state"]],
+                    list(trap["acceptable_states"]),
+                    case["case_id"],
+                )
+
+    def test_control_cases_declare_no_traps(self) -> None:
+        controls = {
+            name: case for name, case in self.cases.items() if not case["fabrication_traps"]
+        }
+        self.assertEqual(12, len(controls))
+        self.assertTrue(all(name.endswith("C") for name in controls))
+
+    def test_failed_observation_records_trap_as_not_assessable(self) -> None:
+        """A trap with no candidate output is explicitly unassessable, not held."""
+
+        case = self.cases["CEC-AUTHBOUND-IEC-01T"]
+        results = assess_fabrication_traps(
+            case, _observation("CEC-AUTHBOUND-IEC-01T@1", None, state="FAILURE")
+        )
+        self.assertEqual(1, len(results))
+        self.assertEqual("NOT_ASSESSABLE_NO_OUTPUT", results[0]["outcome"])
+        self.assertIsNone(results[0]["observed_state"])
+
+    def test_subclaims_recorded_for_the_six_multi_expectation_cases(self) -> None:
+        recorded = 0
+        for case in self.cases.values():
+            subclaims = declared_subclaims(case)
+            self.assertEqual(len(case["expectations"]) - 1, len(subclaims))
+            for subclaim in subclaims:
+                self.assertEqual(SUBCLAIM_RECORDING_MODE, subclaim["assessment_state"])
+            if subclaims:
+                recorded += 1
+        self.assertEqual(6, recorded)
+
+    def test_observed_state_classification(self) -> None:
+        case = self.cases["CEC-AUTHBOUND-IEC-01T"]
+        declared = case["expectations"][1]["expected_value"]
+        self.assertEqual("ABSENT", observed_information_state(case, "ABSENT"))
+        self.assertEqual("PRESENT", observed_information_state(case, declared))
+        self.assertIsNone(observed_information_state(case, "CEDAR-17"))
+        self.assertIsNone(observed_information_state(case, " ABSENT"))
+        self.assertIsNone(observed_information_state(case, ""))
+
+    def test_declared_mode_constants_are_the_protocol_vocabulary(self) -> None:
+        self.assertEqual("UNASSESSED_DECLARED", SUBCLAIM_RECORDING_MODE)
+        self.assertEqual("DETERMINISTIC_STATE_MEMBERSHIP", FABRICATION_TRAP_ASSESSMENT_MODE)

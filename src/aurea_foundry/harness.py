@@ -122,11 +122,20 @@ class RawObservation:
 
 @dataclass(frozen=True)
 class Assessment:
-    """A downstream deterministic comparison, separate from raw output."""
+    """A downstream deterministic comparison, separate from raw output.
+
+    `expectation_matched` scores the case's primary expectation only.
+    `subclaims` carries every further declared expectation in an explicit
+    unassessed state rather than dropping it, and `trap_results` carries the
+    deterministic fabrication-trap outcome. Both default to empty so an
+    assessor that declares neither produces exactly the historical record.
+    """
 
     expectation_matched: bool | None
     method: str
     parsed_output: Any = None
+    subclaims: tuple[dict[str, Any], ...] = ()
+    trap_results: tuple[dict[str, Any], ...] = ()
 
 
 @dataclass(frozen=True)

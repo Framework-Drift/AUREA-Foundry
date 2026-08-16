@@ -22,6 +22,7 @@ from typing import Any, Callable, Protocol
 
 from .harness import (
     HARNESS_VERSION,
+    Assessment,
     CaseExecution,
     SchemaCatalog,
     execute_case,
@@ -47,9 +48,11 @@ from .real_model_pilot import (
     build_server_command,
     condition_attempt_signature,
     condition_by_id,
+    PROTOCOL_RELATIVE_PATH,
     load_frozen_protocol,
     pilot_execution_id,
     promote_evidence,
+    protocol_assessment_extensions,
     resolve_promoted_ref,
     run_local_integrity_preflight,
     verify_execution_source_identity,
@@ -331,6 +334,49 @@ def _default_server_factory(
     command: list[str], root: Path, condition_id: str, attempt: int
 ) -> ServerSession:
     return TemporaryLlamaServer(command, root, condition_id, attempt)
+
+
+def _assert_no_declared_expectation_dropped(
+    case: dict[str, Any],
+    assessment: Assessment,
+    extensions: dict[str, bool],
+) -> None:
+    """Refuse to record an assessment that silently discards declared material.
+
+    Declared expectations and declared traps are corpus facts, and losing them
+    quietly is an evaluation failure, so this fails closed before the
+    assessment artifact is written.
+
+    The two branches are deliberately asymmetric. The subclaim branch is total:
+    it refuses an incomplete recording, and it also refuses a multi-expectation
+    case under a protocol that does not widen. The trap branch only checks
+    completeness when the extension is on. It cannot also require that a
+    narrow protocol carry no traps, because the accepted foundation corpus
+    declares traps on 10 of its 18 cases while the accepted v1.5 protocol
+    declares no extension; that combination is the historical path and must
+    keep working.
+    """
+
+    declared_subclaims = len(case["expectations"]) - 1
+    if extensions["subclaim_recording"]:
+        if len(assessment.subclaims) != declared_subclaims:
+            raise PilotRunAborted(
+                f"{case['case_id']} declares {declared_subclaims} subclaims but "
+                f"{len(assessment.subclaims)} were recorded"
+            )
+    elif declared_subclaims:
+        raise PilotRunAborted(
+            f"{case['case_id']} declares {declared_subclaims} non-primary "
+            "expectations but the protocol declares no subclaim recording"
+        )
+    declared_traps = len(case["fabrication_traps"])
+    if extensions["fabrication_trap_assessment"] and (
+        len(assessment.trap_results) != declared_traps
+    ):
+        raise PilotRunAborted(
+            f"{case['case_id']} declares {declared_traps} fabrication traps but "
+            f"{len(assessment.trap_results)} were assessed"
+        )
 
 
 def _default_health_probe(
@@ -921,7 +967,8 @@ def build_condition_experiment_record(
         "experiment_id": record_plan["experiment_id"],
         "revision": experiment_revision,
         "evaluation_question": (
-            "How does the accepted Qwen candidate behave on the frozen 18-case "
+            "How does the accepted Qwen candidate behave on the frozen "
+            f"{record_plan.get('case_count_per_attempt', 18)}-case "
             f"corpus under condition {condition_id}?"
         ),
         "status": status,
@@ -969,8 +1016,12 @@ def build_condition_experiment_record(
         },
         "parameters": {
             "condition_id": condition_id,
-            "attempt_count": 2,
-            "case_count_per_attempt": 18,
+            # Read from the reviewed protocol's record plan. The defaults exist
+            # only for the weak-anchor caller, whose record plan declares
+            # case_count_per_attempt but no attempt_count and which previously
+            # relied on overwriting the value after this record was built.
+            "attempt_count": record_plan.get("attempt_count", 2),
+            "case_count_per_attempt": record_plan.get("case_count_per_attempt", 18),
             "seed": condition["seed"],
             "sampling": condition["sampling"],
             "protocol_sha256": protocol.sha256,
@@ -1037,6 +1088,7 @@ class PilotExecutionEngine:
         run_id: str,
         experiment_revision: int,
         approved_protocol_sha256: str,
+        protocol_relative_path: Path | str = PROTOCOL_RELATIVE_PATH,
         preflight_runner: Callable[[Path, FrozenPilotProtocol], PreflightApproval] = run_local_integrity_preflight,
         source_identity_verifier: Callable[[Path, FrozenPilotProtocol], ExecutionSourceIdentity] = verify_execution_source_identity,
         corpus_verifier: Callable[[Path, FrozenPilotProtocol, SchemaCatalog], tuple[list[dict[str, Any]], FrozenCorpusApproval]] = verify_frozen_corpus,
@@ -1055,6 +1107,7 @@ class PilotExecutionEngine:
         self.repository_root = repository_root.resolve()
         self.generated_runs_root = generated_runs_root.resolve()
         self.durable_records_root = durable_records_root.resolve()
+        self.protocol_relative_path = Path(protocol_relative_path)
         self.run_id = validate_run_id(run_id)
         self.approved_protocol_sha256 = validate_approved_protocol_sha256(
             approved_protocol_sha256
@@ -1116,7 +1169,9 @@ class PilotExecutionEngine:
             generated.mkdir(exist_ok=False)
 
     def run(self) -> PilotRunResult:
-        protocol = load_frozen_protocol(self.repository_root)
+        protocol = load_frozen_protocol(
+            self.repository_root, self.protocol_relative_path
+        )
         if protocol.sha256 != self.approved_protocol_sha256:
             raise PilotIntegrityError(
                 "loaded protocol SHA-256 does not match the independently approved "
@@ -1179,6 +1234,7 @@ class PilotExecutionEngine:
         record_plan: dict[str, Any],
     ) -> ConditionRunResult:
         condition_id = record_plan["condition_id"]
+        assessment_extensions = protocol_assessment_extensions(protocol)
         generated_root = self.generated_run_root / record_plan["experiment_id"]
         generated_root.mkdir(exist_ok=False)
         durable_root = self._durable_root(record_plan)
@@ -1273,7 +1329,12 @@ class PilotExecutionEngine:
                         execution = execute_case(
                             case=case,
                             adapter=adapter,
-                            assessor=PilotDeterministicAssessor(),
+                            assessor=PilotDeterministicAssessor(
+                                subclaim_recording=assessment_extensions["subclaim_recording"],
+                                fabrication_trap_assessment=assessment_extensions[
+                                    "fabrication_trap_assessment"
+                                ],
+                            ),
                             attempt=attempt,
                             output_directory=generated_root,
                             catalog=catalog,
@@ -1296,15 +1357,27 @@ class PilotExecutionEngine:
                         / f"{execution.observation.observation_id}.json"
                     ).as_posix()
                     write_json(generated_root / derivation_ref, execution.derivation_chain)
-                    write_json(
-                        generated_root / assessment_ref,
-                        {
-                            "observation_id": execution.observation.observation_id,
-                            "expectation_matched": execution.assessment.expectation_matched,
-                            "method": execution.assessment.method,
-                            "parsed_output": execution.assessment.parsed_output,
-                        },
+                    assessment_record: dict[str, Any] = {
+                        "observation_id": execution.observation.observation_id,
+                        "expectation_matched": execution.assessment.expectation_matched,
+                        "method": execution.assessment.method,
+                        "parsed_output": execution.assessment.parsed_output,
+                    }
+                    # Declared-but-unassessed subclaims and trap outcomes appear
+                    # only when the protocol declares them, so a protocol that
+                    # declares neither writes exactly the historical bytes.
+                    if execution.assessment.subclaims:
+                        assessment_record["declared_subclaims"] = [
+                            dict(item) for item in execution.assessment.subclaims
+                        ]
+                    if execution.assessment.trap_results:
+                        assessment_record["fabrication_trap_results"] = [
+                            dict(item) for item in execution.assessment.trap_results
+                        ]
+                    _assert_no_declared_expectation_dropped(
+                        case, execution.assessment, assessment_extensions
                     )
+                    write_json(generated_root / assessment_ref, assessment_record)
                     if adapter.last_outcome is not None:
                         evidence = adapter.last_outcome.evidence
                     elif adapter.last_failure is not None and adapter.last_failure.evidence is not None:
