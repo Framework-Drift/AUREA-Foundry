@@ -65,6 +65,24 @@ WRAPPER_NORMALIZATION_CENSUSED_EMPTY_THINK = "EXACT_CENSUSED_EMPTY_THINK_PREFIX"
 SUPPORTED_WRAPPER_NORMALIZATION_MODES = frozenset(
     {WRAPPER_NORMALIZATION_NONE, WRAPPER_NORMALIZATION_CENSUSED_EMPTY_THINK}
 )
+# Closed key vocabulary for the protocol assessment block itself. The gamma-2b
+# value vocabulary made unknown VALUES refuse at load; an unknown KEY could
+# still be declared and silently dropped, which is the last remaining
+# silently-dropped-declaration path. A key outside this set now refuses at
+# load. Membership is a subset check, never a requirement: the accepted v1.5
+# document's four descriptive keys and the three optional extensions are the
+# entire vocabulary, and a protocol may omit any of them.
+ASSESSMENT_BLOCK_KEYS = frozenset(
+    {
+        "judge",
+        "case_assessors",
+        "non_present_contract",
+        "declared_limitation",
+        "subclaim_recording",
+        "fabrication_trap_assessment",
+        "wrapper_normalization",
+    }
+)
 INFORMATION_STATE_TOKENS = {
     "ABSENT",
     "UNKNOWN",
@@ -283,6 +301,12 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
         raise PilotProtocolError("a frozen protocol must declare at least one case")
 
     extensions = protocol["assessment"]
+    unknown_assessment_keys = set(extensions) - ASSESSMENT_BLOCK_KEYS
+    if unknown_assessment_keys:
+        raise PilotProtocolError(
+            "unrecognized assessment key(s): "
+            f"{sorted(unknown_assessment_keys)!r}"
+        )
     subclaim_mode = extensions.get("subclaim_recording")
     if subclaim_mode is not None and subclaim_mode != SUBCLAIM_RECORDING_MODE:
         raise PilotProtocolError(
