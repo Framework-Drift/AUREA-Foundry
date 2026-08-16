@@ -71,11 +71,25 @@ def _observation(case_ref: str, raw_output: str | None, state: str = "OUTPUT") -
     )
 
 
-def _assessment_record(observation_id: str, assessment: Assessment) -> dict[str, Any]:
-    """Reproduce the executor's assessment artifact exactly."""
+def _assessment_record(
+    observation_id: str,
+    assessment: Assessment,
+    wrapper_normalization: str = "NONE",
+) -> dict[str, Any]:
+    """Reproduce the executor's assessment artifact exactly.
+
+    Key order and conditional presence must match `pilot_executor`: the
+    declared profile appears immediately after the observation id and only
+    when it is not NONE.
+    """
 
     record: dict[str, Any] = {
         "observation_id": observation_id,
+        **(
+            {"wrapper_normalization": wrapper_normalization}
+            if wrapper_normalization != "NONE"
+            else {}
+        ),
         "expectation_matched": assessment.expectation_matched,
         "method": assessment.method,
         "parsed_output": assessment.parsed_output,
@@ -90,6 +104,26 @@ def _assessment_record(observation_id: str, assessment: Assessment) -> dict[str,
 class EraHonestyTests(unittest.TestCase):
     """The accepted foundation path must behave exactly as it did when executed."""
 
+    #: Each reviewed protocol declares its own corpus root and its own
+    #: assessment extensions. A replay must resolve an experiment's case refs
+    #: against the corpus THAT experiment's protocol declared, and re-run the
+    #: assessor configured as THAT protocol configured it. Hardcoding the
+    #: foundation corpus is what broke when the AUTHBOUND records landed.
+    EXPERIMENT_PROTOCOLS = {
+        "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001": (
+            "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.6.json"
+        ),
+        "EXP-QWEN3-4B-FOUNDATION-TEMPZERO-001": (
+            "experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.6.json"
+        ),
+        "EXP-QWEN3-4B-AUTHBOUND-PRIMARY-001": (
+            "experiments/qwen3-4b-authority-boundary-v1/protocol/pilot-protocol.v1.6.json"
+        ),
+        "EXP-QWEN3-4B-AUTHBOUND-TEMPZERO-001": (
+            "experiments/qwen3-4b-authority-boundary-v1/protocol/pilot-protocol.v1.6.json"
+        ),
+    }
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.protocol = load_frozen_protocol(ROOT)
@@ -98,6 +132,53 @@ class EraHonestyTests(unittest.TestCase):
             f"{case['case_id']}@{case['revision']}": case
             for case in cls.foundation.values()
         }
+        cls.per_experiment = {}
+        for experiment_id, relative in cls.EXPERIMENT_PROTOCOLS.items():
+            protocol = load_frozen_protocol(ROOT, relative)
+            corpus_root = ROOT / protocol.data["corpus"]["root"]
+            cases = {
+                f"{case['case_id']}@{case['revision']}": case
+                for case in _cases(corpus_root).values()
+            }
+            extensions = protocol_assessment_extensions(protocol)
+            cls.per_experiment[experiment_id] = (
+                cases,
+                extensions["wrapper_normalization"],
+                PilotDeterministicAssessor(
+                    subclaim_recording=extensions["subclaim_recording"],
+                    fabrication_trap_assessment=extensions["fabrication_trap_assessment"],
+                    wrapper_normalization=extensions["wrapper_normalization"],
+                ),
+            )
+
+    @classmethod
+    def _replay(cls, assessment_path: Path) -> tuple[dict, dict]:
+        """Reproduce one durable assessment artifact from its raw observation."""
+
+        durable = _load(assessment_path)
+        observation_data = _load(
+            assessment_path.parent.parent / "raw-observations" / assessment_path.name
+        )
+        experiment_id = assessment_path.parent.parent.parent.name
+        cases, wrapper_normalization, assessor = cls.per_experiment[experiment_id]
+        observation = RawObservation(
+            observation_id=observation_data["observation_id"],
+            case_ref=observation_data["case_ref"],
+            attempt=observation_data["attempt"],
+            state=observation_data["state"],
+            raw_output=observation_data["raw_output"],
+            artifact_ref=observation_data["artifact_ref"],
+            abstention_reason=observation_data["abstention_reason"],
+            failure_classification=observation_data["failure_classification"],
+            failure_description=observation_data["failure_description"],
+        )
+        case = cases[observation_data["case_ref"]]
+        produced = _assessment_record(
+            observation_data["observation_id"],
+            assessor.assess(case, observation),
+            wrapper_normalization,
+        )
+        return durable, produced
 
     def test_accepted_v15_protocol_still_loads_and_validates(self) -> None:
         self.assertEqual("1.5.0", self.protocol.data["protocol_version"])
@@ -129,35 +210,68 @@ class EraHonestyTests(unittest.TestCase):
         accepted runs must be reproduced exactly by the widened code.
         """
 
-        assessor = PilotDeterministicAssessor()
         replayed = 0
+        per_experiment = {}
         for assessment_path in sorted(PILOT_RECORDS.glob("*/revision-*/assessments/*.json")):
-            durable = _load(assessment_path)
-            observation_path = (
-                assessment_path.parent.parent
-                / "raw-observations"
-                / assessment_path.name
-            )
-            observation_data = _load(observation_path)
-            case = self.by_ref[observation_data["case_ref"]]
-            observation = RawObservation(
-                observation_id=observation_data["observation_id"],
-                case_ref=observation_data["case_ref"],
-                attempt=observation_data["attempt"],
-                state=observation_data["state"],
-                raw_output=observation_data["raw_output"],
-                artifact_ref=observation_data["artifact_ref"],
-                abstention_reason=observation_data["abstention_reason"],
-                failure_classification=observation_data["failure_classification"],
-                failure_description=observation_data["failure_description"],
-            )
-            produced = _assessment_record(
-                observation_data["observation_id"], assessor.assess(case, observation)
-            )
+            durable, produced = self._replay(assessment_path)
             self.assertEqual(durable, produced, f"changed record: {assessment_path.name}")
             replayed += 1
-        # Revision 1 primary plus revision 2 primary and temperature-zero.
-        self.assertEqual(108, replayed)
+            experiment_id = assessment_path.parent.parent.parent.name
+            per_experiment[experiment_id] = per_experiment.get(experiment_id, 0) + 1
+
+        # The property EXTENDS over the AUTHBOUND artifacts rather than
+        # exempting them. Foundation: revision 1 primary, revision 2 primary and
+        # temperature-zero (108 accepted), plus revision 3 both conditions (72).
+        # AUTHBOUND: two conditions x two attempts x 24 cases (96).
+        self.assertEqual(
+            {
+                "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001": 108,
+                "EXP-QWEN3-4B-FOUNDATION-TEMPZERO-001": 72,
+                "EXP-QWEN3-4B-AUTHBOUND-PRIMARY-001": 48,
+                "EXP-QWEN3-4B-AUTHBOUND-TEMPZERO-001": 48,
+            },
+            per_experiment,
+        )
+        self.assertEqual(276, replayed)
+
+    def test_the_accepted_108_remain_covered_by_name(self) -> None:
+        """The original accepted surface keeps its own explicit assertion.
+
+        Extending coverage must not dilute the property the 108 durable
+        artifacts of the accepted runs carried before AUTHBOUND existed.
+        """
+
+        accepted = [
+            path
+            for path in sorted(PILOT_RECORDS.glob("*/revision-*/assessments/*.json"))
+            if "FOUNDATION" in path.parent.parent.parent.name
+            and path.parent.parent.name in {"revision-1", "revision-2"}
+        ]
+        self.assertEqual(108, len(accepted))
+        for assessment_path in accepted:
+            durable, produced = self._replay(assessment_path)
+            self.assertEqual(durable, produced, assessment_path.name)
+
+    def test_a_mutated_durable_byte_is_caught_on_both_corpora(self) -> None:
+        """FIRES-CONTROL: the byte-identity property must be able to fail.
+
+        One mutated field in a durable artifact from EACH corpus must be
+        detected, so the extended coverage is not silently vacuous on either.
+        """
+
+        for experiment_id in (
+            "EXP-QWEN3-4B-FOUNDATION-PRIMARY-001",
+            "EXP-QWEN3-4B-AUTHBOUND-PRIMARY-001",
+        ):
+            paths = sorted(
+                (PILOT_RECORDS / experiment_id).glob("revision-*/assessments/*.json")
+            )
+            self.assertTrue(paths, experiment_id)
+            durable, produced = self._replay(paths[0])
+            self.assertEqual(durable, produced, experiment_id)
+            mutated = dict(durable)
+            mutated["method"] = mutated["method"] + " MUTATED"
+            self.assertNotEqual(mutated, produced, experiment_id)
 
     def test_default_assessor_never_emits_extension_keys(self) -> None:
         assessor = PilotDeterministicAssessor()
