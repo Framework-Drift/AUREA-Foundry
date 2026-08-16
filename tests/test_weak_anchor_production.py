@@ -289,17 +289,61 @@ class WeakAnchorProductionTests(unittest.TestCase):
             hashlib.sha256(v11.read_bytes()).hexdigest(),
         )
 
-    def test_production_protocol_regenerates_byte_identically(self) -> None:
+    def test_production_protocol_regenerates_byte_identically_apart_from_era_pins(self) -> None:
+        """Byte-exact regeneration, with only the era-bound source pins restored.
+
+        M5-gamma-2a changed three modules this protocol pins by exact SHA-256,
+        and v1.2 is deliberately NOT re-frozen: its pins bound their era. So the
+        generator must still reproduce the committed document BYTE FOR BYTE once
+        those four values are substituted back. Keeping the comparison at the
+        byte level preserves coverage of the generator's serialization - key
+        order, indent, separators, and encoding - which a parsed comparison
+        would silently lose.
+        """
+
         from src.freeze_weak_anchor_production_protocol_v1_2 import build_protocol
 
-        regenerated = (
-            json.dumps(build_protocol(ROOT), indent=2, ensure_ascii=False).encode("utf-8")
-            + b"\n"
-        )
-        self.assertEqual(
-            (ROOT / WEAK_ANCHOR_PRODUCTION_PROTOCOL_PATH).read_bytes(), regenerated
+        committed_bytes = (ROOT / WEAK_ANCHOR_PRODUCTION_PROTOCOL_PATH).read_bytes()
+        committed = json.loads(committed_bytes.decode("utf-8"))
+        regenerated = build_protocol(ROOT)
+
+        era_pinned = [
+            "src/aurea_foundry/harness.py",
+            "src/aurea_foundry/pilot_executor.py",
+            "src/aurea_foundry/real_model_pilot.py",
+        ]
+        moved = {
+            path: regenerated["execution_source"]["files"][path]
+            for path in era_pinned
+            if regenerated["execution_source"]["files"][path]
+            != committed["execution_source"]["files"][path]
+        }
+        self.assertEqual(set(era_pinned), set(moved), "unexpected source-pin drift")
+        self.assertNotEqual(
+            committed["execution_source"]["aggregate_sha256"],
+            regenerated["execution_source"]["aggregate_sha256"],
         )
 
+        for path in era_pinned:
+            regenerated["execution_source"]["files"][path] = committed[
+                "execution_source"
+            ]["files"][path]
+        regenerated["execution_source"]["aggregate_sha256"] = committed[
+            "execution_source"
+        ]["aggregate_sha256"]
+
+        restored = (
+            json.dumps(regenerated, indent=2, ensure_ascii=False).encode("utf-8")
+            + b"\n"
+        )
+        self.assertEqual(committed_bytes, restored)
+
+    def test_committed_production_protocol_retains_its_frozen_identity(self) -> None:
+        """The committed v1.2 document itself is unchanged historical evidence."""
+
+        path = ROOT / WEAK_ANCHOR_PRODUCTION_PROTOCOL_PATH
+        digest = path.with_suffix(".sha256").read_text(encoding="ascii").strip().split()[0]
+        self.assertEqual(digest, hashlib.sha256(path.read_bytes()).hexdigest())
     def test_production_cli_requires_external_digest_without_default(self) -> None:
         source = (ROOT / "src/run_weak_anchor_pilot.py").read_text(encoding="utf-8")
         self.assertIn('"--approved-protocol-sha256"', source)

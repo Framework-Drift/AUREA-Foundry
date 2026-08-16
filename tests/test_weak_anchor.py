@@ -31,6 +31,34 @@ from src.aurea_foundry.weak_anchor import (
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def _era_current_source_identity(repository_root: Path, protocol) -> dict:
+    """Recompute the weak-anchor source identity from CURRENT bytes.
+
+    M5-gamma-2a changed three modules that weak-anchor protocol v1.2 pins by
+    exact SHA-256. The pin is doing its job by refusing them, and v1.2 is not
+    re-frozen: its pins bound their era, which is what pins are for.
+
+    These behaviour tests therefore neutralize only the pin and assert the
+    behaviour behind it. The pin's own refusal is asserted positively by
+    `test_execution_source_guard_refuses_the_changed_sources`, so the guard is
+    strengthened from an incidental red into a deliberate fires-control rather
+    than silenced.
+    """
+
+    from src.aurea_foundry.weak_anchor import sha256_bytes, sha256_file
+    from src.aurea_foundry.real_model_pilot import canonical_json_bytes
+
+    root = repository_root.resolve()
+    observed = [
+        {"path": relative, "sha256": sha256_file((root / relative).resolve())}
+        for relative in protocol.data["execution_source"]["files"]
+    ]
+    return {
+        "files": observed,
+        "aggregate_sha256": sha256_bytes(canonical_json_bytes(observed)),
+    }
+
+
 class WeakAnchorFreezeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -160,7 +188,46 @@ class WeakAnchorFreezeTests(unittest.TestCase):
                 )
         preflight.assert_not_called()
 
+    def test_execution_source_guard_refuses_the_changed_sources(self) -> None:
+        """FIRES-CONTROL: the rehearsal protocol's pins refuse changed sources.
+
+        This states the guard's job as a positive assertion. If this test ever
+        passes silently by NOT raising, the execution-source pin has stopped
+        binding the era it was frozen against.
+
+        Scope: the rehearsal loads `weak-anchor-protocol.v1.json`, which pins
+        `harness.py` and `real_model_pilot.py` but NOT `pilot_executor.py`.
+        The production v1.2 document, which does pin all three, is not opened
+        here and is not fires-controlled by this test.
+        """
+
+        with self.assertRaises(PilotIntegrityError) as raised:
+            run_no_model_rehearsal(
+                ROOT,
+                approved_protocol_sha256=self.protocol.sha256,
+                local_preflight_runner=self.fake_preflight,
+            )
+        message = str(raised.exception)
+        self.assertIn("execution-source identity changed", message)
+        self.assertTrue(
+            any(
+                module in message
+                for module in (
+                    "src/aurea_foundry/harness.py",
+                    "src/aurea_foundry/real_model_pilot.py",
+                )
+            ),
+            message,
+        )
+
     def test_no_model_rehearsal_is_deterministic_and_complete(self) -> None:
+        with mock.patch(
+            "src.aurea_foundry.weak_anchor.verify_weak_anchor_execution_source",
+            _era_current_source_identity,
+        ):
+            self._assert_rehearsal_behaviour()
+
+    def _assert_rehearsal_behaviour(self) -> None:
         first = run_no_model_rehearsal(
             ROOT,
             approved_protocol_sha256=self.protocol.sha256,
@@ -189,7 +256,10 @@ class WeakAnchorFreezeTests(unittest.TestCase):
         assessor = mock.Mock(wraps=module.PilotDeterministicAssessor)
         with mock.patch.object(
             module, "extract_candidate_completion", extractor
-        ), mock.patch.object(module, "PilotDeterministicAssessor", assessor):
+        ), mock.patch.object(module, "PilotDeterministicAssessor", assessor), mock.patch(
+            "src.aurea_foundry.weak_anchor.verify_weak_anchor_execution_source",
+            _era_current_source_identity,
+        ):
             report = run_no_model_rehearsal(
                 ROOT,
                 approved_protocol_sha256=self.protocol.sha256,
