@@ -191,6 +191,49 @@ class ProfileDerivation(unittest.TestCase):
         self.assertTrue(derived["stop"])
 
 
+class PreflightRefusesBeforeAnythingIsBegun(unittest.TestCase):
+    """A refusal must cost nothing: no server, no record, no spent execution."""
+
+    def test_an_absent_or_partial_artifact_refuses_and_writes_nothing(self) -> None:
+        self.assertFalse(
+            probe.PROBE_ROOT.exists(),
+            "a durable probe record exists before the probe has run",
+        )
+        with self.assertRaises((probe.ProbeAborted, probe.ProbeRefused)):
+            probe.preflight()
+        self.assertFalse(
+            probe.PROBE_ROOT.exists(),
+            "preflight wrote a durable record; refusal must leave no history",
+        )
+
+    def test_the_memory_guard_matches_the_committed_arithmetic(self) -> None:
+        """9,500 MiB is the dossier's inferred transient peak, not an ad-hoc number.
+
+        8,585 MiB of Qwen3-14B Q4_K_M weights plus the 870 MiB host staging
+        overhead measured across the 15 accepted server lifetimes is 9,455 MiB.
+        """
+
+        self.assertEqual(9500, probe.REQUIRED_AVAILABLE_MIB)
+        self.assertGreaterEqual(probe.REQUIRED_AVAILABLE_MIB, 9001752960 // 1048576 + 870)
+
+    def test_memory_is_measured_not_assumed(self) -> None:
+        available = probe.measure_available_memory_mib()
+        self.assertIsInstance(available, int)
+        self.assertGreater(available, 0)
+
+    def test_preflight_checks_memory_before_touching_the_fixed_port(self) -> None:
+        """Ordering matters: a memory refusal must not disturb port 18080."""
+
+        source = (REPOSITORY_ROOT / "src" / "probe_delta1_wrapper_census.py").read_text(
+            encoding="utf-8"
+        )
+        body = source.split("def preflight(")[1].split("def main(")[0]
+        self.assertLess(
+            body.index("assert_host_memory_available"),
+            body.index("assert_port_available"),
+        )
+
+
 class CensusSizing(unittest.TestCase):
     """N is sized to the instrument's own unit, not chosen."""
 

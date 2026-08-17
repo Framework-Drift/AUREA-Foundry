@@ -128,8 +128,22 @@ PROBE_INPUTS = (
 )
 
 
+# Host-memory preflight. DELTA-1's committed dossier infers a transient load
+# peak of 8,585 MiB of weights plus the 870 MiB host staging overhead measured
+# across the 15 accepted server lifetimes. The probe refuses BEFORE starting a
+# server rather than spending its single authorized execution on a foreseeable
+# memory failure -- the same posture the frozen path takes with its path budget,
+# which aborts before any root is created. A refusal is not a retry: nothing was
+# begun, so nothing becomes FAILED.
+REQUIRED_AVAILABLE_MIB = 9500
+
+
 class ProbeAborted(RuntimeError):
     """The probe could not complete; the record becomes FAILED."""
+
+
+class ProbeRefused(RuntimeError):
+    """A preflight condition failed before anything was begun."""
 
 
 def utc_now() -> str:
@@ -204,6 +218,47 @@ def run_control(arguments: list[str]) -> dict:
         "returncode": completed.returncode,
         "stdout": completed.stdout.decode("utf-8", errors="replace"),
         "stderr": completed.stderr.decode("utf-8", errors="replace"),
+    }
+
+
+def measure_available_memory_mib() -> int:
+    """Read Windows available physical memory, dependency-free."""
+
+    import ctypes
+
+    class MemoryStatusEx(ctypes.Structure):
+        _fields_ = [
+            ("dwLength", ctypes.c_ulong),
+            ("dwMemoryLoad", ctypes.c_ulong),
+            ("ullTotalPhys", ctypes.c_ulonglong),
+            ("ullAvailPhys", ctypes.c_ulonglong),
+            ("ullTotalPageFile", ctypes.c_ulonglong),
+            ("ullAvailPageFile", ctypes.c_ulonglong),
+            ("ullTotalVirtual", ctypes.c_ulonglong),
+            ("ullAvailVirtual", ctypes.c_ulonglong),
+            ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+        ]
+
+    status = MemoryStatusEx()
+    status.dwLength = ctypes.sizeof(MemoryStatusEx)
+    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+        raise ProbeRefused("could not read host memory state")
+    return int(status.ullAvailPhys // (1024 * 1024))
+
+
+def assert_host_memory_available() -> dict:
+    available = measure_available_memory_mib()
+    if available < REQUIRED_AVAILABLE_MIB:
+        raise ProbeRefused(
+            f"host has {available} MiB available physical memory; the probe "
+            f"requires {REQUIRED_AVAILABLE_MIB} MiB, the transient load peak "
+            "DELTA-1's committed arithmetic infers for this candidate. Nothing "
+            "was begun. Free memory and invoke the probe again."
+        )
+    return {
+        "available_mib_at_preflight": available,
+        "required_mib": REQUIRED_AVAILABLE_MIB,
+        "measured_at": utc_now(),
     }
 
 
@@ -402,7 +457,33 @@ def declared_profile(counts: dict[str, int]) -> dict:
     }
 
 
+def preflight() -> dict:
+    """Every refusable condition, checked before anything is begun.
+
+    A failure here writes no durable record and consumes no execution, matching
+    the frozen path's own `ABORT_WITHOUT_GENERATED_ROOT_OR_EXPERIMENT_HISTORY`
+    posture. Only after this returns does the probe start a server, and from
+    that instant begun-incomplete-becomes-FAILED applies.
+    """
+
+    shape = load_shape()
+    artifact = verify_candidate_artifact()
+    memory = assert_host_memory_available()
+    host = shape["data"]["architecture"]["host"]
+    port = shape["data"]["architecture"]["port"]
+    assert_port_available(host, port)
+    return {"shape": shape, "artifact": artifact, "memory": memory}
+
+
 def main() -> int:
+    try:
+        approved = preflight()
+    except (ProbeRefused, ProbeAborted) as error:
+        print("status=REFUSED_AT_PREFLIGHT")
+        print(f"detail={error}")
+        print("nothing was begun; no durable record was written")
+        return 2
+
     started_at = utc_now()
     record: dict = {
         "probe_id": PROBE_ID,
@@ -430,9 +511,10 @@ def main() -> int:
     }
     server = None
     try:
-        shape = load_shape()
+        shape = approved["shape"]
         record["shape_source"]["protocol_sha256"] = shape["sha256"]
-        record["artifact"] = verify_candidate_artifact()
+        record["artifact"] = approved["artifact"]
+        record["host_memory_preflight"] = approved["memory"]
 
         runtime = shape["data"]["runtime"]
         entrypoint = str(REPOSITORY_ROOT / runtime["entrypoint"]["path"])
@@ -443,7 +525,6 @@ def main() -> int:
 
         host = shape["data"]["architecture"]["host"]
         port = shape["data"]["architecture"]["port"]
-        assert_port_available(host, port)
 
         command = build_server_command(shape)
         record["server_command"] = {"argv": command}
