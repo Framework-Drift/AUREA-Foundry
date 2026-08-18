@@ -52,6 +52,43 @@ PROTOCOL_DIGEST_RELATIVE_PATH = Path(
 # The mechanical identity of the executing code remains the execution-source
 # aggregate, which changes on its own when these bytes change.
 SUPPORTED_PROTOCOL_VERSIONS = frozenset({"1.5.0", "1.6.0"})
+# THE SELF-ROOTED PROMOTION LAW (hundred-eleventh entry, PATH v137).
+#
+# A protocol document's promotion roots must equal the canonical derivation from
+# its own experiment identity: the experiment tree the document itself lives in.
+# A document at `experiments/<tree>/protocol/<name>.json` may declare only
+# `experiments/<tree>/outputs/{run_id}` and
+# `experiments/<tree>/records/{experiment_id}/revision-{revision}`.
+#
+# This is not an invented convention. Of the seven protocol documents in the
+# tree when the law was written, six already satisfied it exactly; the single
+# deviation is the AUTHBOUND v1.6 document, which is the records-root defect the
+# law exists to make unwritable.
+PROTOCOL_DIRECTORY_NAME = "protocol"
+EXPERIMENTS_DIRECTORY_NAME = "experiments"
+GENERATED_ROOT_LEAF = "outputs"
+DURABLE_ROOT_LEAF = "records"
+GENERATED_ROOT_SUFFIX = "/{run_id}"
+DURABLE_ROOT_SUFFIX = "/{experiment_id}/revision-{revision}"
+# THE GRANDFATHER SET, CLOSED AT TWO DIGESTS (hundred-eleventh entry, PATH v137).
+#
+# These two documents were frozen and executed before the law existed. A
+# document whose bytes hash to one of these is accepted with its historical
+# literal roots, as the history it is. The set is a literal frozen constant;
+# adding to it is a manifest act, not a code change.
+#
+#   9face257... experiments/qwen3-4b-pilot-v1/protocol/pilot-protocol.v1.6.json
+#               (foundation; self-rooted anyway, entered for completeness of
+#                the frozen pair rather than out of necessity)
+#   1dbdcefb... experiments/qwen3-4b-authority-boundary-v1/protocol/
+#               pilot-protocol.v1.6.json (AUTHBOUND; the one document that
+#               genuinely requires grandfathering, and the defect's own record)
+GRANDFATHERED_LITERAL_ROOT_PROTOCOLS = frozenset(
+    {
+        "9face257c39af3ca9d1544b57a47ea9c6e79d4870bcdfaa5092d56ac7878c7d5",
+        "1dbdcefb908b1b7341be90e67ad353b4dceef795e9377fe3513c1ede2e1874f7",
+    }
+)
 # Optional, protocol-declared assessment extensions. A protocol that declares
 # neither behaves exactly as the accepted foundation path did.
 SUBCLAIM_RECORDING_MODE = "UNASSESSED_DECLARED"
@@ -530,9 +567,9 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
     )
     if promotion["existing_root_behavior"] != "REFUSE_WITHOUT_OVERWRITE":
         raise PilotProtocolError("durable promotion must remain create-only")
-    if promotion["durable_root"] != (
-        "experiments/qwen3-4b-pilot-v1/records/{experiment_id}/revision-{revision}"
-    ):
+    if not promotion["generated_root"].endswith(GENERATED_ROOT_SUFFIX):
+        raise PilotProtocolError("generated run-root template changed")
+    if not promotion["durable_root"].endswith(DURABLE_ROOT_SUFFIX):
         raise PilotProtocolError("durable revision-root template changed")
 
     identity = protocol["identity"]
@@ -556,6 +593,102 @@ def validate_protocol_structure(protocol: dict[str, Any]) -> None:
         raise PilotProtocolError("device enumeration command changed")
     if device["required_mapping"] != "Vulkan0: AMD Radeon RX 7600":
         raise PilotProtocolError("accepted Vulkan device mapping changed")
+
+
+def protocol_experiment_tree(protocol_relative_path: Path | str) -> str:
+    """The experiment tree a protocol document's own identity places it in.
+
+    Every protocol document in this repository lives at
+    `experiments/<tree>/protocol/<name>.json`. That position IS the document's
+    experiment identity: no in-document field names its tree, and inventing one
+    would be the schema change the law forbids.
+    """
+
+    parts = Path(protocol_relative_path).as_posix().split("/")
+    if (
+        len(parts) != 4
+        or parts[0] != EXPERIMENTS_DIRECTORY_NAME
+        or parts[2] != PROTOCOL_DIRECTORY_NAME
+        or not parts[1]
+    ):
+        raise PilotProtocolError(
+            "a protocol document must live at "
+            f"{EXPERIMENTS_DIRECTORY_NAME}/<tree>/{PROTOCOL_DIRECTORY_NAME}/"
+            f"<name>.json so its experiment identity is derivable: "
+            f"{Path(protocol_relative_path).as_posix()!r}"
+        )
+    return f"{parts[0]}/{parts[1]}"
+
+
+def canonical_promotion_roots(protocol_relative_path: Path | str) -> dict[str, str]:
+    """The only promotion roots a non-grandfathered document may declare."""
+
+    tree = protocol_experiment_tree(protocol_relative_path)
+    return {
+        "generated_root": f"{tree}/{GENERATED_ROOT_LEAF}{GENERATED_ROOT_SUFFIX}",
+        "durable_root": f"{tree}/{DURABLE_ROOT_LEAF}{DURABLE_ROOT_SUFFIX}",
+    }
+
+
+def enforce_self_rooted_promotion(
+    protocol: dict[str, Any],
+    *,
+    protocol_sha256: str,
+    protocol_relative_path: Path | str,
+) -> str:
+    """The two-branch promotion-root law. Returns the branch taken.
+
+    Branch one: a document whose bytes hash into the closed grandfather set is
+    accepted with its historical literal roots, as the history it is.
+
+    Branch two: every other document must declare exactly the canonical roots
+    derived from its own experiment identity. A document that declares another
+    tree's roots -- the records-root defect -- is refused here, which is what
+    makes the defect unwritable rather than merely discouraged.
+    """
+
+    if protocol_sha256 in GRANDFATHERED_LITERAL_ROOT_PROTOCOLS:
+        return "GRANDFATHERED_HISTORICAL_LITERAL_ROOTS"
+    promotion = protocol["promotion"]
+    canonical = canonical_promotion_roots(protocol_relative_path)
+    for key in ("generated_root", "durable_root"):
+        if promotion[key] != canonical[key]:
+            raise PilotProtocolError(
+                "self-rooted promotion law (hundred-eleventh entry, PATH v137): a "
+                f"protocol document's {key} must equal the canonical derivation "
+                "from its own experiment identity. Declared "
+                f"{promotion[key]!r}; canonical {canonical[key]!r}. The "
+                "grandfather set is closed at two digests and this document "
+                f"({protocol_sha256}) is not one of them."
+            )
+    return "SELF_ROOTED"
+
+
+def resolve_execution_roots(
+    repository_root: Path, protocol: FrozenPilotProtocol
+) -> tuple[Path, Path]:
+    """Resolve the generated and durable roots from the loaded protocol itself.
+
+    The promotion block is the authority because the law has already guaranteed
+    it is either self-rooted or one of the two grandfathered histories. There is
+    no flag, no environment variable, and no default: a protocol that does not
+    declare usable roots fails here rather than landing anywhere.
+    """
+
+    promotion = protocol.data["promotion"]
+    generated = promotion["generated_root"]
+    durable = promotion["durable_root"]
+    if not generated.endswith(GENERATED_ROOT_SUFFIX):
+        raise PilotProtocolError(
+            f"generated root is not resolvable: {generated!r}"
+        )
+    if not durable.endswith(DURABLE_ROOT_SUFFIX):
+        raise PilotProtocolError(f"durable root is not resolvable: {durable!r}")
+    root = repository_root.resolve()
+    return (
+        _repository_path(root, generated[: -len(GENERATED_ROOT_SUFFIX)]),
+        _repository_path(root, durable[: -len(DURABLE_ROOT_SUFFIX)]),
+    )
 
 
 def load_frozen_protocol(
@@ -585,6 +718,11 @@ def load_frozen_protocol(
         )
     protocol = json.loads(raw.decode("utf-8"))
     validate_protocol_structure(protocol)
+    enforce_self_rooted_promotion(
+        protocol,
+        protocol_sha256=actual_digest,
+        protocol_relative_path=protocol_relative_path,
+    )
     return FrozenPilotProtocol(protocol, actual_digest)
 
 

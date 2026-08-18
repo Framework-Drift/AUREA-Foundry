@@ -10,6 +10,12 @@ from aurea_foundry.pilot_executor import (
     PilotRunFailed,
     validate_approved_protocol_sha256,
 )
+from aurea_foundry.real_model_pilot import (
+    PROTOCOL_RELATIVE_PATH,
+    PilotProtocolError,
+    load_frozen_protocol,
+    resolve_execution_roots,
+)
 
 
 def _approved_protocol_sha256_argument(value: str) -> str:
@@ -49,11 +55,33 @@ def main() -> int:
     if not arguments.execute_frozen_pilot:
         parser.error("explicit frozen-pilot execution authorization is required")
     repository_root = Path(__file__).resolve().parents[1]
-    experiment_root = repository_root / "experiments" / "qwen3-4b-pilot-v1"
+    protocol_relative_path = (
+        arguments.protocol if arguments.protocol is not None else PROTOCOL_RELATIVE_PATH
+    )
+    # The records-root seam. The roots come from the loaded protocol's own
+    # declared promotion block, which the self-rooted promotion law has already
+    # guaranteed is either the canonical derivation from the document's own
+    # experiment identity or one of the two closed grandfathered histories.
+    # There is deliberately no flag, no environment variable, and no
+    # default-to-foundation fallback: a protocol that cannot resolve its own
+    # roots fails here rather than writing into someone else's tree.
+    try:
+        protocol = load_frozen_protocol(repository_root, protocol_relative_path)
+    except PilotProtocolError as error:
+        parser.error(str(error))
+    if protocol.sha256 != arguments.approved_protocol_sha256:
+        parser.error(
+            "loaded protocol SHA-256 does not match the independently approved "
+            f"protocol SHA-256: {protocol.sha256} != "
+            f"{arguments.approved_protocol_sha256}"
+        )
+    generated_runs_root, durable_records_root = resolve_execution_roots(
+        repository_root, protocol
+    )
     engine = PilotExecutionEngine(
         repository_root=repository_root,
-        generated_runs_root=experiment_root / "outputs",
-        durable_records_root=experiment_root / "records",
+        generated_runs_root=generated_runs_root,
+        durable_records_root=durable_records_root,
         run_id=arguments.run_id,
         experiment_revision=arguments.experiment_revision,
         approved_protocol_sha256=arguments.approved_protocol_sha256,
