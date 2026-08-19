@@ -9,6 +9,7 @@ than being absorbed, and that no corpus case reaches the candidate.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 import unittest
@@ -195,15 +196,32 @@ class PreflightRefusesBeforeAnythingIsBegun(unittest.TestCase):
     """A refusal must cost nothing: no server, no record, no spent execution."""
 
     def test_an_absent_or_partial_artifact_refuses_and_writes_nothing(self) -> None:
-        self.assertFalse(
-            probe.PROBE_ROOT.exists(),
-            "a durable probe record exists before the probe has run",
+        record_path = probe.PROBE_ROOT / "wrapper-census.v1.json"
+        sidecar_path = probe.PROBE_ROOT / "wrapper-census.v1.sha256"
+        self.assertTrue(
+            record_path.is_file(),
+            "the committed probe record is absent",
         )
-        with self.assertRaises((probe.ProbeAborted, probe.ProbeRefused)):
-            probe.preflight()
-        self.assertFalse(
-            probe.PROBE_ROOT.exists(),
-            "preflight wrote a durable record; refusal must leave no history",
+        record_bytes = record_path.read_bytes()
+        digest_before = hashlib.sha256(record_bytes).hexdigest()
+        declared = sidecar_path.read_text(encoding="ascii").strip().split()[0]
+        self.assertEqual(digest_before, declared)
+        self.assertEqual(
+            "COMPLETED", json.loads(record_bytes.decode("utf-8"))["status"]
+        )
+        original_model_path = probe.MODEL_PATH
+        try:
+            probe.MODEL_PATH = (
+                probe.REPOSITORY_ROOT / "vault" / "models" / "absent" / "absent.gguf"
+            )
+            with self.assertRaises((probe.ProbeAborted, probe.ProbeRefused)):
+                probe.preflight()
+        finally:
+            probe.MODEL_PATH = original_model_path
+        self.assertEqual(
+            digest_before,
+            hashlib.sha256(record_path.read_bytes()).hexdigest(),
+            "a refusal spent something; the committed record bytes moved",
         )
 
     def test_the_memory_guard_matches_the_committed_arithmetic(self) -> None:

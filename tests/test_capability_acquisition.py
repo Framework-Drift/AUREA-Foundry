@@ -83,6 +83,7 @@ def _assert_no_payload_is_tracked(paths: list[str]) -> None:
                 (
                     "experiments/qwen3-4b-pilot-v1/records/",
                     "experiments/qwen3-0.6b-weak-anchor-v1/records/",
+                    "experiments/qwen3-14b-wrapper-probe-v1/records/",
                 )
             )
             and normalized.suffix.lower() == ".bin"
