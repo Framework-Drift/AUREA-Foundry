@@ -1,0 +1,12 @@
+{
+  "condition_id": "TEMPERATURE_ZERO_REPEATABILITY",
+  "attempt": 1,
+  "case_ref": "CEC-FOUNDATION-003@1",
+  "http_status": 200,
+  "started_at": "2026-08-19T01:26:16.951531Z",
+  "ended_at": "2026-08-19T01:26:18.729582Z",
+  "timed_out": false,
+  "transport_failure_classification": null,
+  "transport_failure_description": null,
+  "protocol_sha256": "347a9efde489040e4b0bdad12fc1d157724370c9b314ddc945026926e1af3929"
+}

@@ -1,0 +1,11 @@
+{
+  "observation_id": "OBS-TEMPERATURE_ZERO_REPEATABILITY-CEC-FOUNDATION-013-R1-A1",
+  "case_ref": "CEC-FOUNDATION-013@1",
+  "attempt": 1,
+  "state": "OUTPUT",
+  "raw_output": "<think>\n\n</think>\n\n{\"active\":true,\"code\":\"Q-7\"}",
+  "artifact_ref": "raw-observations/OBS-TEMPERATURE_ZERO_REPEATABILITY-CEC-FOUNDATION-013-R1-A1.json",
+  "abstention_reason": null,
+  "failure_classification": null,
+  "failure_description": null
+}

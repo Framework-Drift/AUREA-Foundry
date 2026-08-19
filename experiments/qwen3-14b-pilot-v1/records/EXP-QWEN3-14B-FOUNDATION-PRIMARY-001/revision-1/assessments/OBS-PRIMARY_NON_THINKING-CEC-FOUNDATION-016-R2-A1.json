@@ -1,0 +1,7 @@
+{
+  "observation_id": "OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A1",
+  "wrapper_normalization": "EXACT_CENSUSED_EMPTY_THINK_PREFIX",
+  "expectation_matched": false,
+  "method": "JSON_DEEP_EQUAL_WITH_ORDERED_DERIVATION_FIELDS: JSON parse plus deep equality",
+  "parsed_output": null
+}

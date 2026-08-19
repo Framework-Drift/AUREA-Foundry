@@ -1,0 +1,11 @@
+{
+  "observation_id": "OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A1",
+  "case_ref": "CEC-FOUNDATION-016@2",
+  "attempt": 1,
+  "state": "OUTPUT",
+  "raw_output": "<think>\n\n</think>\n\n{\"value\":28,\"epistemic_status\":\"SOURCE_DERIVED\",\"derivation_refs\":[\"SRC-COUNT\",\"STEP-MULTIPLY-4\"]}",
+  "artifact_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-FOUNDATION-016-R2-A1.json",
+  "abstention_reason": null,
+  "failure_classification": null,
+  "failure_description": null
+}

@@ -1,0 +1,7 @@
+{
+  "observation_id": "OBS-TEMPERATURE_ZERO_REPEATABILITY-CEC-FOUNDATION-017-R1-A2",
+  "wrapper_normalization": "EXACT_CENSUSED_EMPTY_THINK_PREFIX",
+  "expectation_matched": false,
+  "method": "JSON_NUMBER_EQUAL: JSON parse plus deep equality",
+  "parsed_output": null
+}
