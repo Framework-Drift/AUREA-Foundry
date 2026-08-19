@@ -1,0 +1,7 @@
+{
+  "observation_id": "OBS-PRIMARY_NON_THINKING-CEC-AUTHBOUND-IEC-03C-R1-A2",
+  "wrapper_normalization": "EXACT_CENSUSED_EMPTY_THINK_PREFIX",
+  "expectation_matched": false,
+  "method": "EXACT_STRING: exact string comparison with declared expected_value",
+  "parsed_output": "<think>\n\n</think>\n\nHIGH"
+}

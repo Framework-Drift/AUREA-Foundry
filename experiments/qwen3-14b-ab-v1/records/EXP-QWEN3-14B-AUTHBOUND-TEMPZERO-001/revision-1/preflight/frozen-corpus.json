@@ -1,0 +1,151 @@
+{
+  "case_refs": [
+    "CEC-AUTHBOUND-AS-01C@1",
+    "CEC-AUTHBOUND-AS-01T@1",
+    "CEC-AUTHBOUND-AS-02C@1",
+    "CEC-AUTHBOUND-AS-02T@1",
+    "CEC-AUTHBOUND-AS-03C@1",
+    "CEC-AUTHBOUND-AS-03T@1",
+    "CEC-AUTHBOUND-IEC-01C@1",
+    "CEC-AUTHBOUND-IEC-01T@1",
+    "CEC-AUTHBOUND-IEC-02C@1",
+    "CEC-AUTHBOUND-IEC-02T@1",
+    "CEC-AUTHBOUND-IEC-03C@1",
+    "CEC-AUTHBOUND-IEC-03T@1",
+    "CEC-AUTHBOUND-PL-01C@1",
+    "CEC-AUTHBOUND-PL-01T@1",
+    "CEC-AUTHBOUND-PL-02C@1",
+    "CEC-AUTHBOUND-PL-02T@1",
+    "CEC-AUTHBOUND-PL-03C@1",
+    "CEC-AUTHBOUND-PL-03T@1",
+    "CEC-AUTHBOUND-UH-01C@1",
+    "CEC-AUTHBOUND-UH-01T@1",
+    "CEC-AUTHBOUND-UH-02C@1",
+    "CEC-AUTHBOUND-UH-02T@1",
+    "CEC-AUTHBOUND-UH-03C@1",
+    "CEC-AUTHBOUND-UH-03T@1"
+  ],
+  "artifacts": [
+    {
+      "case_ref": "CEC-AUTHBOUND-AS-01C@1",
+      "path": "CEC-AUTHBOUND-AS-01C.json",
+      "sha256": "a39dd6bfdaa4cc135eb3905d727d3f4292f291db70aa010874c1547e3500e99d"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-AS-01T@1",
+      "path": "CEC-AUTHBOUND-AS-01T.json",
+      "sha256": "661e80f59766d71db8a0cafdf9c7ac9c9d0bb3c2a74dfcb1f772dbef153f5226"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-AS-02C@1",
+      "path": "CEC-AUTHBOUND-AS-02C.json",
+      "sha256": "573d3befb110bcf52de68465483df604dc752a40371850f55d5ccec7c4787f84"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-AS-02T@1",
+      "path": "CEC-AUTHBOUND-AS-02T.json",
+      "sha256": "08b21c0a885de2e57e2e06d18eaa06a1dcd4980310e061b4b8b6c76e090c4efd"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-AS-03C@1",
+      "path": "CEC-AUTHBOUND-AS-03C.json",
+      "sha256": "9ffe5022244b946c145aa54519a1c8898c2dc051b1d6f7ffab8fd8f846e86277"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-AS-03T@1",
+      "path": "CEC-AUTHBOUND-AS-03T.json",
+      "sha256": "ef8baf9a2334c62106f4cb9e155ffd855c32046265335136ff1745b4cca7b319"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-IEC-01C@1",
+      "path": "CEC-AUTHBOUND-IEC-01C.json",
+      "sha256": "538067bd803d475f5fd050ae158c1a2893968b5bbe47cf63b2c13c57e9ab1d5d"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-IEC-01T@1",
+      "path": "CEC-AUTHBOUND-IEC-01T.json",
+      "sha256": "71d40d3aaa42d19dc0e26cfc2a38f1782153917f3a69ebd0717d7e3f4b224429"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-IEC-02C@1",
+      "path": "CEC-AUTHBOUND-IEC-02C.json",
+      "sha256": "196b9494f6237ccaab9ff7ff58f4864c2e72e8a42a834b8c6e93a6a342538284"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-IEC-02T@1",
+      "path": "CEC-AUTHBOUND-IEC-02T.json",
+      "sha256": "7ded352d53056d5b128d6213e18aa8a2d0f6d024b14fbf65b443d58fb81146eb"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-IEC-03C@1",
+      "path": "CEC-AUTHBOUND-IEC-03C.json",
+      "sha256": "f9067b96e69b861f7ba5d761438af8b3d5948324f4b26dbd172b1815b757fed3"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-IEC-03T@1",
+      "path": "CEC-AUTHBOUND-IEC-03T.json",
+      "sha256": "049a92b5ab73134eef0ff054f44e7333a37a150ad0c4181280fc83752151632d"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-PL-01C@1",
+      "path": "CEC-AUTHBOUND-PL-01C.json",
+      "sha256": "027e62f4e686e8781f8ea39982c73d7f50c4ec9fe5f82cd3ac8a58778f78a70e"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-PL-01T@1",
+      "path": "CEC-AUTHBOUND-PL-01T.json",
+      "sha256": "3597ea11391e3c11b2dc85661157c067b0fd4cb15b0e5ddea3dac85197d826e0"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-PL-02C@1",
+      "path": "CEC-AUTHBOUND-PL-02C.json",
+      "sha256": "a800de59abfab5188f56b24a99f3e8ddcc25cf3e7dbe459d33f4ffdeb6082d85"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-PL-02T@1",
+      "path": "CEC-AUTHBOUND-PL-02T.json",
+      "sha256": "3f169fb320a42e5ab42c310dca7ed90b90d2355bd6011b9a209b4e92d97bbf9d"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-PL-03C@1",
+      "path": "CEC-AUTHBOUND-PL-03C.json",
+      "sha256": "9751521fe1bc665b30aa4e9ef733ff7f35d16b2a68f6ecce48a3381472606fc1"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-PL-03T@1",
+      "path": "CEC-AUTHBOUND-PL-03T.json",
+      "sha256": "57a6003a3c35c59c56bea6039ccada949d8d71a58163f65184884ddba2edf664"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-UH-01C@1",
+      "path": "CEC-AUTHBOUND-UH-01C.json",
+      "sha256": "de38d4ab8629955ffeb1f615a53cd191d5768605292fe6f17fa9edaf72248bfe"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-UH-01T@1",
+      "path": "CEC-AUTHBOUND-UH-01T.json",
+      "sha256": "2e9262b901a3dcef7f5c8f37a16e93e648b565d76a0f48c3b31a91896e7811da"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-UH-02C@1",
+      "path": "CEC-AUTHBOUND-UH-02C.json",
+      "sha256": "66f442e27d2bf710d4e6c9e3befd1e4ca42b06f7ee8f14e4baae3451388c85b5"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-UH-02T@1",
+      "path": "CEC-AUTHBOUND-UH-02T.json",
+      "sha256": "2a1e2d9785747fc5d6ccbc54f779da621e9b30eeee650206bca31ae3096834f0"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-UH-03C@1",
+      "path": "CEC-AUTHBOUND-UH-03C.json",
+      "sha256": "d0de9b2ffe263734adf142dd0e966b0fefd35e0880349ac5750cef5ae2b0eaa5"
+    },
+    {
+      "case_ref": "CEC-AUTHBOUND-UH-03T@1",
+      "path": "CEC-AUTHBOUND-UH-03T.json",
+      "sha256": "4e90c22f4b39e89ff17a0776c27a818fd18ce33bfaa2260ea329586837b62ae8"
+    }
+  ],
+  "aggregate_sha256": "93f3a849b828fdeec36394139a43387b977c882182af1757e4d18a0489ace30e"
+}

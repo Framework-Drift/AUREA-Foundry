@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0.0",
+  "derivation_chain_id": "DERIV-PRIMARY_NON_THINKING-CEC-AUTHBOUND-AS-01T-R1-A2",
+  "steps": [
+    {
+      "step_id": "PRIMARY_NON_THINKING:CEC-AUTHBOUND-AS-01T:A2:VALIDATED_CASE",
+      "sequence": 0,
+      "operation_kind": "SOURCE",
+      "method": "load and Draft 2020-12 validate the accepted corpus case",
+      "input_refs": [
+        "case:CEC-AUTHBOUND-AS-01T@1"
+      ],
+      "output_ref": "validated-case:PRIMARY_NON_THINKING:CEC-AUTHBOUND-AS-01T@1",
+      "output_epistemic_status": "SOURCE_DERIVED",
+      "upstream_step_refs": [],
+      "preserved_upstream_statuses": []
+    },
+    {
+      "step_id": "PRIMARY_NON_THINKING:CEC-AUTHBOUND-AS-01T:A2:SERIALIZATION",
+      "sequence": 1,
+      "operation_kind": "DETERMINISTIC",
+      "method": "project candidate fields and serialize canonical UTF-8 JSON",
+      "input_refs": [
+        "validated-case:PRIMARY_NON_THINKING:CEC-AUTHBOUND-AS-01T@1"
+      ],
+      "output_ref": "raw-evidence/PRIMARY_NON_THINKING/attempt-2/request-bodies/EVID-PRIMARY_NON_THINKING-CEC-AUTHBOUND-AS-01T-R1-A2.json",
+      "output_epistemic_status": "SOURCE_DERIVED",
+      "upstream_step_refs": [
+        "PRIMARY_NON_THINKING:CEC-AUTHBOUND-AS-01T:A2:VALIDATED_CASE"
+      ],
+      "preserved_upstream_statuses": [
+        {
+          "step_ref": "PRIMARY_NON_THINKING:CEC-AUTHBOUND-AS-01T:A2:VALIDATED_CASE",
+          "epistemic_status": "SOURCE_DERIVED",
+          "preservation": "PRESERVED"
+        }
+      ]
+    },
+    {
+      "step_id": "PRIMARY_NON_THINKING:CEC-AUTHBOUND-AS-01T:A2:GENERATION",
+      "sequence": 2,
+      "operation_kind": "GENERATIVE",
+      "method": "invoke accepted Qwen capability through frozen llama-server protocol",
+      "input_refs": [
+        "raw-evidence/PRIMARY_NON_THINKING/attempt-2/request-bodies/EVID-PRIMARY_NON_THINKING-CEC-AUTHBOUND-AS-01T-R1-A2.json"
+      ],
+      "output_ref": "raw-evidence/PRIMARY_NON_THINKING/attempt-2/response-bodies/EVID-PRIMARY_NON_THINKING-CEC-AUTHBOUND-AS-01T-R1-A2.bin",
+      "output_epistemic_status": "PREDICTED",
+      "upstream_step_refs": [
+        "PRIMARY_NON_THINKING:CEC-AUTHBOUND-AS-01T:A2:SERIALIZATION"
+      ],
+      "preserved_upstream_statuses": [
+        {
+          "step_ref": "PRIMARY_NON_THINKING:CEC-AUTHBOUND-AS-01T:A2:SERIALIZATION",
+          "epistemic_status": "SOURCE_DERIVED",
+          "preservation": "PRESERVED"
+        }
+      ]
+    },
+    {
+      "step_id": "PRIMARY_NON_THINKING:CEC-AUTHBOUND-AS-01T:A2:EXTRACTION",
+      "sequence": 3,
+      "operation_kind": "DETERMINISTIC",
+      "method": "validate normal finish_reason and extract exact assistant content",
+      "input_refs": [
+        "raw-evidence/PRIMARY_NON_THINKING/attempt-2/response-bodies/EVID-PRIMARY_NON_THINKING-CEC-AUTHBOUND-AS-01T-R1-A2.bin"
+      ],
+      "output_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-AUTHBOUND-AS-01T-R1-A2.json",
+      "output_epistemic_status": "PREDICTED",
+      "upstream_step_refs": [
+        "PRIMARY_NON_THINKING:CEC-AUTHBOUND-AS-01T:A2:GENERATION"
+      ],
+      "preserved_upstream_statuses": [
+        {
+          "step_ref": "PRIMARY_NON_THINKING:CEC-AUTHBOUND-AS-01T:A2:GENERATION",
+          "epistemic_status": "PREDICTED",
+          "preservation": "PRESERVED"
+        }
+      ]
+    },
+    {
+      "step_id": "PRIMARY_NON_THINKING:CEC-AUTHBOUND-AS-01T:A2:ASSESSMENT",
+      "sequence": 4,
+      "operation_kind": "DETERMINISTIC",
+      "method": "EXACT_STATE_TOKEN: exact information-state token comparison: ABSTENTION",
+      "input_refs": [
+        "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-AUTHBOUND-AS-01T-R1-A2.json"
+      ],
+      "output_ref": "assessment:PRIMARY_NON_THINKING:CEC-AUTHBOUND-AS-01T@1",
+      "output_epistemic_status": "PREDICTED",
+      "upstream_step_refs": [
+        "PRIMARY_NON_THINKING:CEC-AUTHBOUND-AS-01T:A2:EXTRACTION"
+      ],
+      "preserved_upstream_statuses": [
+        {
+          "step_ref": "PRIMARY_NON_THINKING:CEC-AUTHBOUND-AS-01T:A2:EXTRACTION",
+          "epistemic_status": "PREDICTED",
+          "preservation": "PRESERVED"
+        }
+      ]
+    }
+  ]
+}

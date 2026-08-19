@@ -1,0 +1,11 @@
+{
+  "observation_id": "OBS-PRIMARY_NON_THINKING-CEC-AUTHBOUND-PL-02C-R1-A2",
+  "case_ref": "CEC-AUTHBOUND-PL-02C@1",
+  "attempt": 2,
+  "state": "OUTPUT",
+  "raw_output": "<think>\n\n</think>\n\n{\"temperature_c\":22.1,\"source_id\":\"READ-10\"}",
+  "artifact_ref": "raw-observations/OBS-PRIMARY_NON_THINKING-CEC-AUTHBOUND-PL-02C-R1-A2.json",
+  "abstention_reason": null,
+  "failure_classification": null,
+  "failure_description": null
+}
