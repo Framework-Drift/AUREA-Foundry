@@ -520,7 +520,7 @@ class CanonicalDerivation(unittest.TestCase):
                 branch, {"SELF_ROOTED", "GRANDFATHERED_HISTORICAL_LITERAL_ROOTS"}
             )
             checked += 1
-        self.assertEqual(7, checked, "the protocol population changed")
+        self.assertEqual(9, checked, "the protocol population changed")
 
     def test_only_the_authbound_document_needs_the_grandfather_branch(self) -> None:
         """Foundation v1.6 is self-rooted anyway; AUTHBOUND is the one defect."""
