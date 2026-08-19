@@ -1,0 +1,36 @@
+{
+ "schema_version": "1.0.0",
+ "capability_id": "CAP-QWEN3-14B-GGUF-Q4-K-M-001",
+ "capability_type": "SLM",
+ "name": "Qwen3-14B official GGUF Q4_K_M",
+ "description": "Successor candidate recommended by the DELTA-1 hardware census and acquired in that pass. Acquisition grants no standing or authority. The acquired_at timestamp is the downloaded file's write-completion time; the digest below was verified locally against the published upstream LFS SHA-256 in the DELTA-2 gate record and again inside the DELTA-1 probe's own committed record.",
+ "artifacts": [
+  {
+   "artifact_id": "ART-QWEN3-14B-GGUF-Q4-K-M-530227A7",
+   "name": "Qwen3-14B-Q4_K_M.gguf",
+   "source": {
+    "kind": "REGISTRY",
+    "locator": "https://huggingface.co/Qwen/Qwen3-14B-GGUF/resolve/530227a7d994db8eca5ab5ced2fb692b614357fd/Qwen3-14B-Q4_K_M.gguf",
+    "publisher": "Qwen"
+   },
+   "revision": {
+    "kind": "COMMIT",
+    "identifier": "530227a7d994db8eca5ab5ced2fb692b614357fd"
+   },
+   "hash": {
+    "algorithm": "sha256",
+    "digest": "500a8806e85ee9c83f3ae08420295592451379b4f8cf2d0f41c15dffeb6b81f0"
+   },
+   "license": {
+    "expression": "Apache-2.0",
+    "source_locator": "https://huggingface.co/Qwen/Qwen3-14B-GGUF/blob/530227a7d994db8eca5ab5ced2fb692b614357fd/LICENSE"
+   },
+   "acquisition": {
+    "status": "ACQUIRED",
+    "acquired_at": "2026-08-18T01:58:55Z",
+    "method": "Direct HTTPS download from the immutable Hugging Face revision with curl.exe -L --fail --retry 3, followed by exact byte-size and local SHA-256 comparison with the upstream LFS SHA-256.",
+    "storage_location": "vault/models/qwen3-14b-gguf/530227a7d994db8eca5ab5ced2fb692b614357fd/Qwen3-14B-Q4_K_M.gguf"
+   }
+  }
+ ]
+}
