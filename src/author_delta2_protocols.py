@@ -368,7 +368,10 @@ def recomputed_corpus_block(template_corpus: dict) -> dict:
 
 def rename_experiment_identity(identifier: str) -> str:
     renamed = identifier.replace("QWEN3-4B", "QWEN3-14B")
-    if renamed == identifier or "4B" in renamed:
+    # The leftover-token guard must name the OLD token: the mandated target
+    # QWEN3-14B itself contains the substring "4B", so a bare "4B" test
+    # refuses every correct rename the ruling requires.
+    if renamed == identifier or "QWEN3-4B" in renamed:
         raise AuthoringRefused(
             f"experiment identity {identifier!r} did not rename cleanly"
         )
